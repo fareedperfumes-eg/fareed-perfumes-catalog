@@ -24,3 +24,6 @@
 - Shape surcharge now equals the bottle cost difference over the basic bottle: +10 EGP at 55 ml and +18 EGP at 110 ml, for crystal, ribbed and oval shapes.
 - Tapping a bottle shape selects it and updates the total immediately, no confirmation dialog.
 - Cart, review step and the WhatsApp order text updated with the new numbers.
+
+## v8.2
+- Prices now refresh automatically from fc-app/catalog-prices.json (daily sync). Shows last price update date.

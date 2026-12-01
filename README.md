@@ -58,7 +58,7 @@ fareed-perfumes-catalog/
 
 ## الإصدارات | Versions
 
-آخر إصدار: **v7.8** — التفاصيل في [CHANGELOG.md](CHANGELOG.md).
+آخر إصدار: **v7.9** — التفاصيل في [CHANGELOG.md](CHANGELOG.md).
 
 ## الترخيص | License
 

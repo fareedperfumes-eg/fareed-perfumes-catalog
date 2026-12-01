@@ -943,7 +943,7 @@ if(!RM && 'IntersectionObserver' in window){
 </script>
 
 <style>
-#ownbtn{position:fixed;bottom:16px;left:12px;z-index:60;width:38px;height:38px;border-radius:50%;background:#14110acc;border:1px solid #3a3222;color:#8a7f66;font-size:15px;cursor:pointer;opacity:.65;padding:0}
+#ownbtn{display:block;margin:14px auto 0;width:38px;height:38px;border-radius:50%;background:#14110acc;border:1px solid #3a3222;color:#8a7f66;font-size:15px;cursor:pointer;opacity:.65;padding:0}
 #ownbtn:active{opacity:1}
 #ownov{position:fixed;inset:0;z-index:9999;background:#0d0b06;display:none;flex-direction:column}
 #ownov.on{display:flex}
@@ -958,7 +958,8 @@ if(!RM && 'IntersectionObserver' in window){
 <div id="ownov"><div class="bar"><span>منطقة المالك</span><button id="ownx" type="button" aria-label="إغلاق">✕</button></div><iframe id="ownfr" title="حاسبة فريد"></iframe></div>
 <script>
 (function(){
-var ov=document.getElementById('ownov'),fr=document.getElementById('ownfr');
+var ov=document.getElementById('ownov'),fr=document.getElementById('ownfr'),ob=document.getElementById('ownbtn');
+var ftr=document.querySelector('footer');if(ftr)ftr.appendChild(ob);
 document.getElementById('ownbtn').onclick=function(){if(!fr.src)fr.src='calc/';ov.classList.add('on')};
 document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
 function isEn(){try{return typeof LANG!=='undefined'&&LANG=='en'}catch(e){return false}}

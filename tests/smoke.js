@@ -83,7 +83,7 @@ ok('new badge on last 6 by catalog order', html.includes("i>=D.length-6?'<span c
 ok('card shows family + personality', html.includes("'<div class=\"pc2\">'+FL[it.f]+' · '+it.pe+'</div>"));
 ok('modal shows family line', html.includes("<b>العائلة:</b> '+(FL[it.f]"));
 ok('modal quantity stepper', html.includes('id="qm"')&&html.includes('id="qp"')&&html.includes('id="qv"'));
-ok('addC accepts quantity', html.includes('function addC(i,s,t,q)'));
+ok('addC accepts quantity and shape', html.includes('function addC(i,s,t,q,h)'));
 ok('similar products block', html.includes('id="simr"')&&html.includes('عطور مشابهة من نفس العائلة'));
 ok('empty state suggests clearing filters', html.includes('مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.'));
 
@@ -130,7 +130,7 @@ ok('discount helpers present', html.includes('function pdisc(') && html.includes
 ok('discount chip only when base above effective', html.includes("return(b&&+b>+it.p[z][t])?+b:null"));
 ok('card from-price strike-aware', html.includes("class=\"pfrom\">'+pfrom(i)"));
 ok('card selected price strike-aware', html.includes("pb.innerHTML=pfd(it,s.s,s.t)"));
-ok('modal price strike-aware', html.includes("getElementById('omb').innerHTML=pfd(it,os,ot)"));
+ok('modal price strike-aware', html.includes("getElementById('omb').innerHTML=(function(){var b=pdisc(it,os,ot)"));
 ok('feed reader accepts base prices (pb)', html.includes('if(x.pb){') && html.includes('it.pb[z]=b2'));
 ok('feed reader clears stale pb when feed has none', html.includes('else if(it.pb)delete it.pb'));
 ok('discount chip + strikethrough styles', html.includes('.oldp{') && html.includes('.dsc{'));
@@ -184,8 +184,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('notes carry at least 3 documented components (excluding 3 pending + 2 name-grounded)',
      D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
       .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
-  ok('hero rotates 6 frames: flatlays + peonies-oud + andalusian + rocks-goldcap + real-3bottles',
-     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp')&&html.includes('assets/img/hero/peonies-oud.webp')&&html.includes('assets/img/hero/andalusian-court.webp')&&html.includes('assets/img/hero/rocks-goldcap.webp')&&html.includes('assets/img/hero/real-3bottles.webp'));
+  ok('hero rotates 8 frames: 3 tola photos first + plinth + 4 polished brand shots',
+     html.includes('assets/img/b62acaa8dc.webp')&&html.includes('assets/img/b623c38dee.webp')&&html.includes('assets/img/b6ed910014.webp')&&html.includes('assets/img/hero/real-3bottles-plinth.webp')&&html.includes('assets/img/hero/group-gold-glitter.webp')&&html.includes('assets/img/hero/single-blackcap-silk.webp')&&html.includes('assets/img/hero/single-whitecap-cream.webp')&&html.includes('assets/img/hero/duo-teal-gold.webp'));
   ok('product format selector: 5 formats (perfume/oil/cream/makhmaria/card)',
      html.includes('var FMT=[')&&html.includes('زيت جسم')&&html.includes('كريم جسم')&&html.includes('مخمرية')&&html.includes('كارت فريد العطري'));
   ok('format selector mounted in product modal with perfume panel preserved',
@@ -193,7 +193,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('format visuals exist as local webp',
      fs.existsSync(path.join(root,'assets/img/fmt/body-oil.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/body-cream.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/card-20ml.webp')));
   ok('انفكتوس priced via x2 rule from supplier lists (fresh men, documented notes)',
-     D.some(x=>x.n==='انفكتوس'&&+x.p['30'][0]>0&&x.im==='assets/img/his/invictus.webp'&&x.no.includes('أمبرغريس')));
+     D.some(x=>x.n==='انفكتوس'&&+x.p['30'][0]>0&&x.im==='assets/img/his/invictus-brand.webp'&&x.no.includes('أمبرغريس')));
   ok('every product priced; ليمونستي + جولدن كلاسيك removed; كريم جسم marked soon',
      D.every(x=>+x.p['30'][0]>0)&&!D.some(x=>/ليمونستي|جولدن كلاسيك/.test(x.n))&&html.includes("soon:1"));
   ok('priced-via-formula products keep size ladder 30 < 55 < 110 (سكسي لينل 30ml fixed with 9 EGP clear bottle)',

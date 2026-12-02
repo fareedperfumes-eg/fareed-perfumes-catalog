@@ -396,24 +396,140 @@ html{scroll-behavior:auto}
 }
 
 </style>
+<style>
+/* v12.1 cinematic hero + nav + home sections */
+#nv{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:7px 14px;background:rgba(18,15,9,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #2c2517}
+[data-theme=light] #nv{background:rgba(255,255,255,.88);border-bottom-color:var(--ln)}
+.nbrand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#d4af37}
+.nbrand img{width:30px;height:30px;border-radius:50%}
+.nbrand span{letter-spacing:.22em;font-size:12.5px}
+.nlinks{display:flex;gap:18px;margin:0 auto}
+.nlinks a{color:inherit;text-decoration:none;font-size:13.5px;opacity:.82}
+.nlinks a:hover{opacity:1;color:#d4af37}
+.nic{display:flex;gap:7px;align-items:center}
+.nic button{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.4);background:transparent;color:#d4af37;cursor:pointer}
+#ncn{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:16px;border-radius:8px;background:#d4af37;color:#14110a;font-size:10px;line-height:16px;text-align:center;padding:0 3px;display:none}
+#ncn.on{display:block}
+#nic #langt,#nic #themet{position:static;transform:none;width:auto;height:auto;border-radius:18px;padding:6px 10px;font-size:11.5px}
+#nburger{display:none}
+#ndraw{position:fixed;inset:0;z-index:60;pointer-events:none}
+#ndraw .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
+#ndraw .panel{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(300px,84vw);background:#161209;border-inline-end:1px solid #2c2517;padding:18px;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;gap:4px}
+[dir=ltr] #ndraw .panel{transform:translateX(-105%)}
+[data-theme=light] #ndraw .panel{background:#fff;border-inline-end-color:var(--ln)}
+#ndraw.open{pointer-events:auto}
+#ndraw.open .scrim{opacity:1}
+#ndraw.open .panel{transform:none}
+#ndraw .ptitle{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#d4af37;margin-bottom:12px}
+#ndraw .ptitle button{border:none;background:none;color:inherit;font-size:16px;cursor:pointer}
+#ndraw .panel a{display:block;padding:11px 4px;color:inherit;text-decoration:none;font-size:15px;border-bottom:1px solid rgba(212,175,55,.12)}
+#ndraw .prow{display:flex;gap:8px;margin-top:auto}
+#ndraw .prow button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(212,175,55,.4);background:transparent;color:#d4af37;cursor:pointer;font-family:inherit}
+.hero2{position:relative;min-height:min(86vh,720px);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#0b0906;color:#f5edd8}
+.hbg,.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hbg img{opacity:0;transition:opacity 1.4s ease;animation:kb 24s ease-in-out infinite alternate}
+.hbg img.on{opacity:1}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+.hov{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,rgba(212,175,55,.15),transparent 62%),linear-gradient(180deg,rgba(5,4,2,.6),rgba(5,4,2,.34) 45%,rgba(5,4,2,.9))}
+.hc{position:relative;z-index:2;padding:56px 20px}
+.hc>*{opacity:0;animation:hf .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes hf{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hc .hl{width:98px;height:98px;border-radius:50%;border:2px solid rgba(212,175,55,.55);box-shadow:0 10px 44px rgba(0,0,0,.55)}
+.hc .hen{animation-delay:.18s;letter-spacing:.48em;font-size:21px;color:#eadfc2;margin-top:16px;text-indent:.48em}
+.hc .hen small{display:block;letter-spacing:.62em;font-size:9.5px;color:#c2ab7d;margin-top:5px;text-indent:.62em}
+.hc .htag{animation-delay:.36s;font-size:clamp(20px,4.6vw,30px);color:#f4e7c5;margin:14px 0 24px;text-shadow:0 2px 20px rgba(0,0,0,.65)}
+.hc .hbtns{animation-delay:.54s}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hbtn{display:inline-block;padding:12px 26px;border-radius:26px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.hbtn:hover{transform:translateY(-2px)}
+.hbtn.hp{background:linear-gradient(135deg,#e2c060,#b8923a);color:#171208;border:1px solid #e2c060;box-shadow:0 6px 22px rgba(212,175,55,.28)}
+.hbtn.hs{background:rgba(20,16,8,.35);color:#ecd9a8;border:1.5px solid rgba(212,175,55,.65)}
+.hsec{margin:26px 0}
+.hsec h2{font-size:19px;color:#d4af37;margin:0 0 2px}
+.hsec .hsub{color:var(--mu);font-size:12.5px;margin-bottom:10px}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.pcard{flex:none;width:132px;scroll-snap-align:start;background:rgba(255,255,255,.03);border:1px solid var(--ln);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s}
+.pcard:hover{transform:translateY(-3px)}
+.pcard img{width:100%;height:148px;object-fit:cover}
+.pcard .pn{font-size:12.5px;font-weight:700;padding:7px 8px 0}
+.pcard .pp{font-size:11.5px;color:#d4af37;padding:3px 8px 9px}
+.fcard{flex:none;width:152px;height:118px;border-radius:14px;position:relative;overflow:hidden;cursor:pointer;border:1px solid var(--ln);scroll-snap-align:start;padding:0;background:#14110a}
+.fcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fcard .fov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,2,.12),rgba(5,4,2,.86))}
+.fcard .ft{position:absolute;bottom:24px;inset-inline:10px;color:#f5edd8;font-size:13.5px;font-weight:700;text-align:start}
+.fcard .fc{position:absolute;bottom:8px;inset-inline:10px;font-size:11px;color:#d9c9a3;text-align:start}
+.dq{border:1px solid var(--ln);border-radius:12px;margin:8px 0;overflow:hidden}
+.dq summary{padding:12px 14px;cursor:pointer;font-weight:700;font-size:13.5px;list-style:none}
+.dq summary::-webkit-details-marker{display:none}
+.dq summary:after{content:'+';float:inline-end;color:#d4af37;font-weight:400}
+.dq[open] summary:after{content:'\2013'}
+.dq .da{padding:0 14px 12px;font-size:13px;color:var(--mu);line-height:1.7}
+#ctaf{text-align:center;padding:26px 10px 6px;border-top:1px solid var(--ln)}
+#cat,#fam,#gen,#why,#abt,#contact,#latest,#foryou,#faqsec{scroll-margin-top:60px}
+.hsec{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.hsec.in{opacity:1;transform:none}
+@media (max-width:760px){
+.nlinks{display:none}
+#nburger{display:flex}
+#nic #langt,#nic #themet{display:none}
+.hero2{min-height:78vh}
+}
+@media (prefers-reduced-motion: reduce){
+.hbg img{animation:none}
+.hc>*{animation:none;opacity:1}
+.hsec{opacity:1;transform:none;transition:none}
+}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+</style>
 </head><body>
 <div id="intro" aria-hidden="true"><div class="ir"></div><img alt=""><div class="in1">FAREED</div><div class="in2">PERFUMES</div><div class="in3">كُن فريداً.. واترك أثراً</div></div>
 <div class="top">كُن فريداً.. واترك أثراً · توصيل لكل المحافظات في خلال ٣ أيام</div>
-<div class="hd"><img src="assets/img/89105062c4.webp" alt=""><div class="en">FAREED<small>PERFUMES</small></div></div>
+<nav id="nv" aria-label="التنقل الرئيسي">
+<a class="nbrand" href="#home"><img src="assets/img/89105062c4.webp" alt="فريد"><span>FAREED</span></a>
+<div class="nlinks">
+<a href="#home">الرئيسية</a><a href="#cat">اكتشف العطور</a><a href="#fam">الروائح</a><a href="#abt">من نحن</a><a href="#contact">تواصل معنا</a>
+</div>
+<div class="nic" id="nic">
+<button id="nsr" type="button" aria-label="بحث"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+<button id="ncart" type="button" aria-label="السلة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg><b id="ncn">0</b></button>
+<button id="nburger" type="button" aria-label="القائمة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</nav>
+<div id="ndraw" aria-hidden="true"><div class="scrim" id="nscrim"></div><div class="panel">
+<div class="ptitle">فريد للعطور<button id="nx" type="button" aria-label="إغلاق">✕</button></div>
+<a href="#home">الرئيسية</a><a href="#cat">اكتشف العطور</a><a href="#fam">الروائح</a><a href="#abt">من نحن</a><a href="#contact">تواصل معنا</a>
+<div class="prow"><button id="dlang" type="button">EN</button><button id="dtheme" type="button">☀️</button></div>
+</div></div>
 <div class="wrap">
-<div class="trust"><div><b>تركيز 30%</b>عطور مركزة وثابتة</div><div><b>تستر 10 · 5 · 3.5 مل</b>جرّب قبل الحجم الكبير</div><div><b>30 · 55 · 110 مل</b>زجاجة شفافة أو فخمة</div><div><b>واتساب</b><bdi class="n">01121025926</bdi></div></div>
-<div class="hero" id="hero"></div>
+<section class="hsec" id="why"><h2>لماذا فريد؟</h2><div class="trust"><div><b>تركيز 30%</b>عطور مركزة وثابتة</div><div><b>تستر 10 · 5 · 3.5 مل</b>جرّب قبل الحجم الكبير</div><div><b>30 · 55 · 110 مل</b>زجاجة شفافة أو فخمة</div><div><b>واتساب</b><bdi class="n">01121025926</bdi></div></div></section>
+<header class="hero2" id="home">
+<div class="hbg" id="hbg"></div><div class="hov"></div>
+<div class="hc">
+<img class="hl" src="assets/img/89105062c4.webp" alt="شعار فريد">
+<div class="hen">FAREED<small>PERFUMES</small></div>
+<div class="htag">كُن فريداً.. واترك أثراً</div>
+<div class="hbtns"><button class="hbtn hp" id="hdisc" type="button">اكتشف العطور</button><a class="hbtn hs" href="#cat">تسوق الآن</a></div>
+</div>
+</header>
+<div class="hero" id="hero" hidden style="display:none"></div>
+<section class="hsec" id="foryou" hidden><h2>مختارة لك</h2><div class="hsub" id="fysub"></div><div class="hrow" id="fyrow"></div></section>
+<section class="hsec" id="latest"><h2>أحدث الإضافات</h2><div class="hsub">آخر ما اتضاف للكتالوج</div><div class="hrow" id="ltrow"></div></section>
+<section class="hsec" id="fam"><h2>تسوّق حسب الرائحة</h2><div class="hsub">اختار رائحتك</div><div class="hrow" id="famrow"></div></section>
+<section class="hsec" id="gen"><h2>العطور حسب الفئة</h2><div class="hrow" id="genrow"></div></section>
 <button class="btn disc" id="dq">✦ اكتشف عطرك ✦</button>
 
 
-<h1>العطور</h1>
+<h1 id="cat">العطور</h1>
 <div class="bar"><div class="sr" id="sr"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input type="text" id="q" inputmode="search" autocomplete="off" placeholder="ابحث باسم العطر أو الاسم الأصلي"><button class="x" id="qx" aria-label="مسح">✕</button><div class="sg" id="sg"></div></div>
 <div class="row2"><div class="chips" id="ch"></div></div><div class="row3"><select class="so" id="so" aria-label="ترتيب"><option value="d">الترتيب</option><option value="a">السعر: الأقل</option><option value="z">السعر: الأعلى</option></select><select class="so" id="se" aria-label="الموسم"><option value="">كل المواسم</option><option value="s">صيفي</option><option value="w">شتوي</option></select><select class="so" id="fa2" aria-label="الرائحة"><option value="">كل الروائح</option><option value="oud">عودي وشرقي</option><option value="rose">زهري وحلو</option><option value="fresh">منعش</option><option value="amber">عنبري دافئ</option><option value="green">أخضر</option></select><select class="so" id="fvs" aria-label="المفضلة"><option value="">الكل</option><option value="1">المفضلة ♥</option><option value="r">آخر المشاهدات</option></select></div></div>
 <div class="cnt" id="cnt"></div>
 <div class="list" id="list"></div>
+<section class="hsec" id="faqsec"><h2>الأسئلة الشائعة</h2><div id="faql"></div></section>
+<section class="hsec" id="ctaf"><h2>جاهز تلاقي عطرك؟</h2><div class="hsub">كُن فريداً.. واترك أثراً</div>
+<div class="hbtns"><a class="hbtn hp" href="#cat">ابدأ التسوق</a><a class="hbtn hs" id="ctawa" target="_blank" rel="noopener">اسألنا على واتساب</a></div></section>
 </div>
 <section class="abt" id="abt"><div class="shh"><b>عالم فريد</b><small>عطور مركزة، وزجاج محفور عليه اسمنا</small></div><div class="abw"><img id="abwi" alt="" loading="lazy"></div><div class="sctabs" id="sctabs"><button class="on" data-p="scp1">أشكال الإزاز</button><button data-p="tsec">الفيال والتستر</button><button data-p="scp3">التغليف</button></div><div class="scpane on" id="scp1"><div class="shsr" id="shsr"></div><div class="shall" id="shall"><img alt="أشكال الإزاز جنب بعض"><span>الأشكال جنب بعض ‹</span></div></div><div class="tsec scpane" id="tsec"><div class="tlead" id="tlead"><img alt="تستر فريد"></div><div class="tch"><span>10 مل</span><span>5 مل</span><span>3.5 مل</span></div><div class="ttl" id="ttl"><button data-k="plain"><img alt=""><b>فيال عادي</b><small>غطا أسود أو دهبي</small></button><button data-k="fac"><img alt=""><b>فيال مضلع فاخر</b><small>الشكل الفاخر بلاصق فريد</small></button></div><div class="tnote">سعر تستر 10 مل مكتوب على كل عطر. سعر 5 مل و3.5 مل بيتأكد على واتساب.</div><button class="btn" id="tws">اسأل عن التستر على واتساب</button></div><div class="scpane" id="scp3"><div class="tbag" id="tbag"><img alt=""><div><b>بيجي في كيس فريد</b>التستر بيوصلك في كيس أسود بلوجو فريد.</div></div></div></section>
-<footer><div class="soc" id="soc"></div><a class="btn" id="fw" target="_blank" rel="noopener">اسأل على واتساب</a><button class="sh" id="fqo" style="max-width:250px;margin:12px auto 0;display:block">الأسئلة والشحن</button><div class="en">BE UNIQUE.. LEAVE AN IMPRESSION</div><div style="margin-top:18px;font-size:13px;color:#cfc6ad;letter-spacing:.2px">صنع وطُوّر بواسطة م. صلاح الدين أحمد عبد المنعم</div></footer>
+<footer id="contact"><div class="soc" id="soc"></div><a class="btn" id="fw" target="_blank" rel="noopener">اسأل على واتساب</a><button class="sh" id="fqo" style="max-width:250px;margin:12px auto 0;display:block">الأسئلة والشحن</button><div class="en">BE UNIQUE.. LEAVE AN IMPRESSION</div><div style="margin-top:18px;font-size:13px;color:#cfc6ad;letter-spacing:.2px">صنع وطُوّر بواسطة م. صلاح الدين أحمد عبد المنعم</div></footer>
 <button class="snd" id="sn" aria-label="تلاوة هادئة" title="تلاوة هادئة">🔇</button>
 <button class="cb" id="cb"><span class="cbl"><small>السلة (<b id="cn">0</b>)</small><span class="tot2">الإجمالي <b id="ct">0</b> ج.م</span></span><span class="cbg">اطلب الآن ←</span></button>
 <button class="bfab" id="bfab" aria-label="مساعد فريد"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 6a1.3 1.3 0 1 0 0 .01zm4 0a1.3 1.3 0 1 0 0 .01zm4 0a1.3 1.3 0 1 0 0 .01z"/></svg><i></i></button>
@@ -453,7 +569,7 @@ function pf(p){return pt(p)}
 function pp(p){return String(p).replace('–',' - ')}
 D.forEach(function(x){x.h=nz(x.n+' '+x.o+' '+x.s);x.hc=x.h.replace(/ /g,'')});
 document.getElementById('fw').href=wa("أهلاً فريد للعطور، حابب أسأل عن العطور");
-(function(){var hero=document.getElementById('hero');hero.innerHTML='<div class="hz">'+AS.hz.map(function(u){return '<div><img src="'+u+'" alt="فريد للعطور"></div>'}).join('')+'</div><div class="hzd">'+AS.hz.map(function(u,q){return '<i'+(q?'':' class="on"')+'></i>'}).join('')+'</div>';var z=hero.querySelector('.hz'),d=hero.querySelectorAll('.hzd i'),cur=0,tch=0;z.onscroll=function(){cur=Math.round(Math.abs(z.scrollLeft)/z.clientWidth);[].forEach.call(d,function(e,n){e.className=n==cur?'on':''})};['touchstart','mousedown'].forEach(function(e){z.addEventListener(e,function(){tch=1},{passive:true})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function(){if(tch||document.hidden)return;var n=(cur+1)%AS.hz.length;z.scrollTo({left:n*z.clientWidth,behavior:'smooth'})},4800)})();
+(function(){var hero=document.getElementById('hero');if(!hero||hero.hidden)return;hero.innerHTML='<div class="hz">'+AS.hz.map(function(u){return '<div><img src="'+u+'" alt="فريد للعطور"></div>'}).join('')+'</div><div class="hzd">'+AS.hz.map(function(u,q){return '<i'+(q?'':' class="on"')+'></i>'}).join('')+'</div>';var z=hero.querySelector('.hz'),d=hero.querySelectorAll('.hzd i'),cur=0,tch=0;z.onscroll=function(){cur=Math.round(Math.abs(z.scrollLeft)/z.clientWidth);[].forEach.call(d,function(e,n){e.className=n==cur?'on':''})};['touchstart','mousedown'].forEach(function(e){z.addEventListener(e,function(){tch=1},{passive:true})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function(){if(tch||document.hidden)return;var n=(cur+1)%AS.hz.length;z.scrollTo({left:n*z.clientWidth,behavior:'smooth'})},4800)})();
 var ch=document.getElementById('ch');[['all','الكل'],['m','رجالي'],['w','حريمي'],['u','يونيسكس']].forEach(function(a){var b=document.createElement('button');b.textContent=a[1];b.className=a[0]==cur?'on':'';b.onclick=function(){cur=a[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';render()};ch.appendChild(b)});
 function match(it,q){if(!q)return true;var t=nz(q).split(' ');return t.every(function(w){return it.h.indexOf(w)>=0})||it.hc.indexOf(nz(q).replace(/ /g,''))>=0}
 var st=D.map(function(){return{s:'30',t:0}});
@@ -530,7 +646,7 @@ function readForm(){FIELDS.forEach(function(f){FM[f.id]=fval(f.id)});FM.fw=fval(
 function validate(){readForm();for(var i=0;i<FIELDS.length;i++){var f=FIELDS[i],v=FM[f.id];if(f.req&&!v)return 'اكتب '+f.label;if(f.tel&&v&&v.replace(/[^0-9]/g,'').length<10)return f.label+' غير صحيح'}return ''}
 function wnum(){return FM.fw=='back'?FM.fb:FM.fp}
 function wlab(){return FM.fw=='back'?'الرقم الاحتياطي':'الموبايل الأساسي'}
-function openCk(){fixH();var B=document.getElementById('ckb'),lg=(document.querySelector('.hd img')||{}).src||'',cq=C.reduce(function(a,l){return a+l.q},0),h='<h3><span class="ckt"><img src="'+lg+'" alt="">سلتك'+(cq?' <em>'+cq+'</em>':'')+'</span><button id="kx" aria-label="إغلاق">✕</button></h3>';
+function openCk(){fixH();var B=document.getElementById('ckb'),lg=(document.querySelector('.nbrand img')||{}).src||'',cq=C.reduce(function(a,l){return a+l.q},0),h='<h3><span class="ckt"><img src="'+lg+'" alt="">سلتك'+(cq?' <em>'+cq+'</em>':'')+'</span><button id="kx" aria-label="إغلاق">✕</button></h3>';
 if(!C.length){B.innerHTML=h+'<div class="ckE"><svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22h36l-3 32H17z"/><path d="M24 22v-5a8 8 0 0 1 16 0v5"/><path d="M32 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#d4af3733"/></svg><b>سلتك فاضية</b><span>اختار عطرك وكمّل طلبك على واتساب في دقيقة.</span><button class="btn" id="ce">شوف العطور</button></div>';document.getElementById('ck').className='sheet open';document.getElementById('kx').onclick=closeCk;document.getElementById('ce').onclick=closeCk;return}
 C.forEach(function(l,k){var sh=SHAPES[l.h|0]||SHAPES[0],ad=shAdd(l);h+='<div class="ci" style="animation-delay:'+(k*70)+'ms"><div class="cit"><img class="cph" src="'+D[l.i].im+'" alt=""><div class="t"><div class="cn">'+D[l.i].n+'</div><div class="cm"><span>'+(SZL[l.s]||l.s)+' مل</span><span>'+(l.t?'زجاجة فخمة':'زجاجة شفافة')+'</span></div><div class="cp">'+lp(l)+' <small>ج.م</small></div></div><div class="qt2"><button data-k="'+k+'" data-d="1" aria-label="زيادة">+</button><span>'+l.q+'</span><button data-k="'+k+'" data-d="-1" aria-label="نقص">−</button></div></div><div class="stg"><img src="'+sh.imgs[0]+'" alt=""><div class="stc"><small>شكل الإزازة</small><b>'+esc(sh.n)+'</b><span>'+((l.h|0)?(ad?'زيادة '+ad+' ج':'زيادة السعر تتأكد على واتساب'):'الشكل الأساسي')+'</span></div></div>'+shapeRow(l,k)+'</div>'});
 h+='<div class="ctot"><div class="ctr"><span>الإجمالي</span><b>'+tot()+(anyRange()?'+':'')+' <small>ج.م</small></b></div><div class="csh'+(nb()>=FREE_SHIP?' fr':'')+'">'+(nb()>=FREE_SHIP?'✓ ':'')+shipTxt()+'</div><div class="cfr"><i style="width:'+Math.min(100,Math.round(nb()/FREE_SHIP*100))+'%"></i></div>'+(nb()<FREE_SHIP?'<div class="cfx">اطلب '+FREE_SHIP+' ازايز والشحن علينا'+(nb()>0?' (فاضل '+(FREE_SHIP-nb())+')':'')+'</div>':'')+(anyRange()?'<div class="cfx">بعض الأسعار نطاق، والإجمالي بيبدأ من الرقم الأقل. هنأكد السعر النهائي معاك على واتساب.</div>':'')+'</div>';
@@ -676,7 +792,7 @@ if(qs>=Q.length)return qres();var q=Q[qs];B.innerHTML='<div class="qt">'+(qs+1)+
 q.a.forEach(function(a,k){var b=document.createElement('button');b.className='qa';b.style.animationDelay=(k*.08)+'s';b.textContent=a[0];b.onclick=function(){qa.push(a);qs++;qshow()};B.appendChild(b)})}
 function qres(){var g='',w=new Array(K.length).fill(0),lbl=[];qa.forEach(function(a,i){if(typeof a[1]=='string'){g=a[1]}else{a[1].forEach(function(v,k){w[k]+=v});if(a[2]&&i!=1)lbl.push(a[2])}});
 var sc=D.map(function(it,i){if(g&&it.g!=g&&it.g!='u')return[-1,i];var s=0;it.v.forEach(function(v,k){s+=v*w[k]});if(g&&it.g==g)s+=1;return[s/(1+it.v.reduce(function(a,b){return a+b},0)*.08),i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,3);
-var B=document.getElementById('qin');document.getElementById('qpi').style.width='100%';
+try{localStorage.setItem('fp_qz',JSON.stringify(sc.map(function(r){return r[1]})))}catch(e){}var B=document.getElementById('qin');document.getElementById('qpi').style.width='100%';
 B.innerHTML='<div class="qt">نتيجتك</div><div class="qh">اخترنا لك ✦</div><div class="qs">بناءً على إجاباتك: '+lbl.slice(0,3).join(' · ')+'. اختار الحجم والنوع واضغط أضف للسلة.</div>';
 sc.forEach(function(r,k){var i=r[1],it=D[i];var rs=document.createElement('div');rs.className='rs'+(k?'':' m');rs.style.animationDelay=(k*.2)+'s';
 rs.innerHTML='<img loading="lazy" decoding="async" src="'+it.im+'" alt="'+it.n+'" style="cursor:pointer"><div class="rb"><div class="tg">'+(k?'بديل '+k:'★ اختيارنا الأول')+'</div><div class="nm" style="cursor:pointer">'+it.n+'</div>'+(it.o?'<div class="in">مستوحى من: '+it.o+'</div>':'')+'<p>'+(k?'بديل مناسب لأن':'لأنه يناسب إجاباتك')+': شخصيته '+it.pe+'، بنفحات '+it.no+'.</p><button class="mr dk">التفاصيل ‹</button><div class="sz s"></div><div class="sz t"></div><div class="hint"><span class="ht"></span> <a class="df" href="#">ما الفرق؟</a></div><div class="pr"><b></b><small>ج.م</small></div><button class="btn add">'+CI+' أضف للسلة</button></div>';
@@ -746,6 +862,12 @@ try{ LANG = localStorage.getItem('fp_lang') || (new URLSearchParams(location.sea
 if(LANG !== 'en') LANG = 'ar';
 
 var DICT = {
+'الرئيسية':'Home','اكتشف العطور':'Discover the perfumes','تسوق الآن':'Shop now','الروائح':'Scents','من نحن':'About us','تواصل معنا':'Contact us',
+'أحدث الإضافات':'New arrivals','آخر ما اتضاف للكتالوج':'Latest additions to the catalog','تسوّق حسب الرائحة':'Shop by scent family','اختار رائحتك':'Pick your scent',
+'مختارة لك':'Picked for you','بناءً على نتيجة اختبارك ✦':'Based on your quiz result ✦','من مفضلتك ♥':'From your favorites ♥',
+'لماذا فريد؟':'Why Fareed?','الأسئلة الشائعة':'Frequently asked questions','جاهز تلاقي عطرك؟':'Ready to find your scent?',
+'ابدأ التسوق':'Start shopping','اسألنا على واتساب':'Ask us on WhatsApp','عطور رجالية':'Men','عطور نسائية':'Women','عطور مشتركة':'Unisex',
+'القائمة':'Menu','بحث':'Search','السلة':'Cart',
 'كُن فريداً.. واترك أثراً · توصيل لكل المحافظات في خلال ٣ أيام':'Be unique.. leave an impression · Delivery to all governorates within 3 days',
 'كُن فريداً.. واترك أثراً':'Be unique.. leave an impression',
 'كُن فريداً':'Be unique','اترك أثراً':'Leave an impression',
@@ -922,7 +1044,7 @@ function setTheme(t){
   if(b){ b.textContent = (t === 'dark') ? '\u2600\uFE0F' : '\uD83C\uDF19';
     b.setAttribute('aria-label', (t === 'dark') ? 'الوضع النهاري / Light mode' : 'الوضع الليلي / Dark mode'); }
 }
-var hd = document.querySelector('.hd');
+var hd = document.getElementById('nic');
 if(hd){
   var tb = document.createElement('button');
   tb.id = 'themet'; tb.type = 'button';
@@ -1031,4 +1153,96 @@ fetch('catalog-update.json?t='+Date.now(),{cache:'no-store'}).then(function(r){r
 })();
 </script>
 
+
+<script>
+/* v12.1 home experience */
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(i){return document.getElementById(i)}
+/* hero background rotator */
+var hb=$('hbg');
+if(hb&&typeof AS!=='undefined'&&AS.hz&&AS.hz.length){
+  var imgs=AS.hz.map(function(u,k){var im=new Image();im.src=u;im.alt='';if(k)im.loading='lazy';hb.appendChild(im);return im});
+  imgs[0].classList.add('on');
+  if(!RM&&imgs.length>1){var cur=0;setInterval(function(){imgs[cur].classList.remove('on');cur=(cur+1)%imgs.length;imgs[cur].classList.add('on')},6500)}
+}
+/* gentle parallax on hero */
+if(!RM){var h2=document.querySelector('.hero2'),raf=null;
+addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=null;var y=scrollY;if(h2&&y<innerHeight)hb&&(hb.style.transform='translateY('+(y*.22)+'px)')})},{passive:true})}
+/* hero CTAs */
+var hd=$('hdisc');if(hd)hd.onclick=function(){var q=$('dq');if(q)q.click()};
+/* nav: search + cart */
+var ns=$('nsr');if(ns)ns.onclick=function(){var c=$('cat');if(c)c.scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(function(){var q=$('q');if(q)q.focus({preventScroll:true})},RM?0:450)};
+var nc=$('ncart');if(nc)nc.onclick=function(){var b=$('cb');if(b)b.click()};
+/* cart badge mirror */
+var ncn=$('ncn'),cn=$('cn');
+function mir(){if(!ncn||!cn)return;var n=+cn.textContent||0;ncn.textContent=n;ncn.className=n?'on':''}
+if(cn){new MutationObserver(mir).observe(cn,{childList:true,characterData:true,subtree:true});mir()}
+/* drawer */
+var dr=$('ndraw');
+function dset(o){if(!dr)return;dr.className=o?'open':'';dr.setAttribute('aria-hidden',o?'':'true');document.body.style.overflow=o?'hidden':''}
+var bg=$('nburger');if(bg)bg.onclick=function(){dset(true)};
+var nx=$('nx');if(nx)nx.onclick=function(){dset(false)};
+var sc2=$('nscrim');if(sc2)sc2.onclick=function(){dset(false)};
+if(dr)[].forEach.call(dr.querySelectorAll('.panel a'),function(a){a.onclick=function(){dset(false)}});
+var dl=$('dlang');if(dl)dl.onclick=function(){setLang(LANG==='en'?'ar':'en');dl.textContent=(LANG==='en')?'عربي':'EN'};
+var dt=$('dtheme');if(dt)dt.onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
+/* product mini card */
+function pcard(i){var it=D[i];if(!it)return '';
+return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" src="'+it.im+'" alt=""><div class="pn">'+it.n+'</div><div class="pp">من '+it.p['30'][0]+' ج.م</div></div>'}
+document.addEventListener('click',function(e){var c=e.target.closest?e.target.closest('.pcard'):null;if(c)openM(+c.getAttribute('data-i'))});
+/* latest additions: last items in his catalog order */
+var lt=$('ltrow');
+if(lt){var idx=D.map(function(x,i){return i}).slice(-8).reverse();lt.innerHTML=idx.map(pcard).join('')}
+/* scent families */
+var fam=$('famrow');
+if(fam){
+  var F=[['oud','عودي وشرقي'],['rose','زهري وحلو'],['fresh','منعش'],['amber','عنبري دافئ'],['green','أخضر']];
+  fam.innerHTML=F.map(function(f){
+    var ids=D.map(function(x,i){return x.f===f[0]?i:-1}).filter(function(i){return i>=0});
+    if(!ids.length)return '';
+    return '<button class="fcard" data-f="'+f[0]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+f[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر</span></button>'
+  }).join('');
+  fam.onclick=function(e){var b=e.target.closest?e.target.closest('.fcard'):null;if(!b)return;
+    var s=$('fa2');if(s){s.value=b.getAttribute('data-f');s.dispatchEvent(new Event('change',{bubbles:true}))}
+    var c=$('cat');if(c)c.scrollIntoView({behavior:RM?'auto':'smooth'})}
+}
+/* gender cards */
+var gr=$('genrow');
+if(gr){
+  var G=[['m','عطور رجالية',1],['w','عطور نسائية',2],['u','عطور مشتركة',3]];
+  gr.innerHTML=G.map(function(g){
+    var ids=D.map(function(x,i){return x.g===g[0]?i:-1}).filter(function(i){return i>=0});
+    if(!ids.length)return '';
+    return '<button class="fcard" data-g="'+g[2]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+g[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر</span></button>'
+  }).join('');
+  gr.onclick=function(e){var b=e.target.closest?e.target.closest('.fcard'):null;if(!b)return;
+    var ch=$('ch');if(ch&&ch.children[+b.getAttribute('data-g')])ch.children[+b.getAttribute('data-g')].click();
+    var c=$('cat');if(c)c.scrollIntoView({behavior:RM?'auto':'smooth'})}
+}
+/* picked for you: quiz result first, else favorites, else hidden */
+var fy=$('foryou');
+if(fy){
+  var picks=null,sub='';
+  try{var q=JSON.parse(localStorage.getItem('fp_qz')||'null');if(q&&q.length&&q.every(function(i){return D[i]})){picks=q.slice(0,4);sub='بناءً على نتيجة اختبارك ✦'}}catch(e){}
+  if(!picks){try{var f=JSON.parse(localStorage.getItem('fp_fv')||'[]').filter(function(i){return D[i]});if(f.length){picks=f.slice(0,6);sub='من مفضلتك ♥'}}catch(e){}}
+  if(picks){fy.hidden=false;$('fysub').textContent=sub;$('fyrow').innerHTML=picks.map(pcard).join('')}
+}
+/* FAQ accordion from the real answers */
+var fl=$('faql');
+if(fl&&typeof FAQ!=='undefined'){
+  fl.innerHTML=FAQ.split('<p>').filter(function(x){return x.indexOf('<b>')===0}).map(function(x){
+    x=x.replace(/<\/p>\s*$/,'');var q=x.replace(/^<b>/,'').split('</b>');return '<details class="dq"><summary>'+q[0]+'</summary><div class="da">'+(q[1]||'')+'</div></details>'
+  }).join('')
+}
+/* final CTA whatsapp */
+var cw=$('ctawa');if(cw)cw.href=wa('أهلاً فريد للعطور، حابب أسأل عن العطور');
+if(typeof LANG!=='undefined'&&LANG==='en'&&typeof tr==='function')tr(document.body);
+/* reveal on scroll */
+if(!RM&&'IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px'});
+  [].forEach.call(document.querySelectorAll('.hsec'),function(x){io.observe(x)});
+}else{[].forEach.call(document.querySelectorAll('.hsec'),function(x){x.classList.add('in')})}
+})();
+</script>
 </body></html>

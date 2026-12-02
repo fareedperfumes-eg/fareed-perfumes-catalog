@@ -40,4 +40,16 @@ ok('unlock code NOT in the repo', !/unlock|كلمة السر الخاصة/i.test
 // never leak internal data
 ok('no supplier/cost fields in catalog', !html.includes('"cost"')&&!html.includes('سعر التكلفة'));
 
+
+// v12.1 home experience: nav, hero, sections
+ok('sticky nav with 5 links', html.includes('<nav id="nv"') && (html.match(/class="nlinks"/g)||[]).length===1
+   && ['#home','#cat','#fam','#abt','#contact'].every(a=>html.includes('href="'+a+'"')));
+ok('cinematic hero with both CTAs', html.includes('class="hero2"') && html.includes('اكتشف العطور') && html.includes('تسوق الآن'));
+ok('home sections present', ['id="foryou"','id="latest"','id="fam"','id="gen"','id="faqsec"','id="ctaf"','id="why"'].every(s=>html.includes(s)));
+ok('quiz picks persisted for for-you section', html.includes("localStorage.setItem('fp_qz'"));
+ok('no best-sellers section (no real sales data)', !html.includes('الأكثر مبيع'));
+ok('no reviews/testimonials section (no real review data)', !html.includes('آراء العملاء') && !html.includes('شهادات'));
+ok('mobile drawer present', html.includes('id="ndraw"') && html.includes('id="nburger"'));
+ok('old slideshow disabled safely', html.includes('if(!hero||hero.hidden)return'));
+
 process.exit(fails?1:0);

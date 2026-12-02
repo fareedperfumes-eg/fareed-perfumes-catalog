@@ -6,6 +6,14 @@
 
 # سجل الإصدارات | Changelog
 
+## v12.1 - 2026-12-02
+- Cinematic hero: rotating dark hero with gold overlay, logo, tagline, gradual reveal, dual CTA (اكتشف العطور opens the quiz, تسوق الآن scrolls to catalog), ken-burns + light parallax (reduced-motion safe)
+- Real sticky navigation: 5 anchors, search + cart-icon with live count badge, mobile side drawer with language/theme controls
+- Homepage sections: لماذا فريد (merged with the real trust facts), مختارة لك (quiz result or favorites, hidden otherwise), أحدث الإضافات (latest by catalog order), تسوّق حسب الرائحة, حسب الفئة (رجالي/نسائية/مشتركة), الأسئلة الشائعة (accordion from the real FAQ answers), final CTA
+- Quiz result now persists (fp_qz) to power مختارة لك
+- No best-sellers or reviews sections: no real sales/review data, so they stay unpublished per the master prompt rule
+- Smoke tests: 16 -> 24 checks
+
 ## v7.9 — 2026-12-01
 - تصحيح رد البوت على سؤال المقاسات: بقى "30 و55 و110 مل" بدل "30 و50 و100 مل".
 - مفيش أي تغيير تاني: نفس الأسعار ونفس زيادة الشكل (+10 على 55 و+18 على 110).

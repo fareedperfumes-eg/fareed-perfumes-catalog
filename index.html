@@ -72,6 +72,18 @@ select.so{padding:7px 8px;border-radius:12px;border:1px solid var(--ln);backgrou
 .disc{font-size:17px;padding:13px;margin:4px 0 6px;animation:pl 3s ease-in-out infinite;background:linear-gradient(120deg,#1b1710,#2f2711);color:#f0d27a;border:1px solid var(--g2)}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 #d4af3755}50%{box-shadow:0 0 22px 3px #d4af3766}}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
+.empty .btn{margin-top:12px}
+.pc2{font-size:12px;color:var(--mu);margin:2px 0 4px}
+.nw{position:absolute;top:6px;left:6px;background:var(--g2,#c9a34a);color:#1b1710;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.qty2{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0;font-size:14px}
+.qty2 button{width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);background:transparent;color:var(--tx);font-size:18px;cursor:pointer;line-height:1}
+.sim{margin-top:14px}
+.simr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.simc{min-width:104px;max-width:104px;border:1px solid var(--ln);border-radius:12px;padding:6px;background:transparent;color:var(--tx);cursor:pointer;text-align:center;font-family:inherit}
+.simc img{width:100%;height:88px;object-fit:cover;border-radius:8px}
+.simc span{display:block;font-size:12px;font-weight:700;margin-top:4px}
+.simc small{font-size:11px;color:var(--mu)}
+button.so.clr{cursor:pointer}
 footer{background:var(--bk);color:#cfc6ad;text-align:center;padding:26px 16px 36px;margin-top:26px}
 footer a.l{color:var(--g2);margin:0 10px;text-decoration:none;font-size:14px}
 footer .en{font-family:Georgia,serif;letter-spacing:.3em;margin-top:14px;font-size:11px;color:var(--g2)}
@@ -529,7 +541,7 @@ html{scroll-behavior:auto}
 
 <h1 id="cat">العطور</h1>
 <div class="bar"><div class="sr" id="sr"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input type="text" id="q" inputmode="search" autocomplete="off" placeholder="ابحث باسم العطر أو الاسم الأصلي"><button class="x" id="qx" aria-label="مسح">✕</button><div class="sg" id="sg"></div></div>
-<div class="row2"><div class="chips" id="ch"></div></div><div class="row3"><select class="so" id="so" aria-label="ترتيب"><option value="d">الترتيب</option><option value="a">السعر: الأقل</option><option value="z">السعر: الأعلى</option></select><select class="so" id="se" aria-label="الموسم"><option value="">كل المواسم</option><option value="s">صيفي</option><option value="w">شتوي</option></select><select class="so" id="fa2" aria-label="الرائحة"><option value="">كل الروائح</option><option value="oud">عودي وشرقي</option><option value="rose">زهري وحلو</option><option value="fresh">منعش</option><option value="amber">عنبري دافئ</option><option value="green">أخضر</option></select><select class="so" id="fvs" aria-label="المفضلة"><option value="">الكل</option><option value="1">المفضلة ♥</option><option value="r">آخر المشاهدات</option></select></div></div>
+<div class="row2"><div class="chips" id="ch"></div></div><div class="row3"><select class="so" id="so" aria-label="ترتيب"><option value="d">الترتيب</option><option value="n">الأحدث</option><option value="a">السعر: الأقل</option><option value="z">السعر: الأعلى</option></select><select class="so" id="se" aria-label="الموسم"><option value="">كل المواسم</option><option value="s">صيفي</option><option value="w">شتوي</option></select><select class="so" id="fa2" aria-label="الرائحة"><option value="">كل الروائح</option><option value="oud">عودي وشرقي</option><option value="rose">زهري وحلو</option><option value="fresh">منعش</option><option value="amber">عنبري دافئ</option><option value="green">أخضر</option></select><select class="so" id="fvs" aria-label="المفضلة"><option value="">الكل</option><option value="1">المفضلة ♥</option><option value="r">آخر المشاهدات</option></select><button class="so clr" id="clr" type="button">مسح الفلاتر</button></div></div>
 <div class="cnt" id="cnt"></div>
 <div class="list" id="list"></div>
 <section class="hsec" id="faqsec"><h2>الأسئلة الشائعة</h2><div id="faql"></div></section>
@@ -567,7 +579,7 @@ function openFq(){var b=document.getElementById('fqb');b.innerHTML='<h3><span>ا
 function closeFq(){document.getElementById('fq').className='sheet'}
 document.getElementById('fqo').onclick=openFq;
 document.getElementById('fq').onclick=function(e){if(e.target==this)closeFq()};
-var fse='',ffa='',ffv='';var GN={w:'حريمي',m:'رجالي',u:'يونيسكس'},cur='all',sortv='d';
+var fse='',ffa='',ffv='';var GN={w:'حريمي',m:'رجالي',u:'يونيسكس'},cur='all',sortv='d';var FL={oud:'عودي وشرقي',rose:'زهري وحلو',fresh:'منعش',amber:'عنبري دافئ',green:'أخضر'};
 var GV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 function wa(t){return"https://wa.me/"+PH+"?text="+encodeURIComponent(t)}
 function nz(x){return String(x).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/['’`".,\-_/()]/g,' ').replace(/\s+/g,' ').trim()}
@@ -575,7 +587,7 @@ function lo(p){return parseInt(String(p).split('–')[0],10)}
 function pt(p){var a=String(p).split('–');return a.length>1?'<span class="n">'+a[0]+' - '+a[1]+'</span>':a[0]}
 function pf(p){return pt(p)}
 function pp(p){return String(p).replace('–',' - ')}
-D.forEach(function(x){x.h=nz(x.n+' '+x.o+' '+x.s);x.hc=x.h.replace(/ /g,'')});
+D.forEach(function(x){x.h=nz(x.n+' '+x.o+' '+x.s+' '+x.no+' '+(FL[x.f]||''));x.hc=x.h.replace(/ /g,'')});
 document.getElementById('fw').href=wa("أهلاً فريد للعطور، حابب أسأل عن العطور");
 (function(){var hero=document.getElementById('hero');if(!hero||hero.hidden)return;hero.innerHTML='<div class="hz">'+AS.hz.map(function(u){return '<div><img src="'+u+'" alt="فريد للعطور"></div>'}).join('')+'</div><div class="hzd">'+AS.hz.map(function(u,q){return '<i'+(q?'':' class="on"')+'></i>'}).join('')+'</div>';var z=hero.querySelector('.hz'),d=hero.querySelectorAll('.hzd i'),cur=0,tch=0;z.onscroll=function(){cur=Math.round(Math.abs(z.scrollLeft)/z.clientWidth);[].forEach.call(d,function(e,n){e.className=n==cur?'on':''})};['touchstart','mousedown'].forEach(function(e){z.addEventListener(e,function(){tch=1},{passive:true})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function(){if(tch||document.hidden)return;var n=(cur+1)%AS.hz.length;z.scrollTo({left:n*z.clientWidth,behavior:'smooth'})},4800)})();
 var ch=document.getElementById('ch');[['all','الكل'],['m','رجالي'],['w','حريمي'],['u','يونيسكس']].forEach(function(a){var b=document.createElement('button');b.textContent=a[1];b.className=a[0]==cur?'on':'';b.onclick=function(){cur=a[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';render()};ch.appendChild(b)});
@@ -585,22 +597,27 @@ var Q_=document.getElementById('q'),SR=document.getElementById('sr');
 Q_.oninput=function(){SR.className='sr'+(Q_.value?' has':'');render();sug()};
 document.getElementById('qx').onclick=function(){Q_.value='';SR.className='sr';SG.className='sg';render();Q_.focus()};
 document.getElementById('so').onchange=function(){sortv=this.value;render()};
-document.getElementById('se').onchange=function(){fse=this.value;render()};document.getElementById('fa2').onchange=function(){ffa=this.value;render()};document.getElementById('fvs').onchange=function(){ffv=this.value;render()};
+document.getElementById('se').onchange=function(){fse=this.value;render()};document.getElementById('fa2').onchange=function(){ffa=this.value;render()};document.getElementById('fvs').onchange=function(){ffv=this.value;render()};document.getElementById('clr').onclick=function(){Q_.value='';SR.className='sr';SG.className='sg';cur='all';fse='';ffa='';ffv='';sortv='d';document.getElementById('so').value='d';document.getElementById('se').value='';document.getElementById('fa2').value='';document.getElementById('fvs').value='';[].forEach.call(ch.children,function(x,k){x.className=k?'':'on'});render()};
 var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -30px 0px'}):{observe:function(e){e.classList.add('in')},unobserve:function(){}};
-function openM(i){markRV(i);var it=D[i];var m=document.getElementById('mdb');m.innerHTML='<h3><span>'+it.n+'</span><button aria-label="إغلاق" id="mx">✕</button></h3>'+(it.gl?posterG(it):noteCard(it))+'<p><b>النفحات:</b> '+it.no+'</p><p><b>تناسب:</b> '+ws(it.wh)+'</p><p><b>ترتديه:</b> '+it.wn+'</p><p><b>شخصيته:</b> '+it.pe+'</p><p><b>التركيز:</b> 30% <small>(عطر مركّز)</small></p><div class="om"><div class="omh">اطلب العطر ده</div><div class="sz" id="oms"></div><div class="sz" id="omt"></div><div class="omp"><span>السعر</span><b id="omb"></b> ج.م</div><button class="btn omo" id="omo">'+CI+' اطلب الآن</button><button class="btn omadd" id="omadd">'+CI+' أضف للسلة وكمّل تسوّق</button><button class="btn omwa" id="omwa">اطلب على واتساب</button></div><button class="sh" id="shb">شارك العطر على واتساب</button>';document.getElementById('shb').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('شوف عطر '+it.n+' من فريد للعطور'),'_blank')};document.getElementById('md').className='sheet open';document.getElementById('mx').onclick=closeM;
+function openM(i){markRV(i);var it=D[i];var m=document.getElementById('mdb');m.innerHTML='<h3><span>'+it.n+'</span><button aria-label="إغلاق" id="mx">✕</button></h3>'+(it.gl?posterG(it):noteCard(it))+'<p><b>النفحات:</b> '+it.no+'</p><p><b>تناسب:</b> '+ws(it.wh)+'</p><p><b>ترتديه:</b> '+it.wn+'</p><p><b>شخصيته:</b> '+it.pe+'</p><p><b>العائلة:</b> '+(FL[it.f]||'')+'</p><p><b>التركيز:</b> 30% <small>(عطر مركّز)</small></p><div class="om"><div class="omh">اطلب العطر ده</div><div class="sz" id="oms"></div><div class="sz" id="omt"></div><div class="omp"><span>السعر</span><b id="omb"></b> ج.م</div><div class="qty2"><span>الكمية</span><button type="button" id="qm" aria-label="أقل">−</button><b id="qv">1</b><button type="button" id="qp" aria-label="أكتر">+</button></div><button class="btn omo" id="omo">'+CI+' اطلب الآن</button><button class="btn omadd" id="omadd">'+CI+' أضف للسلة وكمّل تسوّق</button><button class="btn omwa" id="omwa">اطلب على واتساب</button></div><button class="sh" id="shb">شارك العطر على واتساب</button><div class="sim" id="simw"><div class="omh">عطور مشابهة من نفس العائلة</div><div class="simr" id="simr"></div></div>';document.getElementById('shb').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('شوف عطر '+it.n+' من فريد للعطور'),'_blank')};document.getElementById('md').className='sheet open';document.getElementById('mx').onclick=closeM;
 var os='50',ot=0,oS=document.getElementById('oms'),oT=document.getElementById('omt');function ou(){[].forEach.call(oS.children,function(b){b.className=b.dataset.v==os?'on':''});[].forEach.call(oT.children,function(b){b.className=b.dataset.v==ot?'on':''});document.getElementById('omb').innerHTML=pf(it.p[os][ot])}
 ['30','50','100'].forEach(function(v){var b=document.createElement('button');b.dataset.v=v;b.textContent=(SZL[v]||v)+' مل';b.onclick=function(){os=v;ou()};oS.appendChild(b)});
 [['زجاجة شفافة',0],['زجاجة فخمة + علبة',1]].forEach(function(a){var b=document.createElement('button');b.dataset.v=a[1];b.textContent=a[0];b.onclick=function(){ot=a[1];ou()};oT.appendChild(b)});ou();
-document.getElementById('omo').onclick=function(){addC(i,os,ot);closeM();openCk()};document.getElementById('omwa').onclick=function(){window.open(wa('أهلاً فريد للعطور، حابب أطلب:\n• '+it.n+' · '+(SZL[os]||os)+' مل · '+(ot?'زجاجة فخمة + علبة':'زجاجة شفافة')+'\nالسعر: '+it.p[os][ot]+' ج.م'),'_blank')};document.getElementById('omadd').onclick=function(){addC(i,os,ot);var b=this;b.classList.add('done');b.textContent='✓ تمت الإضافة';setTimeout(function(){b.classList.remove('done');b.innerHTML=CI+' أضف للسلة وكمّل تسوّق'},1300)}}
+document.getElementById('omo').onclick=function(){addC(i,os,ot);closeM();openCk()};document.getElementById('omwa').onclick=function(){window.open(wa('أهلاً فريد للعطور، حابب أطلب:\n• '+it.n+' · '+(SZL[os]||os)+' مل · '+(ot?'زجاجة فخمة + علبة':'زجاجة شفافة')+'\nالسعر: '+it.p[os][ot]+' ج.م'),'_blank')};document.getElementById('omadd').onclick=function(){addC(i,os,ot);var b=this;b.classList.add('done');b.textContent='✓ تمت الإضافة';setTimeout(function(){b.classList.remove('done');b.innerHTML=CI+' أضف للسلة وكمّل تسوّق'},1300)};
+var oq=1,oqv=document.getElementById('qv');document.getElementById('qm').onclick=function(){if(oq>1){oq--;oqv.textContent=oq}};document.getElementById('qp').onclick=function(){if(oq<20){oq++;oqv.textContent=oq}};
+document.getElementById('omo').onclick=function(){addC(i,os,ot,oq);closeM();openCk()};document.getElementById('omadd').onclick=function(){addC(i,os,ot,oq);var b=this;b.classList.add('done');b.textContent='✓ تمت الإضافة';setTimeout(function(){b.classList.remove('done');b.innerHTML=CI+' أضف للسلة وكمّل تسوّق'},1300)};
+var _sim=[];for(var _si=0;_si<D.length&&_sim.length<6;_si++){if(_si!==i&&D[_si].f===it.f)_sim.push(_si)}
+var _sr=document.getElementById('simr');if(!_sim.length){document.getElementById('simw').style.display='none'}
+_sim.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='simc';b.innerHTML='<img loading="lazy" alt="" src="'+D[k].im+'"><span>'+D[k].n+'</span><small>من '+lo(D[k].p['30'][0])+' ج.م</small>';b.onclick=function(){openM(k)};_sr.appendChild(b)});}
 function closeM(){document.getElementById('md').className='sheet'}
 document.getElementById('md').onclick=function(e){if(e.target==this)closeM()};
 function render(){var q=Q_.value,L=document.getElementById('list');L.innerHTML='';var n=0;
 var idx=D.map(function(_,i){return i}).filter(function(i){var it=D[i];return(cur=='all'||it.g==cur)&&match(it,q)&&(!fse||(fse=='s'?(it.v[10]||it.v[13]):(it.v[11]||it.v[13])))&&(!ffa||it.f==ffa)&&(!ffv||(ffv=='r'?RV.indexOf(i)>=0:FV.indexOf(i)>=0))});
-if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
+if(sortv=='n')idx.sort(function(a,b){return b-a});else if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
 if(ffv=='r')idx.sort(function(a,b){return RV.indexOf(a)-RV.indexOf(b)});
 idx.forEach(function(i){var it=D[i];n++;
 var c=document.createElement('div');c.className='card rv';c.style.transitionDelay=Math.min(n,6)*40+'ms';
-c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" alt="'+it.n+'" src="'+it.im+'"><span>'+GN[it.g]+'</span><button class="fv'+(FV.indexOf(i)>=0?' on':'')+'" aria-label="مفضلة">♥</button></div><div class="bd"><div class="nm">'+it.n+'</div>'+(it.o?'<div class="in"><i>مستوحى من:</i> '+it.o+'</div>':'<div class="in">&nbsp;</div>')+'<div class="nt">'+it.no.split('، ').slice(0,3).map(function(z){return'<span>'+z+'</span>'}).join('')+'</div><div class="pfrom">من <b>'+lo(it.p['30'][0])+'</b> ج.م</div><button class="mr">اختار وأضف للسلة</button><div class="sz s"></div><div class="sz t"></div><div class="hint"><span class="ht"></span> <a class="df" href="#">ما الفرق؟</a></div><div class="pr"><b></b><small>ج.م</small><span class="te">تستر 10 مل: <span class="tv"></span> ج.م</span></div><button class="btn add">'+CI+' أضف للسلة</button><button class="btn go2">اطلب الآن</button></div>';
+c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" alt="'+it.n+'" src="'+it.im+'"><span>'+GN[it.g]+'</span>'+(i>=D.length-8?'<span class="nw">جديد</span>':'')+'<button class="fv'+(FV.indexOf(i)>=0?' on':'')+'" aria-label="مفضلة">♥</button></div><div class="bd"><div class="nm">'+it.n+'</div>'+(it.o?'<div class="in"><i>مستوحى من:</i> '+it.o+'</div>':'<div class="in">&nbsp;</div>')+'<div class="pc2">'+FL[it.f]+' · '+it.pe+'</div><div class="nt">'+it.no.split('، ').slice(0,3).map(function(z){return'<span>'+z+'</span>'}).join('')+'</div><div class="pfrom">من <b>'+lo(it.p['30'][0])+'</b> ج.م</div><button class="mr">اختار وأضف للسلة</button><div class="sz s"></div><div class="sz t"></div><div class="hint"><span class="ht"></span> <a class="df" href="#">ما الفرق؟</a></div><div class="pr"><b></b><small>ج.م</small><span class="te">تستر 10 مل: <span class="tv"></span> ج.م</span></div><button class="btn add">'+CI+' أضف للسلة</button><button class="btn go2">اطلب الآن</button></div>';
 c.querySelector('.te .tv').innerHTML=pt(it.t);
 c.querySelector('.ph').onclick=c.querySelector('.mr').onclick=function(){openM(i)};
 c.querySelector('.df').onclick=function(e){e.preventDefault();openDiff()};c.querySelector('.fv').onclick=function(e){e.stopPropagation();var k=FV.indexOf(i);if(k>=0)FV.splice(k,1);else FV.push(i);try{localStorage.setItem('fp_fv',JSON.stringify(FV))}catch(x){}this.className='fv'+(k<0?' on':'');if(ffv&&k>=0)render()};
@@ -611,12 +628,12 @@ function upd(f){var s=st[i];[].forEach.call(rs.children,function(b){b.className=
 c.querySelector('.add').onclick=function(){var s=st[i];addC(i,s.s,s.t);var b=this;b.classList.add('done');b.textContent='✓ تمت الإضافة';setTimeout(function(){b.classList.remove('done');b.innerHTML=CI+' أضف للسلة'},1200)};
 c.querySelector('.go2').onclick=function(){var s=st[i];addC(i,s.s,s.t);openCk()};upd();L.appendChild(c);io.observe(c)});
 document.getElementById('cnt').textContent=n+' عطر';
-if(!n)L.innerHTML='<div class="empty">'+(ffv=='r'?'لسه مفتحتش أي عطر. اضغط على صورة العطر تشوف تفاصيله.':'مفيش نتائج. ابعت لنا اسم العطر على واتساب ونوفرهولك.')+'</div>';
+if(!n){var _ef=(q||cur!='all'||fse||ffa||sortv!='d'||(ffv&&ffv!='r'));L.innerHTML='<div class="empty">'+(ffv=='r'&&!_ef?'لسه مفتحتش أي عطر. اضغط على صورة العطر تشوف تفاصيله.':(_ef?'مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.<br><button class="btn" id="eclr" type="button">مسح الفلاتر</button>':'مفيش نتائج. ابعت لنا اسم العطر على واتساب ونوفرهولك.'))+'</div>';var _eb=document.getElementById('eclr');if(_eb)_eb.onclick=function(){document.getElementById('clr').click()}}
 setTimeout(function(){[].forEach.call(L.querySelectorAll('.rv:not(.in)'),function(e){e.classList.add('in')})},1500)}
 /* cart */
 var C=[];try{C=JSON.parse(localStorage.getItem('fp_cart')||'[]').filter(function(l){return D[l.i]})}catch(e){C=[]}
 function sv(){try{localStorage.setItem('fp_cart',JSON.stringify(C))}catch(e){}cu()}
-function addC(i,s,t){var l=C.filter(function(l){return l.i==i&&l.s==s&&l.t==t&&!(l.h|0)})[0];if(l)l.q++;else C.push({i:i,s:s,t:t,q:1});sv()}
+function addC(i,s,t,q){q=q||1;var l=C.filter(function(l){return l.i==i&&l.s==s&&l.t==t&&!(l.h|0)})[0];if(l)l.q+=q;else C.push({i:i,s:s,t:t,q:q});sv()}
 function lp(l){return lo(D[l.i].p[l.s][l.t])+shAdd(l)}
 function anyRange(){return C.some(function(l){return String(D[l.i].p[l.s][l.t]).indexOf('–')>0})}
 function tot(){return C.reduce(function(a,l){return a+lp(l)*l.q},0)}
@@ -870,6 +887,7 @@ try{ LANG = localStorage.getItem('fp_lang') || (new URLSearchParams(location.sea
 if(LANG !== 'en') LANG = 'ar';
 
 var DICT = {
+'جديد':'New','الأحدث':'Newest','مسح الفلاتر':'Clear filters','عطور مشابهة من نفس العائلة':'Similar picks from the same family','العائلة:':'Family:','الكمية':'Quantity','مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.':'No matching results. Try clearing some filters.',
 'الرئيسية':'Home','اكتشف العطور':'Discover the perfumes','تسوق الآن':'Shop now','الروائح':'Scents','من نحن':'About us','تواصل معنا':'Contact us',
 'أحدث الإضافات':'New arrivals','آخر ما اتضاف للكتالوج':'Latest additions to the catalog','تسوّق حسب الرائحة':'Shop by scent family','اختار رائحتك':'Pick your scent',
 'مختارة لك':'Picked for you','بناءً على نتيجة اختبارك ✦':'Based on your quiz result ✦','من مفضلتك ♥':'From your favorites ♥',

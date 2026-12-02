@@ -65,4 +65,18 @@ const jsBlocks=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).
 ok('no .hd references left in JS', !/querySelector\(['\"]\.hd/.test(jsBlocks));
 ok('intro dismissal has logo guard', html.includes("if(lg)v.querySelector('img').src=lg.src"));
 
+// v12.3: sub-batch 3 (cards, product detail, filters)
+ok('family label map FL', html.includes("var FL={oud:"));
+ok('search haystack includes notes + family', html.includes("x.no+' '+(FL[x.f]"));
+ok('sort has newest option', html.includes('<option value="n">الأحدث</option>'));
+ok('clear-filters button', html.includes('id="clr"'));
+ok('clear-filters handler resets state', html.includes("document.getElementById('clr').onclick"));
+ok('new badge on last 8 by catalog order', html.includes("i>=D.length-8?'<span class=\"nw\">جديد</span>'"));
+ok('card shows family + personality', html.includes("'<div class=\"pc2\">'+FL[it.f]+' · '+it.pe+'</div>"));
+ok('modal shows family line', html.includes("<b>العائلة:</b> '+(FL[it.f]"));
+ok('modal quantity stepper', html.includes('id="qm"')&&html.includes('id="qp"')&&html.includes('id="qv"'));
+ok('addC accepts quantity', html.includes('function addC(i,s,t,q)'));
+ok('similar products block', html.includes('id="simr"')&&html.includes('عطور مشابهة من نفس العائلة'));
+ok('empty state suggests clearing filters', html.includes('مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.'));
+
 process.exit(fails?1:0);

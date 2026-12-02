@@ -170,8 +170,8 @@ const RENDER = {
     h += '<table><tr><th>الحد (طلبات مسلَّمة)</th><th>الخصم</th><th>ملاحظة</th><th>مفعّل</th><th></th></tr>';
     for (const r of rules) {
       h += '<tr><td>' + r.min_orders + '+</td><td>' + (r.kind === 'percent' ? r.value + '%' : r.value + ' ج') + '</td><td><small>' + esc(r.note || '') + '</small></td>' +
-        '<td><button class="btn sec" onclick="toggleRule(\'' + r.id + '\',' + !r.active + ')">' + (r.active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
-        '<td><button class="btn sec" onclick="delRule(\'' + r.id + '\')">حذف</button></td></tr>';
+        '<td><button class="btn sec" onclick="toggleRule(\\\'' + r.id + '\\\',' + !r.active + ')">' + (r.active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
+        '<td><button class="btn sec" onclick="delRule(\\\'' + r.id + '\\\')">حذف</button></td></tr>';
     }
     h += '</table></div><div class="card"><h3>قاعدة جديدة</h3>' +
       '<p>بعد <input id="lr_min" type="number" min="1" style="width:70px"> طلبات مسلَّمة</p>' +

@@ -1,5 +1,10 @@
 # سجل الإصدارات | Changelog
 
+## v12.4a — 2026-12-02
+
+- Coupon system: percent or fixed codes with start/end dates, minimum order, usage cap and on/off. Wired through cart, review step and the WhatsApp order text. Ships with zero codes - real codes get added only when the owner sets them. Final validation moves server-side with the backend.
+- Fareed AI upgrade: compares two perfumes side by side, suggests by budget with real prices, recommends by taste via family quick-buttons, explains the 5 real scent families, size guidance, honest coupon answer. Branded "Fareed AI".
+
 ## v12.3 — 2026-12-02
 
 - Catalog cards: family + personality line, "جديد" badge on the 8 latest items (catalog order).

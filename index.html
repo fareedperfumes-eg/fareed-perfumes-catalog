@@ -1360,8 +1360,9 @@ function slugOf(i){try{return (NM&&D[i])?NM[D[i].n]||null:null}catch(e){return n
 function track(kind,slug,meta){
   try{
     var b=JSON.stringify({kind:kind,product_slug:slug||undefined,meta:meta||undefined});
-    if(navigator.sendBeacon&&navigator.sendBeacon(API+'/api/analytics',new Blob([b],{type:'application/json'})))return;
-    fetch(API+'/api/analytics',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:b}).catch(function(){});
+    fetch(API+'/api/analytics',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:b}).catch(function(){
+      try{navigator.sendBeacon&&navigator.sendBeacon(API+'/api/analytics',new Blob([b],{type:'text/plain'}))}catch(e){}
+    });
   }catch(e){}
 }
 function stars(n){var f=Math.round(n),s='';for(var k=1;k<=5;k++)s+=k<=f?'★':'☆';return s}

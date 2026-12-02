@@ -196,6 +196,9 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));
+  ok('order message: greeting + one line per item with brand name and original in parentheses, shape and total',
+     html.includes("function olt(l)")&&html.includes("x.n+(x.o?' ('+x.o+')':'')")&&html.includes("var t='أهلاً فريد للعطور، حابب أطلب:\\n';C.forEach(function(l){t+=olt(l)")&&!html.includes("' × '+l.q+' = '+lp(l)+' ج\\n'"));
+  ok('shape picker has a zoom button that opens the large preview', html.includes('class="zm"')&&html.includes("openShape(+z.dataset.z,z.dataset.s)"));
   ok('no placeholder data-URI or external image URLs in catalog',
      D.every(x=>!/^https?:/.test(x.im)&&!x.im.startsWith('data:')));
 }

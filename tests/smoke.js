@@ -117,4 +117,14 @@ ok('policies: footer links wired to sections', html.includes('data-pol="0"') && 
 ok('policies: Esc closes pol sheet', html.includes("['md','ck','fq','pol']"));
 ok('policies: free-ship threshold stays dynamic', html.includes("x.b.replace('{FS}',FREE_SHIP)"));
 
+// v12.7: global percentage price adjustment (owner calculator) + storefront discount display
+ok('discount helpers present', html.includes('function pdisc(') && html.includes('function pfd(') && html.includes('function pfrom('));
+ok('discount chip only when base above effective', html.includes("return(b&&+b>+it.p[z][t])?+b:null"));
+ok('card from-price strike-aware', html.includes("class=\"pfrom\">'+pfrom(i)"));
+ok('card selected price strike-aware', html.includes("pb.innerHTML=pfd(it,s.s,s.t)"));
+ok('modal price strike-aware', html.includes("getElementById('omb').innerHTML=pfd(it,os,ot)"));
+ok('feed reader accepts base prices (pb)', html.includes('if(x.pb){') && html.includes('it.pb[z]=b2'));
+ok('feed reader clears stale pb when feed has none', html.includes('else if(it.pb)delete it.pb'));
+ok('discount chip + strikethrough styles', html.includes('.oldp{') && html.includes('.dsc{'));
+
 process.exit(fails?1:0);

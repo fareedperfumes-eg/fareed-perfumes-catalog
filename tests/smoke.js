@@ -23,7 +23,7 @@ if(pm){
   let depth=0,end=-1;
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
-  ok('104 perfumes (94 + 10 new, unpriced flagged)', D.length===104);
+  ok('105 perfumes (94 + 10 new + انفكتوس, unpriced flagged)', D.length===105);
   ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
@@ -159,8 +159,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('62 products carry owner photos (46 original + 7 new + 9 batch2; excess-rouge reverted; 3 batch2 re-shots replaced)',
-     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===62);
+  ok('63 products carry owner photos (46 original + 7 new + 9 batch2 + انفكتوس; excess-rouge reverted; 3 batch2 re-shots replaced)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===63);
   ok('3 products await fixed photos (glitched cards held)',
      his.filter(x=>x.im.endsWith('photo-soon.webp')).length===3);
   ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
@@ -173,8 +173,16 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('notes carry at least 3 documented components (excluding 5 pending + 2 name-grounded)',
      D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
       .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
-  ok('hero rotates the FAREED COLLECTION flatlays + peonies-oud trio',
-     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp')&&html.includes('assets/img/hero/peonies-oud.webp'));
+  ok('hero rotates 6 frames: flatlays + peonies-oud + andalusian + rocks-goldcap + real-3bottles',
+     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp')&&html.includes('assets/img/hero/peonies-oud.webp')&&html.includes('assets/img/hero/andalusian-court.webp')&&html.includes('assets/img/hero/rocks-goldcap.webp')&&html.includes('assets/img/hero/real-3bottles.webp'));
+  ok('product format selector: 5 formats (perfume/oil/cream/makhmaria/card)',
+     html.includes('var FM=[')&&html.includes('زيت جسم')&&html.includes('كريم جسم')&&html.includes('مخمرية')&&html.includes('كارت فريد العطري'));
+  ok('format selector mounted in product modal with perfume panel preserved',
+     html.includes('id="omf"')&&html.includes('id="omx0"')&&html.includes('id="omx1"')&&html.includes('fmtW(i)'));
+  ok('format visuals exist as local webp',
+     fs.existsSync(path.join(root,'assets/img/fmt/body-oil.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/body-cream.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/card-20ml.webp')));
+  ok('انفكتوس added as unpriced fresh men fragrance with documented notes',
+     D.some(x=>x.n==='انفكتوس'&&x.t==='0'&&x.im==='assets/img/his/invictus.webp'&&x.no.includes('أمبرغريس')));
   ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));

@@ -181,8 +181,15 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
      html.includes('id="omf"')&&html.includes('id="omx0"')&&html.includes('id="omx1"')&&html.includes('fmtW(i)'));
   ok('format visuals exist as local webp',
      fs.existsSync(path.join(root,'assets/img/fmt/body-oil.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/body-cream.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/card-20ml.webp')));
-  ok('انفكتوس added as unpriced fresh men fragrance with documented notes',
-     D.some(x=>x.n==='انفكتوس'&&x.t==='0'&&x.im==='assets/img/his/invictus.webp'&&x.no.includes('أمبرغريس')));
+  ok('انفكتوس priced via x2 rule from supplier lists (fresh men, documented notes)',
+     D.some(x=>x.n==='انفكتوس'&&+x.p['30'][0]>0&&x.im==='assets/img/his/invictus.webp'&&x.no.includes('أمبرغريس')));
+  ok('9 previously unpriced products now priced, only ليمونستي + جولدن كلاسيك still price-soon',
+     D.filter(x=>!(+x.p['30'][0]>0)).map(x=>x.n).join('|')==='ليمونستي|جولدن كلاسيك');
+  ok('priced-via-formula products keep size ladder 30 < 55 < 110 (except سكسي لينل 30ml bottle-cost anomaly, flagged to owner)',
+     D.filter(x=>['212 سكسي رجالي','بوس ذا سنت','كيالي فانيلا','زارا فور هيم','عود عماني','ورد طائفي','اسكيب','انفكتوس'].includes(x.n)).every(x=>+x.p['30'][0]<+x.p['50'][0]&&+x.p['50'][0]<+x.p['100'][0]));
+  ok('pill buttons use rich gradient style, not flat white',
+     html.includes('linear-gradient(180deg,#fffdf6,#f5edd8)')&&html.includes('linear-gradient(180deg,#f9efd2,#eddaa9)')&&!html.includes('.sz button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--ln);background:#fff'));
+  ok('dark theme covers format + size pills', html.includes('html[data-theme="dark"] .sz button,html[data-theme="dark"] .fmt button'));
   ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));

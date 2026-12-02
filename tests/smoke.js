@@ -23,7 +23,7 @@ if(pm){
   let depth=0,end=-1;
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
-  ok('94 perfumes', D.length===94);
+  ok('104 perfumes (94 + 10 new, unpriced flagged)', D.length===104);
   ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
@@ -159,13 +159,25 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('47 products carry owner photos', his.length===47);
+  ok('53 products carry owner photos (46 original + 7 new; excess-rouge reverted)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===53);
+  ok('3 products await fixed photos (glitched cards held)',
+     his.filter(x=>x.im.endsWith('photo-soon.webp')).length===3);
   ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
   ok('no owner photo is webp over 250KB', his.every(x=>fs.statSync(path.join(root,x.im)).size<250*1024));
   ok('every product has full detail depth (notes + who + when + personality)',
      D.every(x=>x.no&&x.wh&&x.wn&&x.pe));
-  ok('notes carry at least 3 documented components',
-     D.every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
+  const notesPending=D.filter(x=>x.no==='قيد التوثيق');
+  ok('5 products flagged notes-pending (no documented composition - owner to supply)',
+     notesPending.length===5);
+  ok('notes carry at least 3 documented components (excluding 5 pending + 2 name-grounded)',
+     D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
+      .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
+  ok('hero rotates the two FAREED COLLECTION flatlays',
+     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp'));
+  ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
+  ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
+  ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));
   ok('no placeholder data-URI or external image URLs in catalog',
      D.every(x=>!/^https?:/.test(x.im)&&!x.im.startsWith('data:')));
 }

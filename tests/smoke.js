@@ -127,4 +127,16 @@ ok('feed reader accepts base prices (pb)', html.includes('if(x.pb){') && html.in
 ok('feed reader clears stale pb when feed has none', html.includes('else if(it.pb)delete it.pb'));
 ok('discount chip + strikethrough styles', html.includes('.oldp{') && html.includes('.dsc{'));
 
+// v12.9: storefront reviews + analytics wiring (fareed-store-api)
+ok('v12.9 overlay present', html.includes('v12.9: storefront reviews + analytics wiring'));
+ok('API base is the store worker', html.includes("var API='https://fareed-store-api.engsalaheldinahmed.workers.dev'"));
+ok('slug map built from live catalog by Arabic name', html.includes("NM[p.name_ar]=p.slug"));
+ok('all 5 analytics kinds wired', ['visit','product_view','add_to_cart','search','cart_abandon'].every(k=>html.includes("'"+k+"'")));
+ok('analytics beacon prefers sendBeacon', html.includes('navigator.sendBeacon'));
+ok('reviews GET+POST hit per-product endpoint', html.includes("'/api/products/'+encodeURIComponent(slug)+'/reviews'"));
+ok('review submit requires a star rating', html.includes('اختار عدد النجوم الأول'));
+ok('review success message says moderation', html.includes('هيظهر بعد المراجعة'));
+ok('cart_abandon suppressed after WhatsApp order send', html.includes("id==='rsend'||id==='omwa'"));
+ok('no secrets in storefront overlay', !/password|token|secret/i.test(html.split('v12.9: storefront reviews')[1]||''));
+
 process.exit(fails?1:0);

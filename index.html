@@ -1332,4 +1332,156 @@ if(!RM&&'IntersectionObserver' in window){
 }else{[].forEach.call(document.querySelectorAll('.hsec'),function(x){x.classList.add('in')})}
 })();
 </script>
+<style id="rvwcss">
+.rvw{margin-top:14px;border-top:1px solid #e7e1d3;padding-top:10px}
+.rvst button{background:none;border:0;font-size:26px;line-height:1;color:#cfc8b8;cursor:pointer;padding:0 2px;min-width:30px;min-height:30px}
+.rvst button.on{color:#d4af37}
+.rva{margin:4px 0 8px;font-size:15px}
+.rva .st{color:#d4af37;letter-spacing:1px}
+.rva small{color:#8a8577}
+.rvi{padding:8px 0;border-bottom:1px dashed #e7e1d3;font-size:14px}
+.rvi .rvt{color:#d4af37;letter-spacing:1px;margin-inline-end:6px}
+.rvi small{display:block;color:#9a9587;margin-top:2px}
+.rve{color:#9a9587;font-size:13px;padding:6px 0}
+.rvf{margin-top:10px}
+.rvf .omh2{font-weight:700;font-size:14px;margin-bottom:4px}
+.rvf textarea{width:100%;margin:6px 0;font:inherit;border:1px solid #ddd6c4;border-radius:10px;padding:8px;background:#fff}
+.rvmsg{font-size:13px;margin-top:6px;min-height:16px}
+.rvmsg.ok{color:#1a7f37}
+.rvmsg.err{color:#b3261e}
+</style>
+<script>
+/* ===== v12.9: storefront reviews + analytics wiring (fareed-store-api) ===== */
+(function(){
+var API='https://fareed-store-api.engsalaheldinahmed.workers.dev';
+var NM=null;
+var nmP=fetch(API+'/api/catalog').then(function(r){return r.json()}).then(function(d){NM={};(d.products||[]).forEach(function(p){NM[p.name_ar]=p.slug})}).catch(function(){});
+function slugOf(i){try{return (NM&&D[i])?NM[D[i].n]||null:null}catch(e){return null}}
+function track(kind,slug,meta){
+  try{
+    var b=JSON.stringify({kind:kind,product_slug:slug||undefined,meta:meta||undefined});
+    if(navigator.sendBeacon&&navigator.sendBeacon(API+'/api/analytics',new Blob([b],{type:'application/json'})))return;
+    fetch(API+'/api/analytics',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:b}).catch(function(){});
+  }catch(e){}
+}
+function stars(n){var f=Math.round(n),s='';for(var k=1;k<=5;k++)s+=k<=f?'★':'☆';return s}
+track('visit',null,{r:document.referrer?1:0});
+
+/* product_view + reviews block in the product modal */
+var _openM9=window.openM;
+if(typeof _openM9==='function'){
+  window.openM=function(i){
+    _openM9(i);
+    try{track('product_view',slugOf(i))}catch(e){}
+    try{buildRev(i)}catch(e){}
+    try{if(LANG==='en'&&typeof tr==='function')tr(document.getElementById('mdb'))}catch(e){}
+  };
+}
+function buildRev(i){
+  var m=document.getElementById('mdb');if(!m)return;
+  var old=document.getElementById('rvw');if(old)old.remove();
+  var w=document.createElement('div');w.className='rvw';w.id='rvw';
+  w.innerHTML='<div class="omh">تقييمات العملاء</div><div class="rvs" id="rvs"></div>'+
+    '<div class="rvf"><div class="omh2">اكتب تقييمك</div><div class="rvst" id="rvst">'+
+    '<button type="button" data-n="1" aria-label="نجمة 1">★</button>'+
+    '<button type="button" data-n="2" aria-label="نجمتين 2">★</button>'+
+    '<button type="button" data-n="3" aria-label="3 نجوم">★</button>'+
+    '<button type="button" data-n="4" aria-label="4 نجوم">★</button>'+
+    '<button type="button" data-n="5" aria-label="5 نجوم">★</button>'+
+    '</div><textarea id="rvtx" rows="3" maxlength="2000" placeholder="قول رأيك في العطر…"></textarea>'+
+    '<button class="btn" id="rvgo">إرسال التقييم</button><div class="rvmsg" id="rvmsg"></div></div>';
+  m.appendChild(w);
+  var rt=0;
+  w.querySelector('#rvst').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    rt=+b.dataset.n;
+    [].forEach.call(w.querySelectorAll('#rvst button'),function(x,k){x.className=k<rt?'on':''});
+  });
+  w.querySelector('#rvgo').addEventListener('click',function(){
+    var msg=w.querySelector('#rvmsg'),go=w.querySelector('#rvgo');
+    if(!rt){msg.textContent='اختار عدد النجوم الأول';msg.className='rvmsg err';return}
+    var slug=slugOf(i);
+    if(!slug){msg.textContent='حصلت مشكلة، جرّب تاني';msg.className='rvmsg err';return}
+    go.disabled=true;
+    fetch(API+'/api/products/'+encodeURIComponent(slug)+'/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:rt,body:w.querySelector('#rvtx').value.trim()})})
+      .then(function(r){
+        go.disabled=false;
+        if(!r.ok){msg.textContent='حصلت مشكلة، جرّب تاني';msg.className='rvmsg err';return}
+        msg.textContent='شكرًا! تقييمك هيظهر بعد المراجعة ✦';msg.className='rvmsg ok';
+        w.querySelector('#rvtx').value='';rt=0;
+        [].forEach.call(w.querySelectorAll('#rvst button'),function(x){x.className=''});
+      })
+      .catch(function(){go.disabled=false;msg.textContent='حصلت مشكلة، جرّب تاني';msg.className='rvmsg err'});
+  });
+  nmP.then(function(){
+    var slug=slugOf(i),box=w.querySelector('#rvs');if(!slug||!box)return;
+    fetch(API+'/api/products/'+encodeURIComponent(slug)+'/reviews')
+      .then(function(r){return r.json()})
+      .then(function(d){
+        var rs=d.reviews||[];
+        if(!rs.length){box.innerHTML='<div class="rve">لسه مفيش تقييمات — كون أول واحد يقيّم</div>';return}
+        var avg=rs.reduce(function(a,r){return a+(+r.rating||0)},0)/rs.length;
+        var h='<div class="rva"><span class="st">'+stars(avg)+'</span> <b>'+avg.toFixed(1)+'</b> <small>('+rs.length+' تقييم)</small></div>';
+        h+=rs.slice(0,6).map(function(r){
+          var dt='';try{dt=new Date(r.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG')}catch(e){}
+          return '<div class="rvi"><span class="rvt">'+stars(+r.rating||0)+'</span>'+esc(r.body||'')+'<small>'+dt+'</small></div>';
+        }).join('');
+        box.innerHTML=h;
+        try{if(LANG==='en'&&typeof tr==='function')tr(box)}catch(e){}
+      })
+      .catch(function(){});
+  });
+}
+
+/* add_to_cart */
+var _addC9=window.addC;
+if(typeof _addC9==='function'){
+  window.addC=function(i,s,t,q){
+    try{track('add_to_cart',slugOf(i),{size_ml:s,tier:t?'lux':'clear',qty:q||1})}catch(e){}
+    return _addC9(i,s,t,q);
+  };
+}
+
+/* search (debounced, once per query) */
+try{
+  var _lastQ='',_qT=null;
+  Q_.addEventListener('input',function(){
+    clearTimeout(_qT);
+    _qT=setTimeout(function(){
+      var q=Q_.value.trim();
+      if(q.length>=3&&q!==_lastQ){_lastQ=q;track('search',null,{q:q})}
+    },900);
+  });
+}catch(e){}
+
+/* cart_abandon (unless the order was sent to WhatsApp this visit) */
+var _ordSent=false,_abSent=false;
+document.addEventListener('click',function(e){
+  var t=e.target,id=(t&&t.id)||'';
+  if(id==='rsend'||id==='omwa')_ordSent=true;
+},true);
+window.addEventListener('pagehide',function(){
+  try{
+    if(_abSent||_ordSent||!C||!C.length)return;
+    _abSent=true;
+    track('cart_abandon',null,{items:C.reduce(function(a,l){return a+(+l.q||1)},0)});
+  }catch(e){}
+});
+
+/* i18n */
+try{
+  if(typeof DICT!=='undefined'){
+    DICT['تقييمات العملاء']='Customer reviews';
+    DICT['اكتب تقييمك']='Write your review';
+    DICT['إرسال التقييم']='Send review';
+    DICT['اختار عدد النجوم الأول']='Pick a star rating first';
+    DICT['شكرًا! تقييمك هيظهر بعد المراجعة ✦']='Thanks! Your review appears after moderation ✦';
+    DICT['لسه مفيش تقييمات — كون أول واحد يقيّم']='No reviews yet — be the first to review';
+    DICT['حصلت مشكلة، جرّب تاني']='Something went wrong, try again';
+    DICT['تقييم']='reviews';
+  }
+}catch(e){}
+})();
+</script>
+
 </body></html>

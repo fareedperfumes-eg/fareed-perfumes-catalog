@@ -1,5 +1,8 @@
 # سجل الإصدارات | Changelog
 
+## v12.9 (2026-12-02)
+- Storefront wired to the live backend (fareed-store-api): product modal now shows approved customer reviews (average stars + latest 6) and a review form (stars + text, server-moderated before publishing). Anonymous analytics beacons (visit / product_view / add_to_cart / search / cart_abandon) feed the admin reports; cart-abandon is suppressed when the order is sent to WhatsApp. Product matching by Arabic name against the live catalog (94/94). 10 new smoke tests (92 total).
+
 ## v12.7 (2026-12-02)
 - Global percentage price adjustment in the owner calculator (tools tab): raise or discount ALL sell prices by a chosen % in one action. Base prices never change - the adjustment is computed on top and resets cleanly. Real-price preview before applying, active-adjustment state shown, action logged. Calculator export carries adj + per-row base sells (sb), and the storefront shows discounts elegantly (old price struck through, effective price highlighted, خصم chip) whenever the feed carries base prices. 8 new smoke tests (82 total).
 - Owner calculator payload re-encrypted with the same key/wraps; encryption model untouched.

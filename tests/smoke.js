@@ -139,4 +139,15 @@ ok('review success message says moderation', html.includes('هيظهر بعد ا
 ok('cart_abandon suppressed after WhatsApp order send', html.includes("id==='rsend'||id==='omwa'"));
 ok('no secrets in storefront overlay', !/password|token|secret/i.test(html.split('v12.9: storefront reviews')[1]||''));
 
+// v12.10: on-site checkout bound to orders API (flag-gated)
+ok('v12.10 overlay present', html.includes('v12.10: on-site checkout bound to orders API'));
+ok('checkout gated on backend orders flag', html.includes("API+'/api/store/payment-info'") && html.includes('ORD_ON=!!(d&&d.enabled)'));
+ok('order items use server tier values reg/lux', html.includes("tier:l.t?'lux':'reg'"));
+ok('order items map size via SZL', html.includes('size_ml:+SZL[l.s]'));
+ok('shaped bottles stay WhatsApp-only', html.includes('if((C[k].h|0)>0)return false'));
+ok('range prices stay WhatsApp-only', html.includes("indexOf('\\u2013')>0)return false"));
+ok('orders_disabled flips the button off', html.includes("d.error==='orders_disabled'"));
+ok('success screen shows order number', html.includes('d.order_no'));
+ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v12.10: on-site checkout')[1]||''));
+
 process.exit(fails?1:0);

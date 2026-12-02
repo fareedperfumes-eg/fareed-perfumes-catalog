@@ -1,5 +1,8 @@
 # سجل الإصدارات | Changelog
 
+## v12.10 (2026-12-02)
+- On-site checkout bound to the live orders API, gated on the backend orders flag (off in production): the review step gains a "confirm order on the site" button only when the backend says ordering is enabled. Items map by Arabic name to live catalog slugs, sizes via SZL (30/55/110) and tiers to the server values reg/lux; prices, coupons, loyalty and totals are all computed server-side. Bottles with a special shape or range-priced items stay WhatsApp-only so every site order is priced exactly. COD is the only payment method exposed; deposit and transfer stay hidden until shipping fees and payment details go public. Success screen shows the order number and total; orders_disabled mid-session gracefully hides the button and keeps the WhatsApp path. WhatsApp remains the primary order channel everywhere. 9 new smoke tests (101 total).
+
 ## v12.9.1 (2026-12-02)
 - Analytics beacons switched to keepalive fetch with a text/plain sendBeacon fallback: the old beacon-first order silently dropped events in some browsers, so visits and cart events never reached the backend. No behavior change otherwise.
 

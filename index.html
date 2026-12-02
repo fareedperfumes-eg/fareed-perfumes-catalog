@@ -1483,6 +1483,92 @@ try{
   }
 }catch(e){}
 })();
+
+/* ===== v12.10: on-site checkout bound to orders API (flag-gated, WhatsApp stays primary) ===== */
+(function(){
+var API='https://fareed-store-api.engsalaheldinahmed.workers.dev';
+var ORD_ON=false, NM2=null;
+fetch(API+'/api/store/payment-info').then(function(r){return r.json()}).then(function(d){ORD_ON=!!(d&&d.enabled)}).catch(function(){});
+fetch(API+'/api/catalog').then(function(r){return r.json()}).then(function(d){NM2={};(d.products||[]).forEach(function(p){NM2[p.name_ar]=p.slug})}).catch(function(){});
+
+function siteOk(){
+  if(!ORD_ON||!NM2||!C.length)return false;
+  for(var k=0;k<C.length;k++){
+    if((C[k].h|0)>0)return false;                       /* shaped bottles: price confirmed on WhatsApp */
+    if(String(D[C[k].i].p[C[k].s][C[k].t]).indexOf('\u2013')>0)return false;  /* range prices confirm manually */
+    if(!NM2[D[C[k].i].n])return false;
+  }
+  return true;
+}
+function siteAddr(){
+  var a=FM.fs+'\u060c '+FM.fbu;
+  if(FM.ffl)a+='\u060c \u0627\u0644\u062f\u0648\u0631 '+FM.ffl;
+  if(FM.fap)a+='\u060c \u0634\u0642\u0629 '+FM.fap;
+  if(FM.fl)a+='\u060c '+FM.fl;
+  return a;
+}
+function siteOrder(){
+  var btn=document.getElementById('rsite');if(btn){btn.disabled=true;btn.textContent='\u062c\u0627\u0631\u064a \u0627\u0644\u062a\u0623\u0643\u064a\u062f\u2026'}
+  var items=C.map(function(l){return {slug:NM2[D[l.i].n],size_ml:+SZL[l.s],tier:l.t?'lux':'reg',qty:l.q}});
+  fetch(API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    items:items,payment_method:'cod',name:FM.fn,phone:wnum(),governorate:FM.fg,city:FM.fc,address:siteAddr(),notes:FM.fo||'',coupon_code:CP?CP.code:undefined
+  })}).then(function(r){return r.json().then(function(d){return {st:r.status,d:d}})}).then(function(res){
+    var st=res.st,d=res.d;
+    if(st===403||d.error==='orders_disabled'){
+      ORD_ON=false;if(btn)btn.remove();
+      toast2('\u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u062a\u0642\u0641\u0644 \u0645\u0624\u0642\u062a\u064b\u0627 \u2014 \u0643\u0645\u0651\u0644 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628');
+      return;
+    }
+    if(!d.ok){
+      if(btn){btn.disabled=false;btn.textContent='\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639'}
+      var m=document.getElementById('rsiteerr');
+      if(m){m.style.display='block';m.textContent=d.error==='bad_item'?'\u0641\u064a \u0635\u0646\u0641 \u0645\u0634 \u0645\u062a\u0627\u062d \u0644\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u2014 \u0643\u0645\u0651\u0644 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628':'\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a \u0623\u0648 \u0643\u0645\u0651\u0644 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628'}
+      return;
+    }
+    C=[];sv();CP=null;try{localStorage.removeItem('fp_cp')}catch(e){}
+    var B=document.getElementById('ckb');
+    var h='<h3><span>\u062a\u0645 \u0627\u0633\u062a\u0644\u0627\u0645 \u0637\u0644\u0628\u0643</span><button id="kx" aria-label="\u0625\u063a\u0644\u0627\u0642">\u2715</button></h3>';
+    h+='<div class="rev" style="text-align:center;padding:18px 6px"><div style="font-size:42px;line-height:1">\u2713</div>';
+    h+='<div class="rt2" style="margin-top:8px">\u0637\u0644\u0628\u0643 \u0627\u062a\u0633\u062c\u0644 \u0631\u0642\u0645 <bdi class="n"><b>'+esc(d.order_no)+'</b></bdi></div>';
+    h+='<div class="rw" style="margin-top:12px"><span>\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a</span><span>'+d.total_egp+' \u062c.\u0645</span></div>';
+    if(d.delivery_egp===null)h+='<div class="rw"><span>\u0627\u0644\u0634\u062d\u0646</span><span>\u0647\u064a\u062a\u0623\u0643\u062f \u0645\u0639 \u0627\u0644\u062a\u0648\u0627\u0635\u0644</span></div>';
+    if(d.loyalty_applied&&d.loyalty_egp>0)h+='<div class="rw cpa"><span>\u062e\u0635\u0645 \u0648\u0641\u0627\u0621 \u0627\u062a\u0637\u0628\u0642</span><span>\u2212 '+d.loyalty_egp+' \u062c.\u0645</span></div>';
+    h+='<div class="rt2" style="margin-top:10px">\u0647\u0646\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0627\u0643 \u0639\u0644\u0649 <bdi class="n">'+esc(wnum())+'</bdi> \u0644\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0642\u0628\u0644 \u0627\u0644\u0634\u062d\u0646. \u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645.</div></div>';
+    h+='<div class="acts"><button class="btn" id="rdone">\u062a\u0645\u0627\u0645</button></div>';
+    B.innerHTML=h;
+    document.getElementById('kx').onclick=closeCk;
+    document.getElementById('rdone').onclick=closeCk;
+  }).catch(function(){
+    var btn2=document.getElementById('rsite');if(btn2){btn2.disabled=false;btn2.textContent='\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639'}
+    var m=document.getElementById('rsiteerr');if(m){m.style.display='block';m.textContent='\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a \u0623\u0648 \u0643\u0645\u0651\u0644 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628'}
+  });
+}
+var _showRev10=window.showRev;
+if(typeof _showRev10==='function'){
+  window.showRev=function(){
+    _showRev10();
+    try{
+      if(!siteOk())return;
+      var acts=document.querySelector('#ckb .acts');if(!acts)return;
+      var b=document.createElement('button');b.className='btn';b.id='rsite';b.type='button';
+      b.textContent='\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639';
+      var e=document.createElement('div');e.className='er';e.id='rsiteerr';e.style.display='none';
+      acts.parentNode.insertBefore(e,acts.nextSibling);
+      acts.appendChild(b);
+      b.onclick=siteOrder;
+      var nb=document.querySelector('#ckb .nb');
+      if(nb)nb.insertAdjacentHTML('beforebegin','<div class="nb" id="rsitenb">\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645 \u0644\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639\u060c \u0648\u0648\u0627\u062a\u0633\u0627\u0628 \u0632\u064a \u0645\u0627 \u0647\u0648 \u0645\u062a\u0627\u062d.</div>');
+    }catch(e){}
+  };
+}
+try{
+  if(typeof DICT!=='undefined'){
+    DICT['\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639']='Place order on the site';
+    DICT['\u062c\u0627\u0631\u064a \u0627\u0644\u062a\u0623\u0643\u064a\u062f\u2026']='Confirming\u2026';
+    DICT['\u062a\u0645 \u0627\u0633\u062a\u0644\u0627\u0645 \u0637\u0644\u0628\u0643']='Order received';
+  }
+}catch(e){}
+})();
 </script>
 
 </body></html>

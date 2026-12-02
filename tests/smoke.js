@@ -159,8 +159,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('53 products carry owner photos (46 original + 7 new; excess-rouge reverted)',
-     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===53);
+  ok('62 products carry owner photos (46 original + 7 new + 9 batch2; excess-rouge reverted; 3 batch2 re-shots replaced)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===62);
   ok('3 products await fixed photos (glitched cards held)',
      his.filter(x=>x.im.endsWith('photo-soon.webp')).length===3);
   ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
@@ -173,8 +173,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('notes carry at least 3 documented components (excluding 5 pending + 2 name-grounded)',
      D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
       .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
-  ok('hero rotates the two FAREED COLLECTION flatlays',
-     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp'));
+  ok('hero rotates the FAREED COLLECTION flatlays + peonies-oud trio',
+     html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp')&&html.includes('assets/img/hero/peonies-oud.webp'));
   ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));

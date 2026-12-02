@@ -1,5 +1,8 @@
 # سجل الإصدارات | Changelog
 
+## v12.9.1 (2026-12-02)
+- Analytics beacons switched to keepalive fetch with a text/plain sendBeacon fallback: the old beacon-first order silently dropped events in some browsers, so visits and cart events never reached the backend. No behavior change otherwise.
+
 ## v12.9 (2026-12-02)
 - Storefront wired to the live backend (fareed-store-api): product modal now shows approved customer reviews (average stars + latest 6) and a review form (stars + text, server-moderated before publishing). Anonymous analytics beacons (visit / product_view / add_to_cart / search / cart_abandon) feed the admin reports; cart-abandon is suppressed when the order is sent to WhatsApp. Product matching by Arabic name against the live catalog (94/94). 10 new smoke tests (92 total).
 

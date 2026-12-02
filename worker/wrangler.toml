@@ -1,0 +1,11 @@
+name = "fareed-store-api"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+# Hyperdrive binding is attached after the config is created in the dashboard:
+# [[hyperdrive]]
+# binding = "HYPERDRIVE"
+# id = "<hyperdrive-config-id>"
+
+# No secrets in this file. Neon credentials live only in the Hyperdrive config
+# and in the owner's vault (see SECRETS_INVENTORY.md).

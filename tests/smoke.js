@@ -159,10 +159,10 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('69 products carry owner photos (63 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
-     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===69);
-  ok('2 products await photos (بوس ذا سنت, سكسي لينل)',
-     his.filter(x=>x.im.endsWith('photo-soon.webp')).length===2);
+  ok('70 products carry owner photos (63 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===70);
+  ok('1 product awaits a photo (سكسي لينل)',
+     his.filter(x=>x.im.endsWith('photo-soon.webp')).length===1);
   ok('batch 4: 15 products carry gallery slides (gl), all files exist', D.filter(x=>x.gl).length>=15&&D.filter(x=>x.gl).every(x=>x.gl.every(u=>fs.existsSync(path.join(root,u)))));
   ok('batch 4: misspelled FEREUMES photo not shipped', !fs.existsSync(path.join(root,'assets/img/his/b4-4808bb18.webp')));
   ok('batch 4: مخمرية format has a photo', /n:'مخمرية',d:'',im:'assets\/img\/his\/b4-/.test(html));

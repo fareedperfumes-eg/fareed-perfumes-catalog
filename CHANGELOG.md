@@ -1,5 +1,4 @@
-## v12.0 - أداء وبنية احترافية
-- استخراج كل صور المنتجات من داخل الصفحة إلى ملفات WebP مستقلة مع تحميل كسول: حجم الصفحة نزل من 7.5 ميجا إلى أقل من 0.5 ميجا، والصور بتتحمل عند الحاجة بس.
+# سجل الإصدارات | Changelog
 
 ## v12.3 — 2026-12-02
 
@@ -9,12 +8,6 @@
 - Search now covers notes and family names too.
 - Living docs added: ARCHITECTURE, OPERATIONS, SECURITY, DEPLOYMENT, TESTING, HANDOVER, SECRETS_INVENTORY.
 - 42 smoke tests (12 new). Drive master folder + 8 subfolders created.
-
-- إضافة canonical وog:image وrobots.txt وsitemap.xml لمحركات البحث.
-- تنظيم المستودع: .gitignore ومجلد tests وفحوصات سلامة تلقائية.
-- GitHub Actions: الاختبارات تعمل قبل كل نشر، ومفيش نشر لو الاختبارات فشلت.
-
-# سجل الإصدارات | Changelog
 
 ## v12.2 - 2026-12-02
 - Scroll arrow is now context-aware: near the bottom it flips into a scroll-up arrow back to the top (his request)
@@ -28,6 +21,12 @@
 - Quiz result now persists (fp_qz) to power مختارة لك
 - No best-sellers or reviews sections: no real sales/review data, so they stay unpublished per the master prompt rule
 - Smoke tests: 16 -> 24 checks
+
+## v12.0 - أداء وبنية احترافية
+- استخراج كل صور المنتجات من داخل الصفحة إلى ملفات WebP مستقلة مع تحميل كسول: حجم الصفحة نزل من 7.5 ميجا إلى أقل من 0.5 ميجا، والصور بتتحمل عند الحاجة بس.
+- إضافة canonical وog:image وrobots.txt وsitemap.xml لمحركات البحث.
+- تنظيم المستودع: .gitignore ومجلد tests وفحوصات سلامة تلقائية.
+- GitHub Actions: الاختبارات تعمل قبل كل نشر، ومفيش نشر لو الاختبارات فشلت.
 
 ## v7.9 — 2026-12-01
 - تصحيح رد البوت على سؤال المقاسات: بقى "30 و55 و110 مل" بدل "30 و50 و100 مل".

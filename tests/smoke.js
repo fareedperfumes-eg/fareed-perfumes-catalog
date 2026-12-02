@@ -42,11 +42,19 @@ ok('no supplier/cost fields in catalog', !html.includes('"cost"')&&!html.include
 
 
 // v12.1 home experience: nav, hero, sections
-ok('sticky nav with 5 links', html.includes('<nav id="nv"') && (html.match(/class="nlinks"/g)||[]).length===1
-   && ['#home','#cat','#fam','#abt','#contact'].every(a=>html.includes('href="'+a+'"')));
+ok('sticky nav with 6 links incl oils', html.includes('<nav id="nv"') && (html.match(/class="nlinks"/g)||[]).length===1
+   && ['#home','#cat','#fam','#oils','#abt','#contact'].every(a=>html.includes('href="'+a+'"')));
 ok('cinematic hero with both CTAs', html.includes('class="hero2"') && html.includes('اكتشف العطور') && html.includes('تسوق الآن'));
 ok('home sections present', ['id="foryou"','id="latest"','id="fam"','id="gen"','id="faqsec"','id="ctaf"','id="why"'].every(s=>html.includes(s)));
 ok('quiz picks persisted for for-you section', html.includes("localStorage.setItem('fp_qz'"));
+
+// v12.21 oils section (تولات / كروت 20مل / بخ 20مل), publish-held until owner OK
+ok('oils section with 3 family tabs', html.includes('id="oils"') && ['data-p="ot1"','data-p="ot2"','data-p="ot3"'].every(t=>html.includes(t)));
+ok('oils section shows no prices (WhatsApp-confirmed)', !/<section class="hsec" id="oils"[\s\S]*?\d+\s*ج\.م/.test(html.split('id="faqsec"')[0].split('id="oils"')[1]||''));
+ok('oils tab wiring + zoom galleries', html.includes("querySelectorAll('#otabs button')") && html.includes('var OG={t1:'));
+ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يتعبّى بالعطر اللي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
+const b6=['b623c38dee','b62acaa8dc','b640c5b0a7','b69d36d6e5','b6a8afca78','b6a9c2e662','b6ccb5ef1e','b6e7dfde90','b6ed910014'];
+ok('all 9 batch-6 oils photos referenced + on disk', b6.every(x=>html.includes('assets/img/'+x+'.webp') && fs.existsSync(path.join(root,'assets/img',x+'.webp'))));
 ok('no best-sellers section (no real sales data)', !html.includes('الأكثر مبيع'));
 ok('no reviews/testimonials section (no real review data)', !html.includes('آراء العملاء') && !html.includes('شهادات'));
 ok('mobile drawer present', html.includes('id="ndraw"') && html.includes('id="nburger"'));

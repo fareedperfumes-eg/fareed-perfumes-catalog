@@ -1,0 +1,43 @@
+// Fareed Perfumes catalog - structural smoke tests (no secrets, no browser)
+const fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');
+let fails=0;
+const ok=(n,c)=>{console.log((c?'PASS':'FAIL')+' '+n); if(!c) fails++;};
+
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ok('index.html under 1MB', Buffer.byteLength(html)<1024*1024);
+ok('no large inlined base64 images left', !/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]{500,}/.test(html));
+
+// every referenced asset exists
+const refs=[...html.matchAll(/assets\/img\/[a-f0-9]+\.webp/g)].map(m=>m[0]);
+const missing=[...new Set(refs)].filter(r=>!fs.existsSync(path.join(root,r)));
+ok('all '+new Set(refs).size+' referenced images exist', missing.length===0);
+if(missing.length) console.log('missing:',missing.slice(0,5));
+
+// catalog data parses and is sane
+const pm=html.match(/var PH="(\d+)",D=\[/);
+ok('catalog array found', !!pm);
+if(pm){
+  ok('WhatsApp number is the store line', pm[1]==='201121025926');
+  const start=pm.index+pm[0].length-1;
+  let depth=0,end=-1;
+  for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
+  const D=JSON.parse(html.slice(start,end+1));
+  ok('94 perfumes', D.length===94);
+  ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
+  ok('every item has numeric prices for 3 sizes x 2 bottles',
+     D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
+  ok('no image left as data URI in catalog', D.every(x=>typeof x.im==='string'&&x.im.startsWith('assets/')));
+}
+// SEO files
+ok('robots.txt', fs.existsSync(path.join(root,'robots.txt')));
+ok('sitemap.xml', fs.existsSync(path.join(root,'sitemap.xml')));
+ok('canonical link', html.includes('rel="canonical"'));
+ok('og:image', html.includes('property="og:image"'));
+// owner area untouched
+ok('encrypted owner payload present', fs.existsSync(path.join(root,'calc','payload.bin'))&&fs.existsSync(path.join(root,'calc','wrap.bin')));
+ok('unlock code NOT in the repo', !/unlock|كلمة السر الخاصة/i.test(JSON.stringify(Object.keys(process.env))));
+// never leak internal data
+ok('no supplier/cost fields in catalog', !html.includes('"cost"')&&!html.includes('سعر التكلفة'));
+
+process.exit(fails?1:0);

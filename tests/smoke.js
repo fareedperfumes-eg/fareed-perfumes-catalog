@@ -23,7 +23,7 @@ if(pm){
   let depth=0,end=-1;
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
-  ok('105 perfumes (94 + 10 new + انفكتوس, unpriced flagged)', D.length===105);
+  ok('103 perfumes (ليمونستي وجولدن كلاسيك removed)', D.length===103);
   ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
@@ -71,7 +71,7 @@ ok('search haystack includes notes + family', html.includes("x.no+' '+(FL[x.f]")
 ok('sort has newest option', html.includes('<option value="n">الأحدث</option>'));
 ok('clear-filters button', html.includes('id="clr"'));
 ok('clear-filters handler resets state', html.includes("document.getElementById('clr').onclick"));
-ok('new badge on last 8 by catalog order', html.includes("i>=D.length-8?'<span class=\"nw\">جديد</span>'"));
+ok('new badge on last 6 by catalog order', html.includes("i>=D.length-6?'<span class=\"nw\">جديد</span>'"));
 ok('card shows family + personality', html.includes("'<div class=\"pc2\">'+FL[it.f]+' · '+it.pe+'</div>"));
 ok('modal shows family line', html.includes("<b>العائلة:</b> '+(FL[it.f]"));
 ok('modal quantity stepper', html.includes('id="qm"')&&html.includes('id="qp"')&&html.includes('id="qv"'));
@@ -159,8 +159,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('71 products carry owner photos (63 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
-     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===71);
+  ok('69 products carry owner photos (61 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===69);
   ok('no product awaits a photo',
      his.filter(x=>x.im.endsWith('photo-soon.webp')).length===0);
   ok('batch 4: 15 products carry gallery slides (gl), all files exist', D.filter(x=>x.gl).length>=15&&D.filter(x=>x.gl).every(x=>x.gl.every(u=>fs.existsSync(path.join(root,u)))));
@@ -171,9 +171,9 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('every product has full detail depth (notes + who + when + personality)',
      D.every(x=>x.no&&x.wh&&x.wn&&x.pe));
   const notesPending=D.filter(x=>x.no==='قيد التوثيق');
-  ok('5 products flagged notes-pending (no documented composition - owner to supply)',
-     notesPending.length===5);
-  ok('notes carry at least 3 documented components (excluding 5 pending + 2 name-grounded)',
+  ok('3 products flagged notes-pending (no documented composition - owner to supply)',
+     notesPending.length===3);
+  ok('notes carry at least 3 documented components (excluding 3 pending + 2 name-grounded)',
      D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
       .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
   ok('hero rotates 6 frames: flatlays + peonies-oud + andalusian + rocks-goldcap + real-3bottles',
@@ -186,10 +186,10 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
      fs.existsSync(path.join(root,'assets/img/fmt/body-oil.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/body-cream.webp'))&&fs.existsSync(path.join(root,'assets/img/fmt/card-20ml.webp')));
   ok('انفكتوس priced via x2 rule from supplier lists (fresh men, documented notes)',
      D.some(x=>x.n==='انفكتوس'&&+x.p['30'][0]>0&&x.im==='assets/img/his/invictus.webp'&&x.no.includes('أمبرغريس')));
-  ok('9 previously unpriced products now priced, only ليمونستي + جولدن كلاسيك still price-soon',
-     D.filter(x=>!(+x.p['30'][0]>0)).map(x=>x.n).join('|')==='ليمونستي|جولدن كلاسيك');
-  ok('priced-via-formula products keep size ladder 30 < 55 < 110 (except سكسي لينل 30ml bottle-cost anomaly, flagged to owner)',
-     D.filter(x=>['212 سكسي رجالي','بوس ذا سنت','كيالي فانيلا','زارا فور هيم','عود عماني','ورد طائفي','اسكيب','انفكتوس'].includes(x.n)).every(x=>+x.p['30'][0]<+x.p['50'][0]&&+x.p['50'][0]<+x.p['100'][0]));
+  ok('every product priced; ليمونستي + جولدن كلاسيك removed; كريم جسم marked soon',
+     D.every(x=>+x.p['30'][0]>0)&&!D.some(x=>/ليمونستي|جولدن كلاسيك/.test(x.n))&&html.includes("soon:1"));
+  ok('priced-via-formula products keep size ladder 30 < 55 < 110 (سكسي لينل 30ml fixed with 9 EGP clear bottle)',
+     D.filter(x=>['212 سكسي رجالي','بوس ذا سنت','كيالي فانيلا','زارا فور هيم','عود عماني','ورد طائفي','اسكيب','انفكتوس'].includes(x.n)).concat(D.filter(x=>x.n==='سكسي لينل')).every(x=>+x.p['30'][0]<+x.p['50'][0]&&+x.p['50'][0]<+x.p['100'][0]));
   ok('pill buttons use rich gradient style, not flat white',
      html.includes('linear-gradient(180deg,#fffdf6,#f5edd8)')&&html.includes('linear-gradient(180deg,#f9efd2,#eddaa9)')&&!html.includes('.sz button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--ln);background:#fff'));
   ok('dark theme covers format + size pills', html.includes('html[data-theme="dark"] .sz button,html[data-theme="dark"] .fmt button'));

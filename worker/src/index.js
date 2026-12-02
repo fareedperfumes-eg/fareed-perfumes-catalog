@@ -42,7 +42,7 @@ async function getSession(sql, request) {
 
 async function audit(sql, userId, action, detail, request) {
   await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip)
-            VALUES (${userId}, ${action}, ${JSON.stringify(detail || {})}, ${request.headers.get('CF-Connecting-IP') || ''})`;
+            VALUES (${userId}, ${action}, ${detail || {}}, ${request.headers.get('CF-Connecting-IP') || ''})`;
 }
 
 async function setting(sql, key, fallback) {
@@ -182,7 +182,7 @@ export default {
                     VALUES (${o[0].id}, ${l.product_id}, ${l.size_ml}, ${l.tier}, ${l.qty}, ${l.unit_price_egp}, ${l.product_name_ar})`;
         }
         if (couponId) await sql`UPDATE coupons SET used_count = used_count + 1 WHERE id = ${couponId}`;
-        await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${JSON.stringify({ pm, total })})`;
+        await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${{ pm, total }})`;
         return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null });
       }
 
@@ -215,7 +215,7 @@ export default {
           const pr = await sql`SELECT id FROM products WHERE slug = ${String(product_slug)}`;
           pid = pr[0] ? pr[0].id : null;
         }
-        await sql`INSERT INTO analytics_events (kind, product_id, meta) VALUES (${String(kind)}, ${pid}, ${JSON.stringify(meta || {})})`;
+        await sql`INSERT INTO analytics_events (kind, product_id, meta) VALUES (${String(kind)}, ${pid}, ${meta || {}})`;
         return json({ ok: true });
       }
 
@@ -409,7 +409,7 @@ export default {
           const b = await request.json();
           for (const k of ['payment', 'flags', 'home_content', 'faqs', 'policies', 'contact']) {
             if (b[k] !== undefined) {
-              await sql`INSERT INTO store_settings (key, value, updated_at) VALUES (${k}, ${JSON.stringify(b[k])}, now())
+              await sql`INSERT INTO store_settings (key, value, updated_at) VALUES (${k}, ${b[k]}, now())
                         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
             }
           }

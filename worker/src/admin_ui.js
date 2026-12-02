@@ -53,7 +53,7 @@ export function adminHtml() {
 <script>
 const $ = s => document.querySelector(s);
 let SECTION = 'dash';
-const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['reviews','التقييمات'],['coupons','الكوبونات'],['fees','رسوم الشحن'],['settings','الإعدادات'],['stats','التقارير']];
+const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['reviews','التقييمات'],['coupons','الكوبونات'],['loyalty','الولاء'],['fees','رسوم الشحن'],['settings','الإعدادات'],['stats','التقارير']];
 
 async function api(path, method, body) {
   const r = await fetch('/api/admin/' + path, {
@@ -120,7 +120,8 @@ const RENDER = {
         '<td>' + esc(o.customer_name) + '<br><small>' + esc(o.customer_phone) + '</small></td>' +
         '<td><small>' + esc(items) + '</small><br><b>' + o.total_egp + ' ج</b></td>' +
         '<td>' + (PM[o.payment_method] || o.payment_method || '-') + '<br><small>' + esc(o.payment_status) + '</small></td>' +
-        '<td><span class="tag ' + o.status + '">' + (STATUS[o.status] || o.status) + '</span></td>' +
+        '<td><span class="tag ' + o.status + '">' + (STATUS[o.status] || o.status) + '</span><br>' +
+        '<small><a target="_blank" rel="noopener" href="' + waOrder(o, 'confirm') + '">تأكيد واتساب</a> · <a target="_blank" rel="noopener" href="' + waOrder(o, 'review') + '">طلب تقييم</a></small></td>' +
         '<td><select onchange="setOrderStatus(\\'' + o.id + '\\', this.value)">' +
         Object.keys(STATUS).map(s => '<option ' + (s === o.status ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></td></tr>';
     }
@@ -163,6 +164,23 @@ const RENDER = {
     $('#view').innerHTML = h;
   },
 
+  async loyalty() {
+    const { rules } = await api('loyalty-rules');
+    let h = '<div class="card"><h3>قواعد الولاء (خصم العميل المتكرر)</h3><p><small>العميل بيتعرف عليه برقم تليفونه. القاعدة بتتطبق تلقائي لما عدد طلباته المُسلَّمة يوصل للحد. الخصم بيتحسب على قيمة المنتجات بعد الكوبون.</small></p>';
+    h += '<table><tr><th>الحد (طلبات مسلَّمة)</th><th>الخصم</th><th>ملاحظة</th><th>مفعّل</th><th></th></tr>';
+    for (const r of rules) {
+      h += '<tr><td>' + r.min_orders + '+</td><td>' + (r.kind === 'percent' ? r.value + '%' : r.value + ' ج') + '</td><td><small>' + esc(r.note || '') + '</small></td>' +
+        '<td><button class="btn sec" onclick="toggleRule(\'' + r.id + '\',' + !r.active + ')">' + (r.active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
+        '<td><button class="btn sec" onclick="delRule(\'' + r.id + '\')">حذف</button></td></tr>';
+    }
+    h += '</table></div><div class="card"><h3>قاعدة جديدة</h3>' +
+      '<p>بعد <input id="lr_min" type="number" min="1" style="width:70px"> طلبات مسلَّمة</p>' +
+      '<p>الخصم: <input id="lr_val" type="number" min="1" style="width:90px"> <select id="lr_kind"><option value="percent">%</option><option value="fixed">جنيه</option></select></p>' +
+      '<p>ملاحظة: <input id="lr_note" placeholder="مثال: خصم العميل الخامس"></p>' +
+      '<button class="btn" onclick="addRule()">إضافة</button><div class="msg" id="lmsg"></div></div>';
+    $('#view').innerHTML = h;
+  },
+
   async settings() {
     const { settings } = await api('settings');
     window._settings = settings;
@@ -185,6 +203,14 @@ const RENDER = {
 
   async stats() { await RENDER.dash(); },
 };
+
+function waOrder(o, kind) {
+  const ph = String(o.customer_phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20');
+  const txt = kind === 'confirm'
+    ? 'أهلاً ' + (o.customer_name || '') + '، طلبك من فريد للعطور رقم ' + o.order_no + ' اتأكد. الإجمالي: ' + o.total_egp + ' ج.م. هنوصلك بحالة الشحنة أول بأول.'
+    : 'أهلاً ' + (o.customer_name || '') + '، نورتنا في فريد للعطور. لو العطر عجبك، ياريت تقيّمه على الموقع من صفحة العطر، رأيك بيفرق معانا. طلبك: ' + o.order_no;
+  return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(txt);
+}
 
 function feeRow(g, fee, active) {
   return '<div class="row feerow"><input class="fg" value="' + esc(g || '') + '" placeholder="المحافظة"><input class="ff" type="number" value="' + (fee || '') + '" placeholder="الرسوم"><label><input class="fa" type="checkbox" style="width:auto" ' + (active !== false ? 'checked' : '') + '> مفعل</label></div>';
@@ -219,6 +245,15 @@ window.saveSettings = async () => {
   await api('settings', 'PUT', { payment, flags, shipping });
   const m = $('#smsg'); m.className = 'msg ok'; m.textContent = 'اتحفظت';
 };
+window.addRule = async () => {
+  const r = await api('loyalty-rules', 'POST', { min_orders: Number($('#lr_min').value), kind: $('#lr_kind').value, value: Number($('#lr_val').value), note: $('#lr_note').value.trim() });
+  const m = $('#lmsg');
+  if (r && r.ok) { m.className = 'msg ok'; m.textContent = 'اتضافت'; RENDER.loyalty(); }
+  else { m.className = 'msg'; m.textContent = 'راجع الأرقام'; }
+};
+window.toggleRule = async (id, active) => { await api('loyalty-rules/' + id, 'PATCH', { active }); RENDER.loyalty(); };
+window.delRule = async (id) => { if (!confirm('تمسح القاعدة دي؟')) return; await api('loyalty-rules/' + id, 'DELETE'); RENDER.loyalty(); };
+
 window.addCoupon = async () => {
   await api('coupons', 'POST', { code: $('#ccode').value, kind: $('#ckind').value, value: Number($('#cval').value), min_subtotal_egp: Number($('#cmin').value) || 0 });
   RENDER.coupons();

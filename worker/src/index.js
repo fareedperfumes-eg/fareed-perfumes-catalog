@@ -108,6 +108,16 @@ export default {
         return json({ valid: true, discount_egp: Math.min(discount, Number(subtotal)) });
       }
 
+      if (path === '/api/loyalty/lookup' && request.method === 'GET') {
+        const phone = String(url.searchParams.get('phone') || '').trim();
+        if (phone.length < 8) return json({ known: false, delivered_count: 0, discount: null });
+        const c = await sql`SELECT id FROM customers WHERE phone = ${phone}`;
+        if (!c[0]) return json({ known: false, delivered_count: 0, discount: null });
+        const cnt = await sql`SELECT count(*)::int AS n FROM orders WHERE customer_id = ${c[0].id} AND status = 'delivered'`;
+        const rule = await sql`SELECT min_orders, kind, value FROM loyalty_rules WHERE active = true AND min_orders <= ${cnt[0].n} ORDER BY min_orders DESC LIMIT 1`;
+        return json({ known: true, delivered_count: cnt[0].n, discount: rule[0] || null });
+      }
+
       if (path === '/api/orders' && request.method === 'POST') {
         const flags = await setting(sql, 'flags', {});
         if (!flags.orders_enabled) return json({ error: 'orders_disabled' }, 403);
@@ -156,8 +166,22 @@ export default {
           }
         }
 
+        // loyalty: returning-customer discount by phone, on delivered orders
+        let loyaltyDiscount = 0, loyaltyRuleId = null;
+        const lc = await sql`SELECT id FROM customers WHERE phone = ${String(body.phone || '')}`;
+        if (lc[0]) {
+          const cnt = await sql`SELECT count(*)::int AS n FROM orders WHERE customer_id = ${lc[0].id} AND status = 'delivered'`;
+          const rule = await sql`SELECT id, min_orders, kind, value FROM loyalty_rules WHERE active = true AND min_orders <= ${cnt[0].n} ORDER BY min_orders DESC LIMIT 1`;
+          if (rule[0]) {
+            loyaltyRuleId = rule[0].id;
+            const baseAmt = subtotal - discount;
+            loyaltyDiscount = rule[0].kind === 'percent' ? Math.round(baseAmt * rule[0].value / 100) : rule[0].value;
+            loyaltyDiscount = Math.max(0, Math.min(loyaltyDiscount, baseAmt));
+          }
+        }
+
         const deliveryEgp = delivery || 0;
-        const total = subtotal - discount + deliveryEgp;
+        const total = subtotal - discount - loyaltyDiscount + deliveryEgp;
         const orderNo = 'F' + Date.now().toString(36).toUpperCase();
 
         const cust = await sql`
@@ -168,10 +192,10 @@ export default {
             city = EXCLUDED.city, address = EXCLUDED.address
           RETURNING id`;
         const o = await sql`
-          INSERT INTO orders (order_no, customer_id, channel, subtotal_egp, discount_egp, delivery_egp, total_egp,
+          INSERT INTO orders (order_no, customer_id, channel, subtotal_egp, discount_egp, loyalty_discount_egp, loyalty_rule_id, delivery_egp, total_egp,
                               coupon_id, notes, payment_method, payment_status,
                               customer_name, customer_phone, governorate, city, address)
-          VALUES (${orderNo}, ${cust[0].id}, 'site', ${subtotal}, ${discount}, ${deliveryEgp}, ${total},
+          VALUES (${orderNo}, ${cust[0].id}, 'site', ${subtotal}, ${discount}, ${loyaltyDiscount}, ${loyaltyRuleId}, ${deliveryEgp}, ${total},
                   ${couponId}, ${String(body.notes || '')}, ${pm},
                   ${pm === 'cod' ? 'unpaid' : 'unpaid'},
                   ${String(body.name || '')}, ${String(body.phone || '')}, ${String(body.governorate || '')},
@@ -183,7 +207,7 @@ export default {
         }
         if (couponId) await sql`UPDATE coupons SET used_count = used_count + 1 WHERE id = ${couponId}`;
         await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${{ pm, total }})`;
-        return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null });
+        return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null, loyalty_egp: loyaltyDiscount, loyalty_applied: !!loyaltyRuleId });
       }
 
       if (path.startsWith('/api/products/') && path.endsWith('/reviews')) {
@@ -383,6 +407,41 @@ export default {
         }
 
         // shipping fees
+        if (sub === 'loyalty-rules' && request.method === 'GET') {
+          const rows = await sql`SELECT * FROM loyalty_rules ORDER BY min_orders`;
+          return json({ rules: rows });
+        }
+        if (sub === 'loyalty-rules' && request.method === 'POST') {
+          const b = await request.json();
+          if (!(Number(b.min_orders) >= 1) || !(Number(b.value) > 0) || !['percent','fixed'].includes(String(b.kind))) return json({ error: 'bad_rule' }, 400);
+          const r = await sql`INSERT INTO loyalty_rules (min_orders, kind, value, note)
+                              VALUES (${Number(b.min_orders)}, ${String(b.kind)}, ${Number(b.value)}, ${String(b.note || '').slice(0, 200)})
+                              RETURNING id`;
+          await audit(sql, uid, 'loyalty_rule_create', { min_orders: Number(b.min_orders) }, request);
+          return json({ ok: true, id: r[0].id });
+        }
+        if (sub.startsWith('loyalty-rules/') && request.method === 'PATCH') {
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          const cur = await sql`SELECT * FROM loyalty_rules WHERE id = ${id}`;
+          if (!cur[0]) return json({ error: 'not_found' }, 404);
+          await sql`UPDATE loyalty_rules SET
+                      min_orders = ${b.min_orders !== undefined ? Number(b.min_orders) : cur[0].min_orders},
+                      kind = ${b.kind !== undefined ? String(b.kind) : cur[0].kind},
+                      value = ${b.value !== undefined ? Number(b.value) : cur[0].value},
+                      note = ${b.note !== undefined ? String(b.note).slice(0, 200) : cur[0].note},
+                      active = ${b.active !== undefined ? !!b.active : cur[0].active}
+                    WHERE id = ${id}`;
+          await audit(sql, uid, 'loyalty_rule_update', { id }, request);
+          return json({ ok: true });
+        }
+        if (sub.startsWith('loyalty-rules/') && request.method === 'DELETE') {
+          const id = sub.split('/')[1];
+          await sql`DELETE FROM loyalty_rules WHERE id = ${id}`;
+          await audit(sql, uid, 'loyalty_rule_delete', { id }, request);
+          return json({ ok: true });
+        }
+
         if (sub === 'shipping-fees' && request.method === 'GET') {
           const rows = await sql`SELECT * FROM shipping_fees ORDER BY governorate_ar`;
           return json({ fees: rows });

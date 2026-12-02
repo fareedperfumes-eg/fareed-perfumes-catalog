@@ -96,4 +96,15 @@ ok('bot size guidance', html.includes("if(k=='sz')"));
 ok('bot coupon answer honest', html.includes('مفيش أكواد معلنة دلوقتي'));
 ok('bot family quick buttons', html.includes('data-fam'));
 
+// v12.5: accessibility (WCAG 2.2 AA)
+ok('h2 uses AA gold on light theme', html.includes('html:not([data-theme="dark"]) h2{color:var(--g)}'));
+ok('focus-visible outlines on interactive elements', html.includes('a:focus-visible,button:focus-visible'));
+ok('Esc closes sheets, drawer and bot', html.includes("e.key!=='Escape'"));
+ok('search input labelled', html.includes('aria-label="ابحث في العطور"'));
+ok('bot input labelled', html.includes('aria-label="اكتب سؤالك لمساعد فريد"'));
+ok('about image has alt', html.includes('<img id="abwi" alt="عالم فريد'));
+ok('cart thumbnails carry product name alt', html.includes('class="cph" src="\'+D[l.i].im+\'" alt="\'+esc(D[l.i].n)'));
+ok('nav buttons all labelled', html.includes('id="nsr" type="button" aria-label="بحث"')&&html.includes('id="ncart" type="button" aria-label="السلة"')&&html.includes('id="nburger" type="button" aria-label="القائمة"'));
+ok('coupon remove has 24px tap target', html.includes('min-width:24px;min-height:24px'));
+
 process.exit(fails?1:0);

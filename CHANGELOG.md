@@ -1,5 +1,10 @@
 # سجل الإصدارات | Changelog
 
+## v12.5 — 2026-12-02
+
+- Accessibility (WCAG 2.2 AA): section headings switched to the AA-passing dark gold on light backgrounds, gold focus-visible outlines on every interactive element, Esc closes sheets/drawer/assistant, labels for search and assistant inputs, alt text for the about image and cart thumbnails, 24px minimum tap target on the coupon remove button.
+- DESIGN_SYSTEM.md documents the real tokens, components and rules.
+
 ## v12.4a — 2026-12-02
 
 - Coupon system: percent or fixed codes with start/end dates, minimum order, usage cap and on/off. Wired through cart, review step and the WhatsApp order text. Ships with zero codes - real codes get added only when the owner sets them. Final validation moves server-side with the backend.

@@ -176,7 +176,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('hero rotates 6 frames: flatlays + peonies-oud + andalusian + rocks-goldcap + real-3bottles',
      html.includes('assets/img/hero/fareed-collection-1.webp')&&html.includes('assets/img/hero/fareed-collection-2.webp')&&html.includes('assets/img/hero/peonies-oud.webp')&&html.includes('assets/img/hero/andalusian-court.webp')&&html.includes('assets/img/hero/rocks-goldcap.webp')&&html.includes('assets/img/hero/real-3bottles.webp'));
   ok('product format selector: 5 formats (perfume/oil/cream/makhmaria/card)',
-     html.includes('var FM=[')&&html.includes('زيت جسم')&&html.includes('كريم جسم')&&html.includes('مخمرية')&&html.includes('كارت فريد العطري'));
+     html.includes('var FMT=[')&&html.includes('زيت جسم')&&html.includes('كريم جسم')&&html.includes('مخمرية')&&html.includes('كارت فريد العطري'));
   ok('format selector mounted in product modal with perfume panel preserved',
      html.includes('id="omf"')&&html.includes('id="omx0"')&&html.includes('id="omx1"')&&html.includes('fmtW(i)'));
   ok('format visuals exist as local webp',

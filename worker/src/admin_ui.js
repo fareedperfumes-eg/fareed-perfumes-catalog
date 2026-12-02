@@ -154,7 +154,10 @@ const RENDER = {
 
   async fees() {
     const { fees } = await api('shipping-fees');
-    let h = '<div class="card"><h3>رسوم الشحن لكل محافظة</h3><p><small>المحافظة اللي مش موجودة هنا، رسومها بتتأكد على واتساب.</small></p><div id="feerows">';
+    const { settings } = await api('settings');
+    const sh = settings.shipping || {};
+    const shipLine = (sh.carrier_ar || sh.origin_ar) ? '<p><small>شركة الشحن: ' + esc(sh.carrier_ar || '—') + (sh.origin_ar ? ' — من ' + esc(sh.origin_ar) : '') + ' (من الإعدادات)</small></p>' : '';
+    let h = '<div class="card"><h3>رسوم الشحن لكل محافظة</h3>' + shipLine + '<p><small>المحافظة اللي مش موجودة هنا، رسومها بتتأكد على واتساب.</small></p><div id="feerows">';
     for (const f of fees) h += feeRow(f.governorate_ar, f.fee_egp, f.active);
     h += '</div><button class="btn sec" onclick="addFeeRow()">+ محافظة</button> <button class="btn" onclick="saveFees()">حفظ</button><div class="msg" id="fmsg"></div></div>';
     $('#view').innerHTML = h;
@@ -162,15 +165,21 @@ const RENDER = {
 
   async settings() {
     const { settings } = await api('settings');
-    const p = settings.payment || {}; const f = settings.flags || {};
+    window._settings = settings;
+    const p = settings.payment || {}; const f = settings.flags || {}; const sh = settings.shipping || {};
     $('#view').innerHTML =
       '<div class="card"><h3>بيانات الدفع (التحويل اليدوي)</h3>' +
-      '<p>رقم فودافون كاش / انستاباي: <input id="pay_mobile" dir="ltr" value="' + esc(p.mobile || '') + '"></p>' +
+      '<p>رقم فودافون كاش: <input id="pay_mobile" dir="ltr" value="' + esc(p.mobile_wallet || '') + '"></p>' +
+      '<p>رقم انستاباي (موبايل): <input id="pay_insta" dir="ltr" value="' + esc(p.instapay_mobile || '') + '"></p>' +
       '<p>رقم الحساب البنكي: <input id="pay_bank" dir="ltr" value="' + esc(p.bank_account || '') + '"></p>' +
       '<p>اسم صاحب الحساب: <input id="pay_name" value="' + esc(p.account_name || '') + '"></p></div>' +
+      '<div class="card"><h3>الشحن</h3>' +
+      '<p>شركة الشحن: <input id="ship_carrier" value="' + esc(sh.carrier_ar || '') + '" placeholder="البريد المصري — الشحن السريع"></p>' +
+      '<p>مدينة الشحن (المنشأ): <input id="ship_origin" value="' + esc(sh.origin_ar || '') + '" placeholder="الزقازيق"></p></div>' +
       '<div class="card"><h3>مفاتيح التشغيل</h3>' +
       '<label><input type="checkbox" id="flag_orders" style="width:auto" ' + (f.orders_enabled ? 'checked' : '') + '> تفعيل الطلب من الموقع (بدل واتساب)</label><br><br>' +
-      '<label><input type="checkbox" id="flag_paymob" style="width:auto" ' + (f.paymob_enabled ? 'checked' : '') + '> تفعيل فيزا أونلاين (بي موب — محتاج حساب تاجر)</label></div>' +
+      '<label><input type="checkbox" id="flag_paymob" style="width:auto" ' + (f.paymob_enabled ? 'checked' : '') + '> تفعيل فيزا أونلاين (بي موب — محتاج حساب تاجر)</label><br><br>' +
+      '<label><input type="checkbox" id="flag_reviews" style="width:auto" ' + (f.reviews_enabled !== false ? 'checked' : '') + '> تفعيل تقييمات العملاء</label></div>' +
       '<button class="btn" onclick="saveSettings()">حفظ</button><div class="msg" id="smsg"></div>';
   },
 
@@ -191,10 +200,23 @@ window.saveFees = async () => {
   const m = $('#fmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظت';
 };
 window.saveSettings = async () => {
-  await api('settings', 'PUT', {
-    payment: { mobile: $('#pay_mobile').value.trim(), bank_account: $('#pay_bank').value.trim(), account_name: $('#pay_name').value.trim() },
-    flags: { orders_enabled: $('#flag_orders').checked, paymob_enabled: $('#flag_paymob').checked },
+  const cur = window._settings || {};
+  const payment = Object.assign({}, cur.payment || {}, {
+    mobile_wallet: $('#pay_mobile').value.trim(),
+    instapay_mobile: $('#pay_insta').value.trim(),
+    bank_account: $('#pay_bank').value.trim(),
+    account_name: $('#pay_name').value.trim(),
   });
+  const flags = Object.assign({}, cur.flags || {}, {
+    orders_enabled: $('#flag_orders').checked,
+    paymob_enabled: $('#flag_paymob').checked,
+    reviews_enabled: $('#flag_reviews').checked,
+  });
+  const shipping = Object.assign({}, cur.shipping || {}, {
+    carrier_ar: $('#ship_carrier').value.trim(),
+    origin_ar: $('#ship_origin').value.trim(),
+  });
+  await api('settings', 'PUT', { payment, flags, shipping });
   const m = $('#smsg'); m.className = 'msg ok'; m.textContent = 'اتحفظت';
 };
 window.addCoupon = async () => {

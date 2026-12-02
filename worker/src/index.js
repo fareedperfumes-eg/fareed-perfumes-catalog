@@ -407,7 +407,7 @@ export default {
         }
         if (sub === 'settings' && request.method === 'PUT') {
           const b = await request.json();
-          for (const k of ['payment', 'flags', 'home_content', 'faqs', 'policies', 'contact']) {
+          for (const k of ['payment', 'flags', 'shipping', 'home_content', 'faqs', 'policies', 'contact']) {
             if (b[k] !== undefined) {
               await sql`INSERT INTO store_settings (key, value, updated_at) VALUES (${k}, ${b[k]}, now())
                         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;

@@ -23,7 +23,7 @@ if(pm){
   let depth=0,end=-1;
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
-  ok('103 perfumes (ليمونستي وجولدن كلاسيك removed)', D.length===103);
+  ok('101 perfumes (الأحمر الجريء وسكسي لينل removed)', D.length===101);
   ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
@@ -159,8 +159,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
   const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
-  ok('69 products carry owner photos (61 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
-     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===69);
+  ok('68 products carry owner photos (61 + 6 from batch 4 ad cards: imagination, madawi, burberry her, gucci flora, lacoste essential, kayali)',
+     his.filter(x=>!x.im.endsWith('photo-soon.webp')).length===68);
   ok('no product awaits a photo',
      his.filter(x=>x.im.endsWith('photo-soon.webp')).length===0);
   ok('batch 4: 15 products carry gallery slides (gl), all files exist', D.filter(x=>x.gl).length>=15&&D.filter(x=>x.gl).every(x=>x.gl.every(u=>fs.existsSync(path.join(root,u)))));
@@ -171,8 +171,8 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('every product has full detail depth (notes + who + when + personality)',
      D.every(x=>x.no&&x.wh&&x.wn&&x.pe));
   const notesPending=D.filter(x=>x.no==='قيد التوثيق');
-  ok('3 products flagged notes-pending (no documented composition - owner to supply)',
-     notesPending.length===3);
+  ok('2 products flagged notes-pending (no documented composition - owner to supply)',
+     notesPending.length===2);
   ok('notes carry at least 3 documented components (excluding 3 pending + 2 name-grounded)',
      D.filter(x=>x.no!=='قيد التوثيق'&&!['عود عماني','ورد طائفي'].includes(x.n))
       .every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));

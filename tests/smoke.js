@@ -165,7 +165,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
      his.filter(x=>x.im.endsWith('photo-soon.webp')).length===0);
   ok('batch 4: 15 products carry gallery slides (gl), all files exist', D.filter(x=>x.gl).length>=15&&D.filter(x=>x.gl).every(x=>x.gl.every(u=>fs.existsSync(path.join(root,u)))));
   ok('batch 4: misspelled FEREUMES photo not shipped', !fs.existsSync(path.join(root,'assets/img/his/b4-4808bb18.webp')));
-  ok('batch 4: مخمرية format has a photo', /n:'مخمرية',d:'',im:'assets\/img\/his\/b4-/.test(html));
+  ok('batch 4: مخمرية format has a photo', /n:'مخمرية الفازلين',d:'',im:'assets\/img\/his\/b4-/.test(html));
   ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
   ok('no owner photo is webp over 250KB', his.every(x=>fs.statSync(path.join(root,x.im)).size<250*1024));
   ok('every product has full detail depth (notes + who + when + personality)',

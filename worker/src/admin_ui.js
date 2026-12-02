@@ -1,0 +1,230 @@
+// Admin panel UI for fareed-store-api, served at /admin. Arabic RTL, single page.
+export function adminHtml() {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم فريد</title>
+<style>
+  :root { --gold:#c9a227; --ink:#1a1a1a; --bg:#f7f5f0; --card:#fff; --line:#e5e0d5; }
+  * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; margin:0; color:var(--gold); }
+  nav { display:flex; gap:4px; flex-wrap:wrap; padding:10px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button { border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:20px; cursor:pointer; font-size:14px; }
+  nav button.on { background:var(--gold); color:#fff; border-color:var(--gold); }
+  main { padding:20px; max-width:1100px; margin:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px; border-bottom:1px solid var(--line); text-align:right; }
+  th { color:#777; font-weight:600; }
+  input, select, textarea { padding:8px; border:1px solid var(--line); border-radius:8px; font-size:14px; width:100%; }
+  .btn { background:var(--gold); color:#fff; border:0; padding:9px 18px; border-radius:8px; cursor:pointer; font-size:14px; }
+  .btn.sec { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1; min-width:120px; }
+  .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; background:#eee; }
+  .tag.new { background:#dbeafe; } .tag.confirmed { background:#fef3c7; } .tag.delivered { background:#d1fae5; }
+  .tag.cancelled { background:#fee2e2; } .tag.pending { background:#fef9c3; } .tag.approved { background:#d1fae5; } .tag.rejected { background:#fee2e2; }
+  #login { max-width:360px; margin:80px auto; }
+  .msg { padding:10px; border-radius:8px; margin:10px 0; display:none; }
+  .msg.ok { display:block; background:#d1fae5; } .msg.err { display:block; background:#fee2e2; }
+  .stat { text-align:center; padding:14px; }
+  .stat b { display:block; font-size:26px; color:var(--gold); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  h3 { margin:6px 0 12px; }
+</style>
+</head>
+<body>
+<header><h1>فريد — لوحة التحكم</h1><button class="btn sec" id="logoutBtn" style="display:none">خروج</button></header>
+<div id="login" class="card">
+  <h3>تسجيل الدخول</h3>
+  <p><input id="lemail" type="email" placeholder="البريد الإلكتروني" dir="ltr"></p>
+  <p><input id="lpass" type="password" placeholder="كلمة السر"></p>
+  <p><button class="btn" onclick="login()" style="width:100%">دخول</button></p>
+  <div class="msg" id="lmsg"></div>
+</div>
+<div id="app" style="display:none">
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let SECTION = 'dash';
+const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['reviews','التقييمات'],['coupons','الكوبونات'],['fees','رسوم الشحن'],['settings','الإعدادات'],['stats','التقارير']];
+
+async function api(path, method, body) {
+  const r = await fetch('/api/admin/' + path, {
+    method: method || 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  return r.json();
+}
+
+function showLogin() { $('#login').style.display = 'block'; $('#app').style.display = 'none'; $('#logoutBtn').style.display = 'none'; }
+function showApp() {
+  $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#logoutBtn').style.display = 'inline-block';
+  $('#nav').innerHTML = SECTIONS.map(([k, t]) => '<button class="' + (k === SECTION ? 'on' : '') + '" onclick="go(\\'' + k + '\\')">' + t + '</button>').join('');
+}
+
+async function login() {
+  const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: $('#lemail').value.trim(), password: $('#lpass').value }) });
+  const d = await r.json();
+  if (d.ok) { showApp(); go('dash'); }
+  else { const m = $('#lmsg'); m.className = 'msg err'; m.textContent = d.error === 'locked' ? 'محاولات كثيرة، استنى ربع ساعة' : 'بيانات الدخول غلط'; }
+}
+$('#logoutBtn').onclick = async () => { await api('logout', 'POST', {}); showLogin(); };
+async function go(s) { SECTION = s; showApp(); await RENDER[s](); }
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const STATUS = { new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتحضر', shipped: 'اتشحن', delivered: 'اتسلم', cancelled: 'ملغي' };
+const PM = { full_transfer: 'تحويل كامل', deposit: 'عربون الشحن', cod: 'عند الاستلام', paymob: 'فيزا' };
+
+const RENDER = {
+  async dash() {
+    const s = await api('analytics/summary');
+    $('#view').innerHTML = '<div class="grid">' +
+      '<div class="card stat"><b>' + s.visits + '</b>زيارة</div>' +
+      '<div class="card stat"><b>' + s.orders.orders + '</b>طلب</div>' +
+      '<div class="card stat"><b>' + s.orders.revenue + ' ج</b>مبيعات</div>' +
+      '<div class="card stat"><b>' + s.orders.avg_total + ' ج</b>متوسط الطلب</div></div>' +
+      '<div class="card"><h3>الأكثر مشاهدة</h3>' + (s.top_viewed.map(r => esc(r.name_ar) + ' (' + r.n + ')').join(' · ') || 'لسه مفيش بيانات') + '</div>' +
+      '<div class="card"><h3>الأكثر طلبا</h3>' + (s.top_ordered.map(r => esc(r.product_name_ar) + ' (' + r.n + ')').join(' · ') || 'لسه مفيش بيانات') + '</div>';
+  },
+
+  async products() {
+    const { products } = await api('products');
+    let h = '<div class="card"><h3>المنتجات (' + products.length + ')</h3><table><tr><th>الاسم</th><th>الأسعار</th><th>الحالة</th><th></th></tr>';
+    for (const p of products) {
+      const prices = (p.prices || []).filter(x => x.size_ml).map(x => x.size_ml + 'مل ' + x.tier + ': ' + x.price_egp).join('، ');
+      h += '<tr><td>' + esc(p.name_ar) + '<br><small>' + esc(p.slug) + '</small></td><td><small>' + esc(prices) + '</small></td>' +
+        '<td>' + (p.active ? 'شغال' : 'موقوف') + '</td>' +
+        '<td><button class="btn sec" onclick="editProduct(\\'' + p.id + '\\')">تعديل</button></td></tr>';
+    }
+    $('#view').innerHTML = h + '</table></div>';
+    window._products = products;
+  },
+
+  async orders() {
+    const { orders } = await api('orders');
+    if (!orders.length) { $('#view').innerHTML = '<div class="card">مفيش طلبات لسه.</div>'; return; }
+    let h = '<div class="card"><h3>الطلبات</h3><table><tr><th>رقم</th><th>العميل</th><th>الطلب</th><th>الدفع</th><th>الحالة</th><th></th></tr>';
+    for (const o of orders) {
+      const items = (o.items || []).filter(i => i.name).map(i => i.name + ' ' + i.size_ml + 'مل×' + i.qty).join('، ');
+      h += '<tr><td>' + esc(o.order_no) + '<br><small>' + new Date(o.created_at).toLocaleDateString('ar-EG') + '</small></td>' +
+        '<td>' + esc(o.customer_name) + '<br><small>' + esc(o.customer_phone) + '</small></td>' +
+        '<td><small>' + esc(items) + '</small><br><b>' + o.total_egp + ' ج</b></td>' +
+        '<td>' + (PM[o.payment_method] || o.payment_method || '-') + '<br><small>' + esc(o.payment_status) + '</small></td>' +
+        '<td><span class="tag ' + o.status + '">' + (STATUS[o.status] || o.status) + '</span></td>' +
+        '<td><select onchange="setOrderStatus(\\'' + o.id + '\\', this.value)">' +
+        Object.keys(STATUS).map(s => '<option ' + (s === o.status ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></td></tr>';
+    }
+    $('#view').innerHTML = h + '</table></div>';
+  },
+
+  async reviews() {
+    const { reviews } = await api('reviews');
+    let h = '<div class="card"><h3>التقييمات</h3>';
+    if (!reviews.length) h += 'مفيش تقييمات لسه.';
+    for (const r of reviews) {
+      h += '<div class="card"><b>' + esc(r.product) + '</b> — ' + '★'.repeat(r.rating) +
+        ' <span class="tag ' + r.status + '">' + r.status + '</span><p>' + esc(r.body) + '</p>' +
+        (r.status === 'pending' ? '<button class="btn" onclick="modReview(\\'' + r.id + '\\',\\'approved\\')">موافقة</button> ' +
+          '<button class="btn sec" onclick="modReview(\\'' + r.id + '\\',\\'rejected\\')">رفض</button>' : '') + '</div>';
+    }
+    $('#view').innerHTML = h + '</div>';
+  },
+
+  async coupons() {
+    const { coupons } = await api('coupons');
+    let h = '<div class="card"><h3>كوبون جديد</h3><div class="row"><input id="ccode" placeholder="الكود"><select id="ckind"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select><input id="cval" type="number" placeholder="القيمة"><input id="cmin" type="number" placeholder="أقل قيمة طلب (اختياري)"><button class="btn" onclick="addCoupon()">إضافة</button></div></div>';
+    h += '<div class="card"><table><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>الاستخدام</th><th>الحالة</th><th></th></tr>';
+    for (const c of coupons) {
+      h += '<tr><td><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'percent' ? 'نسبة' : 'ثابت') + '</td><td>' + c.value + '</td>' +
+        '<td>' + c.used_count + (c.max_uses ? '/' + c.max_uses : '') + '</td><td>' + (c.active ? 'شغال' : 'موقوف') + '</td>' +
+        '<td><button class="btn sec" onclick="toggleCoupon(\\'' + c.id + '\\',' + !c.active + ')">' + (c.active ? 'إيقاف' : 'تفعيل') + '</button></td></tr>';
+    }
+    $('#view').innerHTML = h + '</table></div>';
+  },
+
+  async fees() {
+    const { fees } = await api('shipping-fees');
+    let h = '<div class="card"><h3>رسوم الشحن لكل محافظة</h3><p><small>المحافظة اللي مش موجودة هنا، رسومها بتتأكد على واتساب.</small></p><div id="feerows">';
+    for (const f of fees) h += feeRow(f.governorate_ar, f.fee_egp, f.active);
+    h += '</div><button class="btn sec" onclick="addFeeRow()">+ محافظة</button> <button class="btn" onclick="saveFees()">حفظ</button><div class="msg" id="fmsg"></div></div>';
+    $('#view').innerHTML = h;
+  },
+
+  async settings() {
+    const { settings } = await api('settings');
+    const p = settings.payment || {}; const f = settings.flags || {};
+    $('#view').innerHTML =
+      '<div class="card"><h3>بيانات الدفع (التحويل اليدوي)</h3>' +
+      '<p>رقم فودافون كاش / انستاباي: <input id="pay_mobile" dir="ltr" value="' + esc(p.mobile || '') + '"></p>' +
+      '<p>رقم الحساب البنكي: <input id="pay_bank" dir="ltr" value="' + esc(p.bank_account || '') + '"></p>' +
+      '<p>اسم صاحب الحساب: <input id="pay_name" value="' + esc(p.account_name || '') + '"></p></div>' +
+      '<div class="card"><h3>مفاتيح التشغيل</h3>' +
+      '<label><input type="checkbox" id="flag_orders" style="width:auto" ' + (f.orders_enabled ? 'checked' : '') + '> تفعيل الطلب من الموقع (بدل واتساب)</label><br><br>' +
+      '<label><input type="checkbox" id="flag_paymob" style="width:auto" ' + (f.paymob_enabled ? 'checked' : '') + '> تفعيل فيزا أونلاين (بي موب — محتاج حساب تاجر)</label></div>' +
+      '<button class="btn" onclick="saveSettings()">حفظ</button><div class="msg" id="smsg"></div>';
+  },
+
+  async stats() { await RENDER.dash(); },
+};
+
+function feeRow(g, fee, active) {
+  return '<div class="row feerow"><input class="fg" value="' + esc(g || '') + '" placeholder="المحافظة"><input class="ff" type="number" value="' + (fee || '') + '" placeholder="الرسوم"><label><input class="fa" type="checkbox" style="width:auto" ' + (active !== false ? 'checked' : '') + '> مفعل</label></div>';
+}
+window.addFeeRow = () => $('#feerows').insertAdjacentHTML('beforeend', feeRow('', '', true));
+window.saveFees = async () => {
+  const fees = [...document.querySelectorAll('.feerow')].map(r => ({
+    governorate_ar: r.querySelector('.fg').value.trim(),
+    fee_egp: Number(r.querySelector('.ff').value) || 0,
+    active: r.querySelector('.fa').checked,
+  })).filter(f => f.governorate_ar);
+  await api('shipping-fees', 'PUT', { fees });
+  const m = $('#fmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظت';
+};
+window.saveSettings = async () => {
+  await api('settings', 'PUT', {
+    payment: { mobile: $('#pay_mobile').value.trim(), bank_account: $('#pay_bank').value.trim(), account_name: $('#pay_name').value.trim() },
+    flags: { orders_enabled: $('#flag_orders').checked, paymob_enabled: $('#flag_paymob').checked },
+  });
+  const m = $('#smsg'); m.className = 'msg ok'; m.textContent = 'اتحفظت';
+};
+window.addCoupon = async () => {
+  await api('coupons', 'POST', { code: $('#ccode').value, kind: $('#ckind').value, value: Number($('#cval').value), min_subtotal_egp: Number($('#cmin').value) || 0 });
+  RENDER.coupons();
+};
+window.toggleCoupon = async (id, active) => { await api('coupons/' + id, 'PATCH', { active }); RENDER.coupons(); };
+window.modReview = async (id, status) => { await api('reviews/' + id, 'PATCH', { status }); RENDER.reviews(); };
+window.setOrderStatus = async (id, status) => { await api('orders/' + id, 'PATCH', { status }); };
+window.editProduct = async (id) => {
+  const p = window._products.find(x => x.id === id);
+  if (!p) return;
+  const prices = (p.prices || []).filter(x => x.size_ml);
+  $('#view').innerHTML = '<div class="card"><h3>تعديل: ' + esc(p.name_ar) + '</h3>' +
+    '<p>الاسم: <input id="ep_name" value="' + esc(p.name_ar) + '"></p>' +
+    '<p>الوصف/النوتات: <textarea id="ep_notes">' + esc(p.notes_ar || '') + '</textarea></p>' +
+    '<p><label><input type="checkbox" id="ep_active" style="width:auto" ' + (p.active ? 'checked' : '') + '> مفعل على الموقع</label></p>' +
+    '<h3>الأسعار</h3>' + prices.map((x, i) =>
+      '<div class="row"><span>' + x.size_ml + ' مل (' + x.tier + ')</span><input type="number" id="ep_p' + i + '" value="' + x.price_egp + '"></div>').join('') +
+    '<br><button class="btn" onclick="saveProduct(\\'' + id + '\\')">حفظ</button> <button class="btn sec" onclick="go(\\'products\\')">رجوع</button><div class="msg" id="epmsg"></div></div>';
+  window._editPrices = prices;
+};
+window.saveProduct = async (id) => {
+  const prices = window._editPrices.map((x, i) => ({ size_ml: x.size_ml, tier: x.tier, price_egp: Number($('#ep_p' + i).value) || x.price_egp }));
+  await api('products/' + id, 'PATCH', { name_ar: $('#ep_name').value, notes_ar: $('#ep_notes').value, active: $('#ep_active').checked, prices });
+  const m = $('#epmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظ';
+};
+
+(async () => { try { await api('me'); showApp(); go('dash'); } catch (e) { showLogin(); } })();
+</script>
+</body>
+</html>`;
+}

@@ -3,18 +3,51 @@
 // Secrets:  none in code. Neon credentials live in the Hyperdrive config.
 
 import postgres from 'postgres';
+import { adminHtml } from './admin_ui.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': 'https://fareedperfumes-eg.github.io',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-function json(body, status = 200) {
+function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...headers },
   });
+}
+
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getCookie(request, name) {
+  const c = request.headers.get('Cookie') || '';
+  const m = c.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+  return m ? m[1] : null;
+}
+
+async function getSession(sql, request) {
+  const token = getCookie(request, 'fs_admin');
+  if (!token) return null;
+  const hash = await sha256hex(token);
+  const rows = await sql`
+    SELECT s.user_id, u.email, u.role FROM admin_sessions s
+    JOIN admin_users u ON u.id = s.user_id
+    WHERE s.token_hash = ${hash} AND s.expires_at > now()`;
+  return rows[0] || null;
+}
+
+async function audit(sql, userId, action, detail, request) {
+  await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip)
+            VALUES (${userId}, ${action}, ${JSON.stringify(detail || {})}, ${request.headers.get('CF-Connecting-IP') || ''})`;
+}
+
+async function setting(sql, key, fallback) {
+  const rows = await sql`SELECT value FROM store_settings WHERE key = ${key}`;
+  return rows[0] ? rows[0].value : fallback;
 }
 
 export default {
@@ -22,34 +55,396 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
+    const sql = postgres(env.HYPERDRIVE.connectionString, { max: 1, fetch_types: false });
     try {
-      if (url.pathname === '/api/health') {
-        return json({ ok: true, ts: Date.now() });
+      const path = url.pathname;
+
+      // ---------- public ----------
+      if (path === '/api/health') return json({ ok: true, ts: Date.now() });
+
+      if (path === '/admin') {
+        return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
 
-      if (url.pathname === '/api/catalog' && request.method === 'GET') {
-        const sql = postgres(env.HYPERDRIVE.connectionString, { max: 1, fetch_types: false });
-        try {
-          const products = await sql`
-            SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender,
-                   p.family, p.notes_ar, p.image,
-                   json_agg(json_build_object(
-                     'size_ml', pp.size_ml, 'tier', pp.tier, 'price_egp', pp.price_egp
-                   ) ORDER BY pp.size_ml, pp.tier) AS prices
-            FROM products p
-            LEFT JOIN product_prices pp ON pp.product_id = p.id
-            WHERE p.active = true
-            GROUP BY p.id
-            ORDER BY p.slug`;
-          return json({ updated: new Date().toISOString(), count: products.length, products });
-        } finally {
-          await sql.end({ timeout: 5 });
+      if (path === '/api/catalog' && request.method === 'GET') {
+        const products = await sql`
+          SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender,
+                 p.family, p.notes_ar, p.image,
+                 json_agg(json_build_object(
+                   'size_ml', pp.size_ml, 'tier', pp.tier, 'price_egp', pp.price_egp
+                 ) ORDER BY pp.size_ml, pp.tier) AS prices
+          FROM products p
+          LEFT JOIN product_prices pp ON pp.product_id = p.id
+          WHERE p.active = true
+          GROUP BY p.id
+          ORDER BY p.slug`;
+        return json({ updated: new Date().toISOString(), count: products.length, products });
+      }
+
+      if (path === '/api/shipping-fees' && request.method === 'GET') {
+        const fees = await sql`SELECT governorate_ar, fee_egp FROM shipping_fees WHERE active = true ORDER BY governorate_ar`;
+        return json({ fees });
+      }
+
+      if (path === '/api/store/payment-info' && request.method === 'GET') {
+        const flags = await setting(sql, 'flags', {});
+        if (!flags.orders_enabled) return json({ enabled: false });
+        const payment = await setting(sql, 'payment', {});
+        return json({ enabled: true, payment });
+      }
+
+      if (path === '/api/coupons/validate' && request.method === 'POST') {
+        const { code, subtotal } = await request.json();
+        const rows = await sql`
+          SELECT id, kind, value, min_subtotal_egp FROM coupons
+          WHERE code = ${String(code || '').trim()} AND active = true
+            AND (starts_at IS NULL OR starts_at <= now())
+            AND (ends_at IS NULL OR ends_at >= now())
+            AND (max_uses IS NULL OR used_count < max_uses)`;
+        const c = rows[0];
+        if (!c) return json({ valid: false });
+        if (Number(subtotal) < c.min_subtotal_egp) return json({ valid: false, reason: 'min_subtotal', min: c.min_subtotal_egp });
+        const discount = c.kind === 'percent' ? Math.round(Number(subtotal) * c.value / 100) : c.value;
+        return json({ valid: true, discount_egp: Math.min(discount, Number(subtotal)) });
+      }
+
+      if (path === '/api/orders' && request.method === 'POST') {
+        const flags = await setting(sql, 'flags', {});
+        if (!flags.orders_enabled) return json({ error: 'orders_disabled' }, 403);
+        const body = await request.json();
+        const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
+        if (!items.length) return json({ error: 'empty_order' }, 400);
+        const pm = String(body.payment_method || '');
+        if (!['full_transfer', 'deposit', 'cod'].includes(pm)) return json({ error: 'bad_payment_method' }, 400);
+
+        // server-side pricing from DB, never trust client prices
+        let subtotal = 0;
+        const lines = [];
+        for (const it of items) {
+          const rows = await sql`
+            SELECT p.id, p.name_ar, pp.size_ml, pp.tier, pp.price_egp
+            FROM products p JOIN product_prices pp ON pp.product_id = p.id
+            WHERE p.slug = ${String(it.slug || '')} AND p.active = true
+              AND pp.size_ml = ${Number(it.size_ml)} AND pp.tier = ${String(it.tier || '')}`;
+          const r = rows[0];
+          if (!r) return json({ error: 'bad_item', slug: it.slug }, 400);
+          const qty = Math.max(1, Math.min(20, Number(it.qty) || 1));
+          subtotal += r.price_egp * qty;
+          lines.push({ product_id: r.id, size_ml: r.size_ml, tier: r.tier, qty, unit_price_egp: r.price_egp, product_name_ar: r.name_ar });
+        }
+
+        // delivery fee from recorded fees only; null => confirm on WhatsApp
+        let delivery = null;
+        if (body.governorate) {
+          const f = await sql`SELECT fee_egp FROM shipping_fees WHERE governorate_ar = ${String(body.governorate)} AND active = true`;
+          if (f[0] && Number(f[0].fee_egp) > 0) delivery = Number(f[0].fee_egp);
+        }
+        if (pm === 'deposit' && delivery === null) return json({ error: 'deposit_needs_fee' }, 400);
+
+        // coupon
+        let discount = 0, couponId = null;
+        if (body.coupon_code) {
+          const cr = await sql`
+            SELECT id, kind, value, min_subtotal_egp FROM coupons
+            WHERE code = ${String(body.coupon_code).trim()} AND active = true
+              AND (starts_at IS NULL OR starts_at <= now()) AND (ends_at IS NULL OR ends_at >= now())
+              AND (max_uses IS NULL OR used_count < max_uses)`;
+          if (cr[0] && subtotal >= cr[0].min_subtotal_egp) {
+            couponId = cr[0].id;
+            discount = cr[0].kind === 'percent' ? Math.round(subtotal * cr[0].value / 100) : cr[0].value;
+            discount = Math.min(discount, subtotal);
+          }
+        }
+
+        const deliveryEgp = delivery || 0;
+        const total = subtotal - discount + deliveryEgp;
+        const orderNo = 'F' + Date.now().toString(36).toUpperCase();
+
+        const cust = await sql`
+          INSERT INTO customers (phone, name, governorate, city, address)
+          VALUES (${String(body.phone || '')}, ${String(body.name || '')}, ${String(body.governorate || '')},
+                  ${String(body.city || '')}, ${String(body.address || '')})
+          ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, governorate = EXCLUDED.governorate,
+            city = EXCLUDED.city, address = EXCLUDED.address
+          RETURNING id`;
+        const o = await sql`
+          INSERT INTO orders (order_no, customer_id, channel, subtotal_egp, discount_egp, delivery_egp, total_egp,
+                              coupon_id, notes, payment_method, payment_status,
+                              customer_name, customer_phone, governorate, city, address)
+          VALUES (${orderNo}, ${cust[0].id}, 'site', ${subtotal}, ${discount}, ${deliveryEgp}, ${total},
+                  ${couponId}, ${String(body.notes || '')}, ${pm},
+                  ${pm === 'cod' ? 'unpaid' : 'unpaid'},
+                  ${String(body.name || '')}, ${String(body.phone || '')}, ${String(body.governorate || '')},
+                  ${String(body.city || '')}, ${String(body.address || '')})
+          RETURNING id, order_no`;
+        for (const l of lines) {
+          await sql`INSERT INTO order_items (order_id, product_id, size_ml, tier, qty, unit_price_egp, product_name_ar)
+                    VALUES (${o[0].id}, ${l.product_id}, ${l.size_ml}, ${l.tier}, ${l.qty}, ${l.unit_price_egp}, ${l.product_name_ar})`;
+        }
+        if (couponId) await sql`UPDATE coupons SET used_count = used_count + 1 WHERE id = ${couponId}`;
+        await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${JSON.stringify({ pm, total })})`;
+        return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null });
+      }
+
+      if (path.startsWith('/api/products/') && path.endsWith('/reviews')) {
+        const slug = decodeURIComponent(path.split('/')[3]);
+        if (request.method === 'GET') {
+          const rows = await sql`
+            SELECT r.rating, r.body, r.created_at FROM reviews r
+            JOIN products p ON p.id = r.product_id
+            WHERE p.slug = ${slug} AND r.status = 'approved' ORDER BY r.created_at DESC LIMIT 50`;
+          return json({ reviews: rows });
+        }
+        if (request.method === 'POST') {
+          const { rating, body } = await request.json();
+          const pr = await sql`SELECT id FROM products WHERE slug = ${slug} AND active = true`;
+          if (!pr[0]) return json({ error: 'not_found' }, 404);
+          const rt = Number(rating);
+          if (!(rt >= 1 && rt <= 5)) return json({ error: 'bad_rating' }, 400);
+          await sql`INSERT INTO reviews (product_id, rating, body) VALUES (${pr[0].id}, ${rt}, ${String(body || '').slice(0, 2000)})`;
+          return json({ ok: true, status: 'pending' });
+        }
+      }
+
+      if (path === '/api/analytics' && request.method === 'POST') {
+        const { kind, product_slug, meta } = await request.json().catch(() => ({}));
+        const allowed = ['visit', 'product_view', 'add_to_cart', 'search', 'cart_abandon'];
+        if (!allowed.includes(String(kind))) return json({ ok: false }, 400);
+        let pid = null;
+        if (product_slug) {
+          const pr = await sql`SELECT id FROM products WHERE slug = ${String(product_slug)}`;
+          pid = pr[0] ? pr[0].id : null;
+        }
+        await sql`INSERT INTO analytics_events (kind, product_id, meta) VALUES (${String(kind)}, ${pid}, ${JSON.stringify(meta || {})})`;
+        return json({ ok: true });
+      }
+
+      // ---------- admin auth ----------
+      if (path === '/api/admin/login' && request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || '';
+        const fails = await sql`
+          SELECT count(*)::int AS n FROM admin_audit_log
+          WHERE action = 'login_failed' AND ip = ${ip} AND created_at > now() - interval '15 minutes'`;
+        if (fails[0].n >= 10) return json({ error: 'locked' }, 429);
+        const { email, password } = await request.json();
+        const rows = await sql`
+          SELECT id, email, role FROM admin_users
+          WHERE email = ${String(email || '')} AND password_hash = crypt(${String(password || '')}, password_hash)`;
+        const u = rows[0];
+        if (!u) {
+          await audit(sql, null, 'login_failed', { email: String(email || '') }, request);
+          return json({ error: 'bad_credentials' }, 401);
+        }
+        const token = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const hash = await sha256hex(token);
+        await sql`INSERT INTO admin_sessions (token_hash, user_id, ip, user_agent, expires_at)
+                  VALUES (${hash}, ${u.id}, ${ip}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '12 hours')`;
+        await audit(sql, u.id, 'login', {}, request);
+        return json({ ok: true, email: u.email, role: u.role }, 200, {
+          'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200`,
+        });
+      }
+
+      if (path.startsWith('/api/admin/')) {
+        const sess = await getSession(sql, request);
+        if (!sess) return json({ error: 'unauthorized' }, 401);
+        const uid = sess.user_id;
+        const sub = path.slice('/api/admin/'.length);
+
+        if (sub === 'logout' && request.method === 'POST') {
+          const token = getCookie(request, 'fs_admin');
+          await sql`DELETE FROM admin_sessions WHERE token_hash = ${await sha256hex(token)}`;
+          return json({ ok: true }, 200, { 'Set-Cookie': 'fs_admin=; Path=/; HttpOnly; Secure; Max-Age=0' });
+        }
+        if (sub === 'me') return json({ email: sess.email, role: sess.role });
+
+        // products
+        if (sub === 'products' && request.method === 'GET') {
+          const rows = await sql`
+            SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender, p.family,
+                   p.notes_ar, p.image, p.active,
+                   json_agg(json_build_object('size_ml', pp.size_ml, 'tier', pp.tier, 'price_egp', pp.price_egp)
+                            ORDER BY pp.size_ml, pp.tier) AS prices
+            FROM products p LEFT JOIN product_prices pp ON pp.product_id = p.id
+            GROUP BY p.id ORDER BY p.slug`;
+          return json({ products: rows });
+        }
+        if (sub === 'products' && request.method === 'POST') {
+          const b = await request.json();
+          const r = await sql`
+            INSERT INTO products (slug, name_ar, name_en, inspired_by, gender, family, notes_ar, image, active)
+            VALUES (${String(b.slug)}, ${String(b.name_ar)}, ${b.name_en || null}, ${b.inspired_by || null},
+                    ${b.gender || null}, ${b.family || null}, ${b.notes_ar || null}, ${b.image || null}, ${b.active !== false})
+            RETURNING id`;
+          for (const pr of (b.prices || [])) {
+            await sql`INSERT INTO product_prices (product_id, size_ml, tier, price_egp)
+                      VALUES (${r[0].id}, ${Number(pr.size_ml)}, ${String(pr.tier)}, ${Number(pr.price_egp)})
+                      ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET price_egp = EXCLUDED.price_egp`;
+          }
+          await audit(sql, uid, 'product_create', { slug: b.slug }, request);
+          return json({ ok: true, id: r[0].id });
+        }
+        if (sub.startsWith('products/') && request.method === 'PATCH') {
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          await sql`
+            UPDATE products SET name_ar = COALESCE(${b.name_ar ?? null}, name_ar),
+              name_en = COALESCE(${b.name_en ?? null}, name_en),
+              inspired_by = COALESCE(${b.inspired_by ?? null}, inspired_by),
+              gender = COALESCE(${b.gender ?? null}, gender),
+              family = COALESCE(${b.family ?? null}, family),
+              notes_ar = COALESCE(${b.notes_ar ?? null}, notes_ar),
+              image = COALESCE(${b.image ?? null}, image),
+              active = COALESCE(${b.active ?? null}, active),
+              updated_at = now()
+            WHERE id = ${id}`;
+          if (Array.isArray(b.prices)) {
+            for (const pr of b.prices) {
+              await sql`INSERT INTO product_prices (product_id, size_ml, tier, price_egp)
+                        VALUES (${id}, ${Number(pr.size_ml)}, ${String(pr.tier)}, ${Number(pr.price_egp)})
+                        ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET price_egp = EXCLUDED.price_egp`;
+            }
+          }
+          await audit(sql, uid, 'product_update', { id, fields: Object.keys(b) }, request);
+          return json({ ok: true });
+        }
+        if (sub.startsWith('products/') && request.method === 'DELETE') {
+          const id = sub.split('/')[1];
+          await sql`UPDATE products SET active = false, deleted_at = now() WHERE id = ${id}`;
+          await audit(sql, uid, 'product_archive', { id }, request);
+          return json({ ok: true });
+        }
+
+        // orders
+        if (sub === 'orders' && request.method === 'GET') {
+          const rows = await sql`
+            SELECT o.id, o.order_no, o.status, o.payment_method, o.payment_status, o.payment_ref,
+                   o.customer_name, o.customer_phone, o.governorate, o.city,
+                   o.subtotal_egp, o.discount_egp, o.delivery_egp, o.total_egp, o.notes, o.created_at,
+                   json_agg(json_build_object('name', oi.product_name_ar, 'size_ml', oi.size_ml,
+                     'tier', oi.tier, 'qty', oi.qty, 'unit', oi.unit_price_egp)) AS items
+            FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
+            GROUP BY o.id ORDER BY o.created_at DESC LIMIT 200`;
+          return json({ orders: rows });
+        }
+        if (sub.startsWith('orders/') && request.method === 'PATCH') {
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          await sql`
+            UPDATE orders SET status = COALESCE(${b.status ?? null}, status),
+              payment_status = COALESCE(${b.payment_status ?? null}, payment_status),
+              payment_ref = COALESCE(${b.payment_ref ?? null}, payment_ref),
+              updated_at = now()
+            WHERE id = ${id}`;
+          await audit(sql, uid, 'order_update', { id, fields: Object.keys(b) }, request);
+          return json({ ok: true });
+        }
+
+        // reviews
+        if (sub === 'reviews' && request.method === 'GET') {
+          const rows = await sql`
+            SELECT r.id, r.rating, r.body, r.status, r.created_at, p.name_ar AS product
+            FROM reviews r JOIN products p ON p.id = r.product_id
+            ORDER BY r.created_at DESC LIMIT 200`;
+          return json({ reviews: rows });
+        }
+        if (sub.startsWith('reviews/') && request.method === 'PATCH') {
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          if (!['approved', 'rejected'].includes(String(b.status))) return json({ error: 'bad_status' }, 400);
+          await sql`UPDATE reviews SET status = ${String(b.status)} WHERE id = ${id}`;
+          await audit(sql, uid, 'review_' + b.status, { id }, request);
+          return json({ ok: true });
+        }
+
+        // coupons
+        if (sub === 'coupons' && request.method === 'GET') {
+          const rows = await sql`SELECT * FROM coupons ORDER BY code`;
+          return json({ coupons: rows });
+        }
+        if (sub === 'coupons' && request.method === 'POST') {
+          const b = await request.json();
+          await sql`INSERT INTO coupons (code, kind, value, min_subtotal_egp, starts_at, ends_at, max_uses, active)
+                    VALUES (${String(b.code).trim()}, ${String(b.kind)}, ${Number(b.value)},
+                            ${Number(b.min_subtotal_egp) || 0}, ${b.starts_at || null}, ${b.ends_at || null},
+                            ${b.max_uses ? Number(b.max_uses) : null}, ${b.active !== false})`;
+          await audit(sql, uid, 'coupon_create', { code: b.code }, request);
+          return json({ ok: true });
+        }
+        if (sub.startsWith('coupons/') && request.method === 'PATCH') {
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          await sql`UPDATE coupons SET active = COALESCE(${b.active ?? null}, active),
+                      value = COALESCE(${b.value ? Number(b.value) : null}, value),
+                      max_uses = COALESCE(${b.max_uses ? Number(b.max_uses) : null}, max_uses)
+                    WHERE id = ${id}`;
+          await audit(sql, uid, 'coupon_update', { id }, request);
+          return json({ ok: true });
+        }
+
+        // shipping fees
+        if (sub === 'shipping-fees' && request.method === 'GET') {
+          const rows = await sql`SELECT * FROM shipping_fees ORDER BY governorate_ar`;
+          return json({ fees: rows });
+        }
+        if (sub === 'shipping-fees' && request.method === 'PUT') {
+          const b = await request.json();
+          for (const f of (b.fees || [])) {
+            await sql`INSERT INTO shipping_fees (governorate_ar, fee_egp, active)
+                      VALUES (${String(f.governorate_ar)}, ${Number(f.fee_egp)}, ${f.active !== false})
+                      ON CONFLICT (governorate_ar) DO UPDATE SET fee_egp = EXCLUDED.fee_egp, active = EXCLUDED.active`;
+          }
+          await audit(sql, uid, 'shipping_fees_update', { count: (b.fees || []).length }, request);
+          return json({ ok: true });
+        }
+
+        // settings (payment config, flags, content)
+        if (sub === 'settings' && request.method === 'GET') {
+          const rows = await sql`SELECT key, value FROM store_settings`;
+          const out = {};
+          for (const r of rows) out[r.key] = r.value;
+          return json({ settings: out });
+        }
+        if (sub === 'settings' && request.method === 'PUT') {
+          const b = await request.json();
+          for (const k of ['payment', 'flags', 'home_content', 'faqs', 'policies', 'contact']) {
+            if (b[k] !== undefined) {
+              await sql`INSERT INTO store_settings (key, value, updated_at) VALUES (${k}, ${JSON.stringify(b[k])}, now())
+                        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
+            }
+          }
+          await audit(sql, uid, 'settings_update', { keys: Object.keys(b) }, request);
+          return json({ ok: true });
+        }
+
+        // analytics summary
+        if (sub === 'analytics/summary' && request.method === 'GET') {
+          const visits = await sql`SELECT count(*)::int AS n FROM analytics_events WHERE kind = 'visit'`;
+          const topViewed = await sql`
+            SELECT p.name_ar, count(*)::int AS n FROM analytics_events e JOIN products p ON p.id = e.product_id
+            WHERE e.kind = 'product_view' GROUP BY p.name_ar ORDER BY n DESC LIMIT 10`;
+          const topCart = await sql`
+            SELECT p.name_ar, count(*)::int AS n FROM analytics_events e JOIN products p ON p.id = e.product_id
+            WHERE e.kind = 'add_to_cart' GROUP BY p.name_ar ORDER BY n DESC LIMIT 10`;
+          const topOrders = await sql`
+            SELECT oi.product_name_ar, sum(oi.qty)::int AS n FROM order_items oi
+            GROUP BY oi.product_name_ar ORDER BY n DESC LIMIT 10`;
+          const orderStats = await sql`
+            SELECT count(*)::int AS orders, COALESCE(avg(total_egp),0)::int AS avg_total,
+                   COALESCE(sum(total_egp),0)::int AS revenue FROM orders WHERE status != 'cancelled'`;
+          const topSearch = await sql`
+            SELECT meta->>'q' AS q, count(*)::int AS n FROM analytics_events
+            WHERE kind = 'search' AND meta->>'q' IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 10`;
+          return json({ visits: visits[0].n, top_viewed: topViewed, top_cart: topCart,
+                        top_ordered: topOrders, orders: orderStats[0], top_searches: topSearch });
         }
       }
 
       return json({ error: 'not_found' }, 404);
     } catch (err) {
       return json({ error: 'internal', detail: String(err && err.message || err) }, 500);
+    } finally {
+      await sql.end({ timeout: 5 });
     }
   },
 };

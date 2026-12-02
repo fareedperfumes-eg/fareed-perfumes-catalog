@@ -107,4 +107,14 @@ ok('cart thumbnails carry product name alt', html.includes('class="cph" src="\'+
 ok('nav buttons all labelled', html.includes('id="nsr" type="button" aria-label="بحث"')&&html.includes('id="ncart" type="button" aria-label="السلة"')&&html.includes('id="nburger" type="button" aria-label="القائمة"'));
 ok('coupon remove has 24px tap target', html.includes('min-width:24px;min-height:24px'));
 
+// v12.6: trust & policy pages (his real policies)
+ok('policies sheet exists', html.includes('id="pol"') && html.includes('id="polb"'));
+ok('policies: no returns/exchanges (his exact policy)', html.includes('لا يوجد استبدال ولا استرجاع'));
+ok('policies: payment via WhatsApp only (current reality)', html.includes('الطلب والدفع بيتم على واتساب'));
+ok('policies: privacy truthful - data on device only', html.includes('بتتحفظ على جهازك بس'));
+ok('policies: shipping 3 days + fees by governorate', html.includes('٣ أيام إن شاء الله') && html.includes('حسب المحافظة'));
+ok('policies: footer links wired to sections', html.includes('data-pol="0"') && html.includes('data-pol="3"') && html.includes('openPol(+a.getAttribute'));
+ok('policies: Esc closes pol sheet', html.includes("['md','ck','fq','pol']"));
+ok('policies: free-ship threshold stays dynamic', html.includes("x.b.replace('{FS}',FREE_SHIP)"));
+
 process.exit(fails?1:0);

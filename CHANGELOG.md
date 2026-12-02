@@ -1,5 +1,8 @@
 # سجل الإصدارات | Changelog
 
+## v12.6 (2026-12-02)
+- Trust & policy pages: policies sheet (shipping 3 days + fees by governorate confirmed on WhatsApp, payment via WhatsApp, no returns or exchanges per owner's policy, truthful privacy note) with footer links, Esc-close, i18n labels, 8 new smoke tests (74 total).
+
 ## v12.5 — 2026-12-02
 
 - Accessibility (WCAG 2.2 AA): section headings switched to the AA-passing dark gold on light backgrounds, gold focus-visible outlines on every interactive element, Esc closes sheets/drawer/assistant, labels for search and assistant inputs, alt text for the about image and cart thumbnails, 24px minimum tap target on the coupon remove button.

@@ -79,4 +79,21 @@ ok('addC accepts quantity', html.includes('function addC(i,s,t,q)'));
 ok('similar products block', html.includes('id="simr"')&&html.includes('عطور مشابهة من نفس العائلة'));
 ok('empty state suggests clearing filters', html.includes('مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.'));
 
+// v12.4a: batch 4a (coupons + Fareed AI)
+ok('coupon engine present', html.includes('var COUPONS=[]')&&html.includes('function cpFind')&&html.includes('function cpOff'));
+ok('no fake coupon codes', html.match(/var COUPONS=\[\]/));
+ok('coupon input in cart', html.includes('id="cpin"')&&html.includes('id="cpap"'));
+ok('coupon remove button', html.includes('id="cpx"'));
+ok('coupon in review step', html.includes('_roff'));
+ok('coupon in WhatsApp order text', html.includes("t+='كوبون '+CP.code"));
+ok('usage counting best-effort', html.includes('fp_cpu'));
+ok('bot branded Fareed AI', html.includes('Fareed AI · رد آلي من بيانات الكتالوج'));
+ok('bot compare intent', html.includes("if(k=='cmp')"));
+ok('bot budget intent', html.includes("if(k=='bud')"));
+ok('bot recommend intent + famRec', html.includes('function famRec'));
+ok('bot family explainer', html.includes("if(k=='fam')"));
+ok('bot size guidance', html.includes("if(k=='sz')"));
+ok('bot coupon answer honest', html.includes('مفيش أكواد معلنة دلوقتي'));
+ok('bot family quick buttons', html.includes('data-fam'));
+
 process.exit(fails?1:0);

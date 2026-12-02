@@ -84,6 +84,14 @@ select.so{padding:7px 8px;border-radius:12px;border:1px solid var(--ln);backgrou
 .simc span{display:block;font-size:12px;font-weight:700;margin-top:4px}
 .simc small{font-size:11px;color:var(--mu)}
 button.so.clr{cursor:pointer}
+.cpn{display:flex;gap:8px;margin-top:12px}
+.cpn input{flex:1;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;font-family:inherit;font-size:14px;background:transparent;color:var(--tx)}
+.cpn button{padding:10px 18px;border-radius:12px;border:none;background:var(--bk);color:var(--g2);font-family:inherit;font-weight:700;cursor:pointer}
+.cpm{font-size:12px;color:#b3402e;margin-top:6px;min-height:14px}
+.cmp2{display:flex;gap:10px;margin-top:8px}
+.cmp2>div{flex:1;border:1px solid var(--ln);border-radius:12px;padding:10px;font-size:13px}
+.cpa span{color:#2e7d32;font-weight:700}
+.cpx{border:none;background:transparent;color:var(--mu);cursor:pointer;font-size:13px;padding:0 4px}
 footer{background:var(--bk);color:#cfc6ad;text-align:center;padding:26px 16px 36px;margin-top:26px}
 footer a.l{color:var(--g2);margin:0 10px;text-decoration:none;font-size:14px}
 footer .en{font-family:Georgia,serif;letter-spacing:.3em;margin-top:14px;font-size:11px;color:var(--g2)}
@@ -553,7 +561,7 @@ html{scroll-behavior:auto}
 <button class="snd" id="sn" aria-label="تلاوة هادئة" title="تلاوة هادئة">🔇</button>
 <button class="cb" id="cb"><span class="cbl"><small>السلة (<b id="cn">0</b>)</small><span class="tot2">الإجمالي <b id="ct">0</b> ج.م</span></span><span class="cbg">اطلب الآن ←</span></button>
 <button class="bfab" id="bfab" aria-label="مساعد فريد"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 6a1.3 1.3 0 1 0 0 .01zm4 0a1.3 1.3 0 1 0 0 .01zm4 0a1.3 1.3 0 1 0 0 .01z"/></svg><i></i></button>
-<div class="bot" id="bot"><div class="bh"><div class="av">ف</div><div class="tt"><b>مساعد فريد</b><small>رد آلي من بيانات الكتالوج</small></div><button id="bclr" aria-label="من الأول">↻</button><button id="bx" aria-label="إغلاق">✕</button></div><div class="bm" id="bm"></div><div class="bch" id="bch"></div><div class="bi"><input id="bin" placeholder="اكتب اسم عطر أو سؤالك..." autocomplete="off"><button id="bgo" aria-label="إرسال">←</button></div><div class="bn">رد آلي بيعتمد على بيانات الموقع بس. أي حاجة تانية بنكملها على واتساب.</div></div>
+<div class="bot" id="bot"><div class="bh"><div class="av">ف</div><div class="tt"><b>مساعد فريد</b><small>Fareed AI · رد آلي من بيانات الكتالوج</small></div><button id="bclr" aria-label="من الأول">↻</button><button id="bx" aria-label="إغلاق">✕</button></div><div class="bm" id="bm"></div><div class="bch" id="bch"></div><div class="bi"><input id="bin" placeholder="اكتب اسم عطر أو سؤالك..." autocomplete="off"><button id="bgo" aria-label="إرسال">←</button></div><div class="bn">رد آلي بيعتمد على بيانات الموقع بس. أي حاجة تانية بنكملها على واتساب.</div></div>
 <div class="sheet" id="md"><div class="sp mdl" id="mdb"></div></div>
 <div class="sheet" id="ck"><div class="sp" id="ckb"></div></div>
 <div class="sheet" id="fq"><div class="sp fq" id="fqb"></div></div>
@@ -640,6 +648,17 @@ function tot(){return C.reduce(function(a,l){return a+lp(l)*l.q},0)}
 var _cn=-1;function cu(){try{fixH()}catch(e){}var _b=document.getElementById('cb'),_n=C.reduce(function(a,l){return a+l.q},0);if(_cn>=0&&_n>_cn&&_b){_b.classList.remove('bump');void _b.offsetWidth;_b.classList.add('bump')}_cn=_n;var b=document.getElementById('cb'),n=C.reduce(function(a,l){return a+l.q},0);b.className='cb'+(n?' show':'');document.getElementById('cn').textContent=n;document.getElementById('ct').textContent=tot()+(anyRange()?'+':'')}
 document.getElementById('cb').onclick=openCk;
 var FREE_SHIP=4;/* عدد الإزايز للشحن المجاني: غيّر الرقم ده بس */
+/* ===== كوبونات الخصم (غيّر من هنا بس) =====
+   كل كوبون: {code:'RAMADAN', pct:10} نسبة، أو {code:'EID50', amt:50} مبلغ ثابت.
+   اختياري: min (أقل إجمالي قبل الخصم)، from/to ('2026-12-01' نطاق تفعيل)، max (حد استخدام على الجهاز ده لحد ما يبقى فيه سيرفر يتحقق)، on:false يوقف الكود.
+   ممنوع نضيف كود وهمي: الكود بيتكتب هنا بس لما صاحب المحل يقرره فعلاً. التحقق النهائي هيكون على السيرفر مع الـBackend. */
+var COUPONS=[];
+var CP=null;
+function cpUse(){try{return JSON.parse(localStorage.getItem('fp_cpu')||'{}')}catch(e){return{}}}
+function cpFind(c){c=String(c||'').trim().toUpperCase();if(!c)return{err:'اكتب الكود الأول'};var d=new Date().toISOString().slice(0,10);for(var i=0;i<COUPONS.length;i++){var k=COUPONS[i];if(k.on===false)continue;if(String(k.code).toUpperCase()!==c)continue;if(k.from&&d<k.from)return{err:'الكود ده لسه ما بدأش'};if(k.to&&d>k.to)return{err:'الكود ده خلص'};if(k.max&&(cpUse()[c]||0)>=k.max)return{err:'الكود ده وصل لحد الاستخدام'};return{k:k,code:c}}return{err:'الكود غير صحيح أو منتهي'}}
+function cpOff(sub){if(!CP)return 0;var k=CP.k;if(k.min&&sub<k.min)return 0;return k.pct?Math.round(sub*k.pct/100):Math.min(k.amt,sub)}
+function cpMark(){if(!CP)return;var u=cpUse();u[CP.code]=(u[CP.code]||0)+1;try{localStorage.setItem('fp_cpu',JSON.stringify(u))}catch(e){}}
+try{var _c=localStorage.getItem('fp_cp');if(_c){var _r=cpFind(_c);if(_r&&!_r.err)CP=_r}}catch(e){}
 function nb(){var n=0;C.forEach(function(l){n+=l.q});return n}
 function shipTxt(){return nb()>=FREE_SHIP?'الشحن مجاني':'+ مصاريف الشحن (بتتأكد على واتساب)'}
 function ltm(l){var x=D[l.i];return (x.o||x.n)+' - '+(SZL[l.s]||l.s)+' مل '+(l.t?'فخم':'عادي')+shn(l)}
@@ -675,21 +694,26 @@ function openCk(){fixH();var B=document.getElementById('ckb'),lg=(document.query
 if(!C.length){B.innerHTML=h+'<div class="ckE"><svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22h36l-3 32H17z"/><path d="M24 22v-5a8 8 0 0 1 16 0v5"/><path d="M32 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#d4af3733"/></svg><b>سلتك فاضية</b><span>اختار عطرك وكمّل طلبك على واتساب في دقيقة.</span><button class="btn" id="ce">شوف العطور</button></div>';document.getElementById('ck').className='sheet open';document.getElementById('kx').onclick=closeCk;document.getElementById('ce').onclick=closeCk;return}
 C.forEach(function(l,k){var sh=SHAPES[l.h|0]||SHAPES[0],ad=shAdd(l);h+='<div class="ci" style="animation-delay:'+(k*70)+'ms"><div class="cit"><img class="cph" src="'+D[l.i].im+'" alt=""><div class="t"><div class="cn">'+D[l.i].n+'</div><div class="cm"><span>'+(SZL[l.s]||l.s)+' مل</span><span>'+(l.t?'زجاجة فخمة':'زجاجة شفافة')+'</span></div><div class="cp">'+lp(l)+' <small>ج.م</small></div></div><div class="qt2"><button data-k="'+k+'" data-d="1" aria-label="زيادة">+</button><span>'+l.q+'</span><button data-k="'+k+'" data-d="-1" aria-label="نقص">−</button></div></div><div class="stg"><img src="'+sh.imgs[0]+'" alt=""><div class="stc"><small>شكل الإزازة</small><b>'+esc(sh.n)+'</b><span>'+((l.h|0)?(ad?'زيادة '+ad+' ج':'زيادة السعر تتأكد على واتساب'):'الشكل الأساسي')+'</span></div></div>'+shapeRow(l,k)+'</div>'});
 h+='<div class="ctot"><div class="ctr"><span>الإجمالي</span><b>'+tot()+(anyRange()?'+':'')+' <small>ج.م</small></b></div><div class="csh'+(nb()>=FREE_SHIP?' fr':'')+'">'+(nb()>=FREE_SHIP?'✓ ':'')+shipTxt()+'</div><div class="cfr"><i style="width:'+Math.min(100,Math.round(nb()/FREE_SHIP*100))+'%"></i></div>'+(nb()<FREE_SHIP?'<div class="cfx">اطلب '+FREE_SHIP+' ازايز والشحن علينا'+(nb()>0?' (فاضل '+(FREE_SHIP-nb())+')':'')+'</div>':'')+(anyRange()?'<div class="cfx">بعض الأسعار نطاق، والإجمالي بيبدأ من الرقم الأقل. هنأكد السعر النهائي معاك على واتساب.</div>':'')+'</div>';
+var _sub=tot(),_off=cpOff(_sub),_cpnote=CP&&!_off&&CP.k.min?'الكود يحتاج حد أدنى '+CP.k.min+' ج.م':'';
+if(CP)h+='<div class="cpnw"><div class="rw cpa"><span>كوبون '+CP.code+'</span><span>'+(_off?'− '+_off+' ج.م':'غير مطبق')+' <button class="cpx" id="cpx" type="button" aria-label="إلغاء الكوبون">✕</button></span></div>'+(_off?'<div class="ctr"><span>الإجمالي بعد الخصم</span><b>'+(_sub-_off)+(anyRange()?'+':'')+' <small>ج.م</small></b></div>':'')+(_cpnote?'<div class="cfx">'+_cpnote+'</div>':'')+'</div>';
+else h+='<div class="cpn"><input id="cpin" autocomplete="off" placeholder="كود الخصم (لو عندك)"><button id="cpap" type="button">تطبيق</button></div><div class="cpm" id="cpm"></div>';
 h+=formHTML();
 B.innerHTML=h;document.getElementById('ck').className='sheet open';document.getElementById('kx').onclick=closeCk;
 [].forEach.call(B.querySelectorAll('.shr button'),function(b){b.onclick=function(){if(b.classList.contains('off')){toast2('الشكل المميز مش متاح في 30 مل، متاح في 55 و110 مل');return}var l=C[+b.dataset.k],h=+b.dataset.h;var o=C.filter(function(x,j){return j!=+b.dataset.k&&x.i==l.i&&x.s==l.s&&x.t==l.t&&(x.h|0)==h})[0];if(o){o.q+=l.q;C.splice(+b.dataset.k,1)}else l.h=h;sv();openCk()}});
 [].forEach.call(B.querySelectorAll('.qt2 button'),function(b){b.onclick=function(){var l=C[+b.dataset.k];l.q+=+b.dataset.d;if(l.q<1)C.splice(+b.dataset.k,1);sv();openCk()}});
+var cpap=document.getElementById('cpap');if(cpap)cpap.onclick=function(){var r=cpFind(document.getElementById('cpin').value);if(r.err){var m=document.getElementById('cpm');m.textContent=r.err;return}CP=r;try{localStorage.setItem('fp_cp',r.code)}catch(e){}openCk();toast2('اتطبق الكوبون '+r.code)};
+var cpx=document.getElementById('cpx');if(cpx)cpx.onclick=function(){CP=null;try{localStorage.removeItem('fp_cp')}catch(e){}openCk()};
 var go=document.getElementById('go');if(go)go.onclick=function(){var m=validate(),e=document.getElementById('er');if(m){e.textContent=m;e.style.display='block';return}showRev()}}
 function showRev(){fixH();var B=document.getElementById('ckb');var h='<h3><span>مراجعة الطلب</span><button id="rx" aria-label="إغلاق">✕</button></h3><div class="rev"><div class="rt2">راجع طلبك قبل ما يتبعت على واتساب.</div>';
 C.forEach(function(l){var rg=String(D[l.i].p[l.s][l.t]).indexOf('–')>0;h+='<div class="rw"><span>'+D[l.i].n+' · '+(SZL[l.s]||l.s)+' مل · '+(l.t?'زجاجة فخمة':'زجاجة شفافة')+shn(l)+' × '+l.q+'</span><span>'+lp(l)+(rg?'+':'')+' ج</span></div>'});
-h+='<div class="rw"><span>الإجمالي</span><span>'+tot()+(anyRange()?'+':'')+' ج.م</span></div><div class="rw"><span>الشحن</span><span>'+(nb()>=FREE_SHIP?'مجاني':'يتأكد على واتساب')+'</span></div></div>';
+h+='<div class="rw"><span>الإجمالي</span><span>'+tot()+(anyRange()?'+':'')+' ج.م</span></div>';var _roff=cpOff(tot());if(_roff)h+='<div class="rw cpa"><span>كوبون '+CP.code+'</span><span>− '+_roff+' ج.م</span></div><div class="rw"><span>الإجمالي بعد الخصم</span><span>'+(tot()-_roff)+(anyRange()?'+':'')+' ج.م</span></div>';h+='<div class="rw"><span>الشحن</span><span>'+(nb()>=FREE_SHIP?'مجاني':'يتأكد على واتساب')+'</span></div></div>';
 h+='<div class="rev"><div class="rt2">بيانات الشحن</div>';
 FIELDS.forEach(function(f){if(!FM[f.id])return;h+='<div class="rw"><span>'+f.label+'</span><span>'+esc(FM[f.id])+'</span></div>'});
 h+='<div class="rw"><span>الواتساب على</span><span>'+wlab()+'</span></div></div>';
 h+='<div class="acts"><button class="btn gh" id="rback">تعديل</button><button class="btn" id="rsend">تأكيد وإرسال على واتساب</button></div><div class="nb">فتح واتساب مش معناه إن الطلب اتأكد. التأكيد بيتم بعد ما نتواصل معاك.</div>';
 B.innerHTML=h;document.getElementById('rx').onclick=closeCk;
 document.getElementById('rback').onclick=openCk;
-document.getElementById('rsend').onclick=function(){var t='أهلاً فريد للعطور، حابب أطلب:\n';C.forEach(function(l){t+='• '+ltm(l)+' × '+l.q+' = '+lp(l)+' ج\n'});t+='\nالإجمالي: '+tot()+(anyRange()?' (يبدأ من)':'')+' ج '+(nb()>=FREE_SHIP?'(الشحن مجاني)':'+ مصاريف الشحن')+'\n\n';
+document.getElementById('rsend').onclick=function(){var t='أهلاً فريد للعطور، حابب أطلب:\n';C.forEach(function(l){t+='• '+ltm(l)+' × '+l.q+' = '+lp(l)+' ج\n'});t+='\nالإجمالي: '+tot()+(anyRange()?' (يبدأ من)':'')+' ج '+(nb()>=FREE_SHIP?'(الشحن مجاني)':'+ مصاريف الشحن')+'\n';var _woff=cpOff(tot());if(_woff){t+='كوبون '+CP.code+': -'+_woff+' ج\nالإجمالي بعد الخصم: '+(tot()-_woff)+(anyRange()?' (يبدأ من)':'')+' ج\n';cpMark()}t+='\n';
  FIELDS.forEach(function(f){if(!FM[f.id])return;t+=f.label+': '+FM[f.id]+'\n'});
  t+='الواتساب على: '+wlab()+' ('+wnum()+')\n';window.open(wa(t),'_blank')}}
 function closeCk(){document.getElementById('ck').className='sheet'}
@@ -735,7 +759,7 @@ var STOP='سعر اسعار بكام كام عطر ريحه ريحة عندكم 
 var lastQ='';
 function add(who,html){var d=document.createElement('div');d.className='bb '+who;d.innerHTML=html;bm.appendChild(d);bm.scrollTop=bm.scrollHeight;return d}
 function waB(q){return '<button class="g" data-wa="'+esc(q||lastQ)+'">كمّل على واتساب</button>'}
-function chips(){var c=[['أسعار الأحجام','p'],['الإزاز والأشكال','g'],['إزاي أطلب؟','o'],['الشحن والتوصيل','s'],['التستر','t'],['التركيز','c']];bch.innerHTML=c.map(function(x){return '<button data-q="'+x[1]+'">'+x[0]+'</button>'}).join('')}
+function chips(){var c=[['رشّحلي عطر','q'],['أسعار الأحجام','p'],['الإزاز والأشكال','g'],['إزاي أطلب؟','o'],['الشحن والتوصيل','s'],['التستر','t'],['التركيز','c'],['كوبون خصم؟','k']];bch.innerHTML=c.map(function(x){return '<button data-q="'+x[1]+'">'+x[0]+'</button>'}).join('')}
 function card(i){var it=D[i],h='<b>'+esc(it.n)+'</b>'+(it.o?'<br><small style="color:#b9b19a">مستوحى من: '+esc(it.o)+'</small>':'')+'<div class="pr"><span></span><span>شفافة</span><span>فخمة</span>';['30','50','100'].forEach(function(z){h+='<span>'+SZL[z]+' مل</span><b>'+pp(it.p[z][0])+' ج</b><b>'+pp(it.p[z][1])+' ج</b>'});h+='</div><div>النفحات: '+esc(it.no)+'</div><div>مناسب لـ '+esc(ws(it.wh))+'</div><div class="acts"><button data-open="'+i+'">التفاصيل</button><button data-find="'+i+'">شوفه في الكتالوج</button>'+waB('أهلاً فريد للعطور، عايز أسأل عن عطر '+(it.o||it.n))+'</div>';return h}
 function intent(q){var n=nz(q);
  if(/(ازاي|طريقه|كيف).*(اطلب|طلب|اشتري)|^(الطلب|اطلب)$|اطلب ازاي|عايز اطلب|عاوز اطلب/.test(n))return 'o';
@@ -746,6 +770,12 @@ function intent(q){var n=nz(q);
  if(/ارجاع|استرجاع|استبدال|ضمان/.test(n))return 'r';
  if(/^(سعر|اسعار|بكام|الاسعار|الاحجام|احجام|مقاسات)$|اسعار الاحجام|الاسعار والاحجام/.test(n))return 'p';
  if(/^(اهلا|مرحبا|السلام عليكم|سلام|هاي|صباح الخير|مساء الخير)/.test(n))return 'h';
+ if(/قارن|مقارنه|مقارنة/.test(n))return 'cmp';
+ if(/كوبون|كود خصم|برومو|كود تخفيض/.test(n))return 'cp';
+ if(/ميزانيه|ميزانية|على قد|بحد اقصى|اقل من|أقل من/.test(n))return 'bud';
+ if(/رشح|اقترح|توصيه|محتار|عايز عطر|عاوز عطر|دلني على/.test(n))return 'rec';
+ if(/عائله|عائلات|انواع العطور|أنواع العطور|فرق بين الروائح|العائلات العطريه/.test(n))return 'fam';
+ if(/مقاس مناسب|اختار مقاس|انسب مقاس|أنسب مقاس|حجم مناسب|اي المقاسات|أي المقاسات|مقاس ايه/.test(n))return 'sz';
  return '';}
 function ans(k){
  if(k=='p')return 'بنوفر 3 مقاسات: 30 و55 و110 مل، وكل مقاس عادي أو فخم. الأسعار بتبدأ من '+Math.min.apply(null,ALLP)+' ج لحد '+Math.max.apply(null,ALLP)+' ج حسب العطر. اكتب اسم العطر وهقولك سعره بالظبط.';
@@ -755,9 +785,17 @@ function ans(k){
  if(k=='t')return 'التستر 10 مل، تجربه قبل الحجم الكبير.';
  if(k=='c')return 'التركيز 30%.';
  if(k=='r')return 'الموضوع ده بنأكده معاك على واتساب.<div class="acts">'+waB('أهلاً فريد للعطور، عندي استفسار')+'</div>';
- if(k=='h')return 'أهلاً بيك! اكتب اسم أي عطر وهجيبلك سعره ونفحاته، أو اسأل عن الأسعار والإزاز وطريقة الطلب.';
+ if(k=='h')return 'أهلاً بيك! أقدر أرشحلك عطر حسب ذوقك أو ميزانيتك، أقارن بين عطرين، وأجاوب على الأسعار والمقاسات وطريقة الطلب.';
+ if(k=='q')return 'قولي بتحب إيه وهرشحلك من الكتالوج على طول:<div class="acts"><button data-fam="oud">عودي وشرقي</button><button data-fam="rose">زهري وحلو</button><button data-fam="fresh">منعش</button><button data-fam="amber">عنبري دافئ</button><button data-fam="green">أخضر</button></div>';
+ if(k=='cp')return COUPONS.some(function(x){return x.on!==false})?'لو معاك كود خصم، اكتبه في خانة الكوبون جوه السلة وهيتطبق على الإجمالي فورًا.':'لو معاك كود خصم، اكتبه في خانة الكوبون جوه السلة وهيتطبق على الإجمالي فورًا. مفيش أكواد معلنة دلوقتي، وأي عرض جديد بنعلنه على صفحاتنا.';
+ if(k=='sz')return 'بنوفر 3 مقاسات: 30 مل للتجربة والشنطة، 55 مل للاستخدام اليومي، و110 مل لعطرك الأساسي. ولو لسه متردد، التستر 10 مل بيجاوبك قبل الحجم الكبير (سعره مكتوب على كل عطر). اكتب اسم العطر وهقولك أسعاره كلها.';
+ if(k=='fam'){var FM2={oud:'عودي وشرقي',rose:'زهري وحلو',fresh:'منعش',amber:'عنبري دافئ',green:'أخضر'},out='عندنا 5 عائلات في الكتالوج:<br>';for(var f in FM2){var ex=D.filter(function(x){return x.f==f});out+='<b>'+FM2[f]+'</b> ('+ex.length+' عطر) - زي: '+ex.slice(0,2).map(function(x){return esc(x.n)}).join('، ')+'<br>'}return out+'قولي أي عائلة قريبة من ذوقك وهرشحلك منها.'}
  return ''}
+function famRec(f){var FM2={oud:'عودي وشرقي',rose:'زهري وحلو',fresh:'منعش',amber:'عنبري دافئ',green:'أخضر'};var r=[];for(var i=0;i<D.length&&r.length<6;i++)if(D[i].f==f)r.push(i);if(!r.length)return 'مفيش عطور في العائلة دي دلوقتي.';return 'دي عطور من عائلة '+FM2[f]+' - اختار تشوف تفاصيله:<div class="acts">'+r.map(function(i){return '<button data-show="'+i+'">'+esc(D[i].n)+'</button>'}).join('')+'</div>'}
 function ask(q){q=String(q||'').trim();if(!q)return;lastQ=q;add('u',esc(q));var k=intent(q),a=ans(k);if(a){add('b',a);return}
+ if(k=='cmp'){var hits=[];for(var ci=0;ci<D.length;ci++){var nm=nz(D[ci].n),on=nz(D[ci].o||'');if((nm&&nm.length>1&&nz(q).indexOf(nm)>=0)||(on&&on.length>2&&nz(q).indexOf(on)>=0))hits.push(ci)}if(hits.length>=2){var A=D[hits[0]],B=D[hits[1]];add('b','<b>مقارنة سريعة:</b><div class="cmp2"><div><b>'+esc(A.n)+'</b><br><small>'+esc(A.pe)+' · '+(FL[A.f]||'')+'</small><br>النفحات: '+esc(A.no)+'<br>من <b>'+lo(A.p['30'][0])+' ج</b><br><div class="acts"><button data-show="'+hits[0]+'">التفاصيل</button></div></div><div><b>'+esc(B.n)+'</b><br><small>'+esc(B.pe)+' · '+(FL[B.f]||'')+'</small><br>النفحات: '+esc(B.no)+'<br>من <b>'+lo(B.p['30'][0])+' ج</b><br><div class="acts"><button data-show="'+hits[1]+'">التفاصيل</button></div></div></div>')}else add('b','قولي اسم العطرين عشان أقارنهم، مثال: قارن بين نجمة الليل وغنج.');return}
+ if(k=='bud'){var mnum=nz(q).match(/(\d+)/);if(!mnum){add('b','قولي ميزانيتك كام، مثال: عندي 300 جنيه.');return}var bmax=parseInt(mnum[1],10),br=[];for(var bi=0;bi<D.length;bi++)if(lo(D[bi].p['30'][0])<=bmax)br.push(bi);br.sort(function(a,b){return lo(D[b].p['30'][0])-lo(D[a].p['30'][0])});br=br.slice(0,6);if(!br.length){add('b','مفيش عطر كامل تحت '+bmax+' ج دلوقتي، بس التستر 10 مل بيبدأ من '+Math.min.apply(null,D.map(function(x){return lo(x.t)}))+' ج. اسأل عنه على واتساب؟<div class="acts">'+waB('أهلاً فريد للعطور، حابب أسأل عن التستر')+'</div>');return}add('b','على قد ميزانية '+bmax+' ج (سعر الـ30 مل الشفافة):<div class="acts">'+br.map(function(i){return '<button data-show="'+i+'">'+esc(D[i].n)+' · '+lo(D[i].p['30'][0])+' ج</button>'}).join('')+'</div>');return}
+ if(k=='rec'){var fw={'فريش':'fresh','منعش':'fresh','زهر':'rose','حلو':'rose','عود':'oud','شرقي':'oud','عنبر':'amber','دافئ':'amber','عنبري':'amber','اخضر':'green','أخضر':'green'},fk='';for(var w2 in fw)if(nz(q).indexOf(nz(w2))>=0){fk=fw[w2];break}if(fk){add('b',famRec(fk))}else{add('b',ans('q'))}return}
  var w=nz(q).split(' ').filter(function(x){return x&&STOP.indexOf(x)<0}).join(' ');var r=[];if(w){var ws_=w.split(' ');for(var i=0;i<D.length;i++){var hh=' '+D[i].h+' ';if(ws_.every(function(x){return /^[0-9]+$/.test(x)?hh.indexOf(' '+x+' ')>=0:hh.indexOf(x)>=0}))r.push(i)}}
  if(r.length==1){add('b',card(r[0]));return}
  if(r.length>1&&r.length<=6){add('b','لقيت '+r.length+' عطور قريبة، اختار:<div class="acts">'+r.map(function(i){return '<button data-show="'+i+'">'+esc(D[i].n)+(D[i].o?' ('+esc(D[i].o)+')':'')+'</button>'}).join('')+'</div>');return}
@@ -772,6 +810,7 @@ bm.onclick=function(e){var b=e.target.closest('button');if(!b)return;
  if(b.dataset.wa!==undefined)window.open(wa('أهلاً فريد للعطور، '+(b.dataset.wa||'عندي سؤال')),'_blank');
  else if(b.dataset.open){bot.className='bot';openM(+b.dataset.open)}
  else if(b.dataset.show)add('b',card(+b.dataset.show));
+ else if(b.dataset.fam){add('u',esc(b.textContent));add('b',famRec(b.dataset.fam))}
  else if(b.dataset.find){bot.className='bot';Q_.value=D[+b.dataset.find].n;Q_.dispatchEvent(new Event('input'));Q_.scrollIntoView({behavior:'smooth',block:'center'})}
  else if(b.dataset.search){bot.className='bot';Q_.value=b.dataset.search;Q_.dispatchEvent(new Event('input'));Q_.scrollIntoView({behavior:'smooth',block:'center'})}};
 })();
@@ -887,6 +926,7 @@ try{ LANG = localStorage.getItem('fp_lang') || (new URLSearchParams(location.sea
 if(LANG !== 'en') LANG = 'ar';
 
 var DICT = {
+'كود الخصم (لو عندك)':'Discount code (if you have one)','تطبيق':'Apply','الإجمالي بعد الخصم':'Total after discount','كوبون':'Coupon','مساعد فريد':'Fareed Assistant',
 'جديد':'New','الأحدث':'Newest','مسح الفلاتر':'Clear filters','عطور مشابهة من نفس العائلة':'Similar picks from the same family','العائلة:':'Family:','الكمية':'Quantity','مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.':'No matching results. Try clearing some filters.',
 'الرئيسية':'Home','اكتشف العطور':'Discover the perfumes','تسوق الآن':'Shop now','الروائح':'Scents','من نحن':'About us','تواصل معنا':'Contact us',
 'أحدث الإضافات':'New arrivals','آخر ما اتضاف للكتالوج':'Latest additions to the catalog','تسوّق حسب الرائحة':'Shop by scent family','اختار رائحتك':'Pick your scent',

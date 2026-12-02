@@ -150,4 +150,23 @@ ok('orders_disabled flips the button off', html.includes("d.error==='orders_disa
 ok('success screen shows order number', html.includes('d.order_no'));
 ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v12.10: on-site checkout')[1]||''));
 
+
+// v12.11: owner photos + fragrance detail depth
+{
+  const pm=html.match(/var PH="(\d+)",D=\[/);
+  const start=pm.index+pm[0].length-1;
+  let depth=0,end=-1;
+  for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
+  const D=JSON.parse(html.slice(start,end+1));
+  const his=D.filter(x=>x.im.startsWith('assets/img/his/'));
+  ok('47 products carry owner photos', his.length===47);
+  ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
+  ok('no owner photo is webp over 250KB', his.every(x=>fs.statSync(path.join(root,x.im)).size<250*1024));
+  ok('every product has full detail depth (notes + who + when + personality)',
+     D.every(x=>x.no&&x.wh&&x.wn&&x.pe));
+  ok('notes carry at least 3 documented components',
+     D.every(x=>String(x.no).split('\u060c').filter(s=>s.trim()).length>=3));
+  ok('no placeholder data-URI or external image URLs in catalog',
+     D.every(x=>!/^https?:/.test(x.im)&&!x.im.startsWith('data:')));
+}
 process.exit(fails?1:0);

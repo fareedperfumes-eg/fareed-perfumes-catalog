@@ -6,6 +6,11 @@
 
 # سجل الإصدارات | Changelog
 
+## v12.2 - 2026-12-02
+- Scroll arrow is now context-aware: near the bottom it flips into a scroll-up arrow back to the top (his request)
+- Header controls (language + dark mode) got their definitive home: one compact round-icon group inside the sticky nav, same place on every screen size and in both AR/EN; drawer duplicates removed
+- Git flow per the handover protocol: work lands on dev branch, CI tests run there, then merge to main deploys
+
 ## v12.1 - 2026-12-02
 - Cinematic hero: rotating dark hero with gold overlay, logo, tagline, gradual reveal, dual CTA (اكتشف العطور opens the quiz, تسوق الآن scrolls to catalog), ken-burns + light parallax (reduced-motion safe)
 - Real sticky navigation: 5 anchors, search + cart-icon with live count badge, mobile side drawer with language/theme controls

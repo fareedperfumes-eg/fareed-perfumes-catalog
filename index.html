@@ -480,6 +480,14 @@ html{scroll-behavior:auto}
 .hsec{opacity:1;transform:none;transition:none}
 }
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+
+/* v12.2 definitive control group: one compact home inside the sticky nav, every viewport, both directions */
+#nic #langt,#nic #themet{width:34px;height:34px;border-radius:50%;padding:0;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+#nburger{order:9}
+@media (max-width:760px){#nic #langt,#nic #themet{display:flex}}
+@media (max-width:399px){.nbrand span{display:none}}
+.sdwn.up{border-color:#d4af37;background:#1d1810}
+
 </style>
 </head><body>
 <div id="intro" aria-hidden="true"><div class="ir"></div><img alt=""><div class="in1">FAREED</div><div class="in2">PERFUMES</div><div class="in3">كُن فريداً.. واترك أثراً</div></div>
@@ -498,7 +506,6 @@ html{scroll-behavior:auto}
 <div id="ndraw" aria-hidden="true"><div class="scrim" id="nscrim"></div><div class="panel">
 <div class="ptitle">فريد للعطور<button id="nx" type="button" aria-label="إغلاق">✕</button></div>
 <a href="#home">الرئيسية</a><a href="#cat">اكتشف العطور</a><a href="#fam">الروائح</a><a href="#abt">من نحن</a><a href="#contact">تواصل معنا</a>
-<div class="prow"><button id="dlang" type="button">EN</button><button id="dtheme" type="button">☀️</button></div>
 </div></div>
 <div class="wrap">
 <section class="hsec" id="why"><h2>لماذا فريد؟</h2><div class="trust"><div><b>تركيز 30%</b>عطور مركزة وثابتة</div><div><b>تستر 10 · 5 · 3.5 مل</b>جرّب قبل الحجم الكبير</div><div><b>30 · 55 · 110 مل</b>زجاجة شفافة أو فخمة</div><div><b>واتساب</b><bdi class="n">01121025926</bdi></div></div></section>
@@ -867,7 +874,7 @@ var DICT = {
 'مختارة لك':'Picked for you','بناءً على نتيجة اختبارك ✦':'Based on your quiz result ✦','من مفضلتك ♥':'From your favorites ♥',
 'لماذا فريد؟':'Why Fareed?','الأسئلة الشائعة':'Frequently asked questions','جاهز تلاقي عطرك؟':'Ready to find your scent?',
 'ابدأ التسوق':'Start shopping','اسألنا على واتساب':'Ask us on WhatsApp','عطور رجالية':'Men','عطور نسائية':'Women','عطور مشتركة':'Unisex',
-'القائمة':'Menu','بحث':'Search','السلة':'Cart',
+'القائمة':'Menu','بحث':'Search','السلة':'Cart','ارجع لأول الصفحة':'Back to top','انزل لآخر الصفحة':'Scroll to the bottom',
 'كُن فريداً.. واترك أثراً · توصيل لكل المحافظات في خلال ٣ أيام':'Be unique.. leave an impression · Delivery to all governorates within 3 days',
 'كُن فريداً.. واترك أثراً':'Be unique.. leave an impression',
 'كُن فريداً':'Be unique','اترك أثراً':'Leave an impression',
@@ -1034,7 +1041,7 @@ function setLang(l){
   }
   closeSheets();
   var b = document.getElementById('langt');
-  if(b) b.textContent = (l === 'en') ? 'عربي' : 'EN';
+  if(b) b.textContent = (l === 'en') ? 'ع' : 'EN';
 }
 /* ---------- theme toggle (dark default) ---------- */
 function setTheme(t){
@@ -1104,8 +1111,13 @@ document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
   document.getElementById(b.dataset.p).classList.add('on')}});
  var sd=document.getElementById('sdwn');
  function sdUpd(){var y=window.scrollY||window.pageYOffset||0,h=document.body.scrollHeight-window.innerHeight;
-  sd.style.display=(y>500&&(h-y)>700)?'flex':'none'}
- sd.onclick=function(){var f=document.querySelector('footer');if(f)f.scrollIntoView({behavior:'smooth'})};
+  var up=(h-y)<=700;
+  sd.style.display=y>500?'flex':'none';
+  sd.textContent=up?'\u2191':'\u2193';
+  var lbl=up?'ارجع لأول الصفحة':'انزل لآخر الصفحة';
+  sd.setAttribute('aria-label',lbl);sd.title=lbl;
+  sd.classList.toggle('up',up)}
+ sd.onclick=function(){if(sd.classList.contains('up')){window.scrollTo({top:0,behavior:'smooth'})}else{var f=document.querySelector('footer');if(f)f.scrollIntoView({behavior:'smooth'})}};
  window.addEventListener('scroll',sdUpd,{passive:true});sdUpd();
 function isEn(){try{return typeof LANG!=='undefined'&&LANG=='en'}catch(e){return false}}
 function keysOf(it){var ks=[nz(it.n)];if(it.o)ks.push(nz(it.o));return ks}
@@ -1185,8 +1197,6 @@ var bg=$('nburger');if(bg)bg.onclick=function(){dset(true)};
 var nx=$('nx');if(nx)nx.onclick=function(){dset(false)};
 var sc2=$('nscrim');if(sc2)sc2.onclick=function(){dset(false)};
 if(dr)[].forEach.call(dr.querySelectorAll('.panel a'),function(a){a.onclick=function(){dset(false)}});
-var dl=$('dlang');if(dl)dl.onclick=function(){setLang(LANG==='en'?'ar':'en');dl.textContent=(LANG==='en')?'عربي':'EN'};
-var dt=$('dtheme');if(dt)dt.onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
 /* product mini card */
 function pcard(i){var it=D[i];if(!it)return '';
 return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" src="'+it.im+'" alt=""><div class="pn">'+it.n+'</div><div class="pp">من '+it.p['30'][0]+' ج.م</div></div>'}

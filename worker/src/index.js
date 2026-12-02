@@ -31,16 +31,16 @@ export default {
         const sql = postgres(env.HYPERDRIVE.connectionString, { max: 1, fetch_types: false });
         try {
           const products = await sql`
-            SELECT p.id, p.slug, p.name_ar, p.brand, p.inspired_by, p.image, p.active,
+            SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender,
+                   p.family, p.notes_ar, p.image,
                    json_agg(json_build_object(
-                     'size', pp.size_ml, 'regular', pp.regular_price,
-                     'luxury', pp.luxury_price, 'stock', pp.stock
-                   ) ORDER BY pp.size_ml) AS prices
+                     'size_ml', pp.size_ml, 'tier', pp.tier, 'price_egp', pp.price_egp
+                   ) ORDER BY pp.size_ml, pp.tier) AS prices
             FROM products p
             LEFT JOIN product_prices pp ON pp.product_id = p.id
             WHERE p.active = true
             GROUP BY p.id
-            ORDER BY p.id`;
+            ORDER BY p.slug`;
           return json({ updated: new Date().toISOString(), count: products.length, products });
         } finally {
           await sql.end({ timeout: 5 });

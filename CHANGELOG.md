@@ -1,5 +1,15 @@
 ## v12.0 - أداء وبنية احترافية
 - استخراج كل صور المنتجات من داخل الصفحة إلى ملفات WebP مستقلة مع تحميل كسول: حجم الصفحة نزل من 7.5 ميجا إلى أقل من 0.5 ميجا، والصور بتتحمل عند الحاجة بس.
+
+## v12.3 — 2026-12-02
+
+- Catalog cards: family + personality line, "جديد" badge on the 8 latest items (catalog order).
+- Product detail: family line, quantity stepper, similar perfumes from the same family (real data).
+- Filters: "الأحدث" sort, clear-all button, empty state suggests clearing filters.
+- Search now covers notes and family names too.
+- Living docs added: ARCHITECTURE, OPERATIONS, SECURITY, DEPLOYMENT, TESTING, HANDOVER, SECRETS_INVENTORY.
+- 42 smoke tests (12 new). Drive master folder + 8 subfolders created.
+
 - إضافة canonical وog:image وrobots.txt وsitemap.xml لمحركات البحث.
 - تنظيم المستودع: .gitignore ومجلد tests وفحوصات سلامة تلقائية.
 - GitHub Actions: الاختبارات تعمل قبل كل نشر، ومفيش نشر لو الاختبارات فشلت.

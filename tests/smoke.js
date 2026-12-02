@@ -59,4 +59,10 @@ ok('controls live in the sticky nav (one home)', html.includes("getElementById('
 ok('compact lang label', html.includes("(l === 'en') ? 'ع' : 'EN'"));
 ok('no duplicate controls in drawer', !html.includes('id="dlang"') && !html.includes('id="dtheme"'));
 
+
+// v12.2.1 regression guard: no JS may reference the removed .hd header
+const jsBlocks=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
+ok('no .hd references left in JS', !/querySelector\(['\"]\.hd/.test(jsBlocks));
+ok('intro dismissal has logo guard', html.includes("if(lg)v.querySelector('img').src=lg.src"));
+
 process.exit(fails?1:0);

@@ -4,7 +4,7 @@
 
 import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
-import { syncFeed } from './feed.js';
+import { syncFeed, searchSupplyOils } from './feed.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': 'https://fareedperfumes-eg.github.io',
@@ -73,6 +73,16 @@ export default {
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
         return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, 'Cache-Control': 'public, max-age=300' } });
       }
+      if (path === '/api/supplies/oils' && request.method === 'GET') {
+        const q = (url.searchParams.get('q') || '').trim();
+        const limit = Math.min(+(url.searchParams.get('limit') || 30) || 30, 50);
+        if (q.length < 2) return json({ ok: true, q, rows: [], hint: 'min2' });
+        const raw = await env.FEED_KV.get('feed:suppliers');
+        if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
+        const rows = searchSupplyOils(JSON.parse(raw), q, limit);
+        return json({ ok: true, q, rows }, 200, { 'Cache-Control': 'public, max-age=120' });
+      }
+
       if (path === '/api/feed/suppliers/meta' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers:meta');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);

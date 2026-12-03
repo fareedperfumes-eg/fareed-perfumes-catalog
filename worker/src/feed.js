@@ -223,3 +223,27 @@ export async function syncFeed(kv, fetchFn, delayMs = 2000) {
   await kv.put('feed:history', JSON.stringify(hist.slice(0, 30)));
   return { ok: true, n: total, status, changes: summ };
 }
+
+// --- supplies store (M11): customer-facing oil search with margin-inclusive prices.
+// Wholesale supplier prices NEVER leave the worker: only c5(price*2.5) display prices.
+function nzAr(t) {
+  return (t || '').replace(/[\u064B-\u0652\u0670]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A')
+    .toLowerCase();
+}
+export function searchSupplyOils(feed, q, limit) {
+  const nq = nzAr(q).split(/\s+/).filter(Boolean);
+  if (!nq.length) return [];
+  const out = [];
+  for (const sup of Object.keys(feed.suppliers || {})) {
+    const rows = (feed.suppliers[sup] && feed.suppliers[sup].rows) || [];
+    for (const [label, co, price] of rows) {
+      const nl = nzAr(label) + ' ' + nzAr(co);
+      if (!nq.every((w) => nl.includes(w))) continue;
+      out.push([label, co, Math.ceil(price * 2.5 / 5) * 5]);
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}

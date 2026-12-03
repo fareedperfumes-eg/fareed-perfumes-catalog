@@ -2475,6 +2475,10 @@ insert into settings (key, value, public) values ('family_labels', '{"oud":"عو
 on conflict (key) do update set value=excluded.value, public=excluded.public;
 insert into settings (key, value, public) values ('feature_flags', '{"orders_enabled":false,"paymob_enabled":false}'::jsonb, true)
 on conflict (key) do update set value=excluded.value, public=excluded.public;
+insert into settings (key, value, public) values ('payment_instapay', '{"link":"https://ipn.eg/S/salaheldin00/instapay/6n2LJU","handle":"salaheldin00@instapay","qr_image":"assets/img/instapay-qr.webp","note_ar":"حوّل على InstaPay وابعت صورة التحويل على واتساب، والطلب بيتأكد بعد ما نستلم التحويل."}'::jsonb, true)
+on conflict (key) do update set value=excluded.value, public=excluded.public;
+insert into settings (key, value, public) values ('payment_vodafone_cash', '{"number":"01064690927","enabled":true,"note_ar":"حوّل على فودافون كاش 01064690927 وابعت صورة التحويل على واتساب، والطلب بيتأكد بعد ما نستلم التحويل."}'::jsonb, true)
+on conflict (key) do update set value=excluded.value, public=excluded.public;
 insert into settings (key, value, public) values ('season_note', '"75 products carry a real season claim (v[10..13] or wn text); 27 carry none and stay untagged. Do not invent seasons."'::jsonb, false)
 on conflict (key) do update set value=excluded.value, public=excluded.public;
 

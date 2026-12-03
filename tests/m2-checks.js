@@ -50,4 +50,19 @@ execSync('node scripts/snapshot-catalog.mjs --from-repo',{cwd:root,stdio:'pipe'}
 const snapAfter=fs.readFileSync(path.join(root,'catalog.json'),'utf8');
 ok('snapshot generator is deterministic modulo timestamp', snapBefore.replace(/"generated_at":"[^"]*"/,'')===snapAfter.replace(/"generated_at":"[^"]*"/,''));
 
+// InstaPay manual payment (owner-supplied 2026-12-03)
+ok('payment_method includes instapay (manual transfer, no gateway)', core.includes("'instapay'"));
+ok('payment_status has awaiting_confirmation (owner confirms manually, never auto)', core.includes('awaiting_confirmation'));
+ok('seed carries the InstaPay settings block with link, handle, QR path', seed.includes('payment_instapay') && seed.includes('salaheldin00@instapay') && seed.includes('ipn.eg/S/salaheldin00/instapay/6n2LJU') && seed.includes('instapay-qr.webp'));
+ok('InstaPay QR asset exists', fs.existsSync(path.join(root,'assets/img/instapay-qr.webp')));
+ok('M3 payment flow note exists and forbids auto-confirmation', fs.existsSync(path.join(root,'docs/M3_ORDER_FLOW.md')) && /never auto-confirm/i.test(fs.readFileSync(path.join(root,'docs/M3_ORDER_FLOW.md'),'utf8')));
+
+// Vodafone Cash manual payment (owner-supplied verbatim 2026-12-03) + no-card-UI rule
+ok('payment_method includes vodafone_cash (manual transfer, no gateway)', core.includes("'vodafone_cash'"));
+ok('seed carries Vodafone Cash wallet 01064690927 verbatim, enabled', seed.includes('payment_vodafone_cash') && seed.includes('01064690927'));
+ok('Vodafone Cash wallet kept distinct from WhatsApp 201121025926', seed.includes('01064690927') && !/payment_vodafone_cash[^;]*201121025926/.test(seed));
+const m3doc=fs.readFileSync(path.join(root,'docs/M3_ORDER_FLOW.md'),'utf8');
+ok('M3 note covers both manual wallets and COD radio cards', /InstaPay/.test(m3doc) && /Vodafone Cash/.test(m3doc) && /radio card/i.test(m3doc));
+ok('M3 note forbids fake Visa/card UI; Paymob stays OFF', /No fake Visa button|NO card payment UI/.test(m3doc) && /Paymob stays OFF/.test(m3doc));
+
 process.exit(fails?1:0);

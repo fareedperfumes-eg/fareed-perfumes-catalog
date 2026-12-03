@@ -100,6 +100,22 @@ const settings = [
   ['gender_labels', GN, true],
   ['family_labels', FL, true],
   ['feature_flags', { orders_enabled: false, paymob_enabled: false }, true],
+  // InstaPay manual payment (owner-supplied 2026-12-03): display-only at checkout; customer transfers,
+  // then sends the receipt on WhatsApp; the owner confirms receipt manually. No gateway, never auto-confirm.
+  ['payment_instapay', {
+    link: 'https://ipn.eg/S/salaheldin00/instapay/6n2LJU',
+    handle: 'salaheldin00@instapay',
+    qr_image: 'assets/img/instapay-qr.webp',
+    note_ar: 'حوّل على InstaPay وابعت صورة التحويل على واتساب، والطلب بيتأكد بعد ما نستلم التحويل.'
+  }, true],
+  // Vodafone Cash manual payment (owner-supplied 2026-12-03, verbatim): wallet 01064690927.
+  // Distinct from his WhatsApp number (201121025926) - never merge them. Display-only; manual
+  // transfer + WhatsApp receipt; owner confirms manually.
+  ['payment_vodafone_cash', {
+    number: '01064690927',
+    enabled: true,
+    note_ar: 'حوّل على فودافون كاش 01064690927 وابعت صورة التحويل على واتساب، والطلب بيتأكد بعد ما نستلم التحويل.'
+  }, true],
   ['season_note', '75 products carry a real season claim (v[10..13] or wn text); 27 carry none and stay untagged. Do not invent seasons.', false]
 ];
 settings.forEach(([k, v, pub]) => {

@@ -82,9 +82,11 @@ create table orders (
   total_egp int not null check (total_egp >= 0),
   coupon_id uuid,                         -- fk added after coupons table
   shipping jsonb not null default '{}',   -- name/phones/governorate/city/address snapshot at order time
-  payment_method text check (payment_method in ('full_transfer','deposit','cod','paymob')),
+  payment_method text check (payment_method in ('full_transfer','deposit','cod','instapay','vodafone_cash','paymob')),
+  -- instapay / vodafone_cash = manual transfer to the owner's wallets (display-only, no gateway). paymob stays OFF.
   payment_status text not null default 'unpaid'
-    check (payment_status in ('unpaid','deposit_paid','paid','refunded')),
+    -- awaiting_confirmation: customer says they transferred; the OWNER confirms receipt manually. Never auto-confirm.
+    check (payment_status in ('unpaid','awaiting_confirmation','deposit_paid','paid','refunded')),
   payment_ref text,
   notes text,
   created_at timestamptz not null default now(),

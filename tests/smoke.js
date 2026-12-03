@@ -318,7 +318,7 @@ ok('M12 oil search box + filtered list', html.includes('id="owq"') && html.inclu
 ok('M12 tola selection cards', html.includes('id="owbots"') && html.includes('drawBots'));
 ok('M12 wizard drives the same selects + pricing (logic preserved)', html.includes("oilo.dispatchEvent(new Event('change'))") && html.includes("obot.dispatchEvent(new Event('change'))") && html.includes("tP(oilo.selectedIndex<0?0:oilo.selectedIndex,obot.selectedIndex<0?0:obot.selectedIndex)"));
 ok('M12 validation: add blocked until both picked', html.includes("addB.disabled=!ok") && html.includes("ev.stopImmediatePropagation()"));
-ok('M12 prominent price card + no cramped side-by-side on mobile', html.includes('.opr{background:rgba(212,175,55,.06);border:1px dashed var(--g2)') && html.includes('@media(max-width:600px){#ot1 .oor{flex:1 1 100%}}'));
+ok('M12 prominent price card + no cramped side-by-side on mobile', html.includes('.opr{background:rgba(201,169,106,.06);border:1px dashed var(--g2)') && html.includes('@media(max-width:600px){#ot1 .oor{flex:1 1 100%}}'));
 ok('M12 wizard strings have EN translations', html.includes("'Search for the oil name...'") && html.includes("'Review your choice'"));
 // FAREED 2.0 M5: admin module - customers, audit log + roles, reports export, content/banners (no inventory)
 {const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');

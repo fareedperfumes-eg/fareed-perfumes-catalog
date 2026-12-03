@@ -48,10 +48,10 @@ for n, it in enumerate(D):
 <link rel="canonical" href="%(u)s">
 <meta property="og:type" content="product"><meta property="og:title" content="%(t)s | فريد للعطور"><meta property="og:description" content="%(d)s"><meta property="og:image" content="%(img)s"><meta property="og:url" content="%(u)s">
 <script type="application/ld+json">%(ld)s</script>
-<style>body{margin:0;background:#070709;color:#f1ead7;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}main{max-width:640px;margin:0 auto;padding:16px}
-img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1px solid rgba(212,175,55,.25)}h1{font-size:26px;margin:14px 0 4px}p{margin:6px 0}b{color:#f3d57b}
+<style>body{margin:0;background:#0d0b06;color:#F4EFE6;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}main{max-width:640px;margin:0 auto;padding:16px}
+img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1px solid rgba(212,175,55,.25)}h1{font-size:26px;margin:14px 0 4px}p{margin:6px 0}b{color:#E8D5A3}
 .pr{font-size:17px;margin:14px 0}.pr b{font-size:24px}.btn{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;text-decoration:none;margin:8px 0;font-size:16px}
-.a{background:linear-gradient(135deg,#d4af37,#f3d57b);color:#1b1710}.w{background:#1f9d55;color:#fff}a.l{color:#f3d57b}
+.a{background:linear-gradient(135deg,#C9A96A,#E8D5A3);color:#1b1710}.w{background:#1f9d55;color:#fff}a.l{color:#E8D5A3}
 .rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rel a{color:inherit;text-decoration:none;font-size:12px;text-align:center}.rel img{width:100%%;aspect-ratio:1;object-fit:cover;border-radius:10px}</style></head>
 <body><main><p><a class="l" href="../">&rarr; فريد للعطور</a></p>
 <img class="h" src="../%(im)s" alt="%(t)s"><h1>%(t)s</h1>%(rows)s%(price)s

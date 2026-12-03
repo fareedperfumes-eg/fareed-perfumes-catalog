@@ -77,7 +77,7 @@ ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula
 ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/لاريم/فريزيا lists (44)',
    ["['مسك روز',11250]","['مسك طهارة',6450]","['مسك بطيخ',2850]","['مسك الكعبة',2450]","['مسك الطواف',2300]",
     "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
-    "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
+    "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['مارشيملو',5000]","['اكسيريوس',5000]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
    && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===134);
 ok('COD requires shipping-fee deposit (his 53356940): order on WhatsApp first, exact fee + reference confirmed there, THEN transfer via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm, never asks to pay an unknown amount',
    ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','باقي المبلغ تدفعه كاش عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على','متحوّلش قبل ما توصلك قيمة الشحن المؤكدة','رقم مرجع لطلبك','الأول ابعت طلبك على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))

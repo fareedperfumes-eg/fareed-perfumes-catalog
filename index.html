@@ -614,7 +614,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 <section class="hsec" id="oils"><h2>اطلب على ذوقك</h2><div class="hsub">اختار الزيت، وبعده النوع والحجم — والسعر يظهر فورًا</div><div class="ohero" id="ohero"><img src="assets/img/b623c38dee.webp" alt="تولات فريد بأحجام وأشكال مختلفة" loading="lazy"></div><div class="owiz" id="uwiz">
 <div class="ostep" id="uws1"><div class="osh"><b>١</b><span>اختار الزيت أو العطر</span></div><input type="text" id="uwq" inputmode="search" autocomplete="off" aria-label="ابحث باسم الزيت أو العطر" placeholder="ابحث باسم الزيت أو العطر..."><div class="owlist" id="uwlist"></div></div>
 <div class="uwcard" id="uwcard" hidden><img id="uwimg" alt=""><div class="uwci"><b id="uwnm"></b><small id="uwkg"></small></div></div>
-<div class="ostep" id="uws2"><div class="osh"><b>٢</b><span>اختار النوع</span></div><div class="uchips" id="uwtypes"><button type="button" class="uchip" data-t="per">برفيوم</button><button type="button" class="uchip" data-t="mokh">مخمريه للجسم</button><button type="button" class="uchip" data-t="cream">كريم للجسم</button><button type="button" class="uchip" data-t="tola">زيت خام</button></div></div>
+<div class="ostep" id="uws2"><div class="osh"><b>٢</b><span>اختار النوع</span></div><div class="uchips" id="uwtypes"><button type="button" class="uchip" data-t="per">برفيوم</button><button type="button" class="uchip" data-t="mokh">مخمريه للجسم</button><button type="button" class="uchip" data-t="cream">كريم للجسم</button><button type="button" class="uchip" data-t="card">كارت فريد</button><button type="button" class="uchip" data-t="tola">زيت خام</button></div></div>
 <div class="ostep" id="uws3"><div class="osh"><b>٣</b><span>اختار الحجم</span></div><div class="uchips" id="uwsizes"></div><div class="uchips uwsubrow" id="uwsub"></div></div>
 <div class="ostep" id="uws4"><div class="osh"><b>٤</b><span>راجع اختيارك</span></div><div class="owrev" id="uwrev">...</div><div class="opr" id="uwpr"></div></div>
 <button class="btn dis" id="uwadd" type="button" disabled>أضف للسلة</button>
@@ -1719,7 +1719,7 @@ var RK={};for(var d in U.KMAP){if(!(U.KMAP[d] in RK))RK[U.KMAP[d]]=+d}
 var TL={per:'برفيوم',mokh:'مخمريه للجسم',cream:'كريم للجسم',tola:'زيت خام'};
 var LOCALSZ=['t35','t5','10','k20','s20'];
 var CLR=['دهبي','فضي','أحمر','موف'];
-var pick={oil:-1,type:'',size:'',sub:0,_p:0,_t:'',_img:''};
+var pick={oil:-1,type:'',size:'',sub:0,_card:0,_p:0,_t:'',_img:''};
 function oilName(){return pick.oil>=0?U.TOILS[pick.oil][0]:''}
 function kgPrice(){return U.TOILS[pick.oil][1]}
 function dIdx(){return pick.oil>=0?RK[kgPrice()]:undefined}
@@ -1729,12 +1729,12 @@ function isWA(){return pick.type==='mokh'||pick.type==='cream'}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
 function mark(){document.getElementById('uws1').classList.toggle('rdy',pick.oil>=0);document.getElementById('uws2').classList.toggle('rdy',!!pick.type);document.getElementById('uws3').classList.toggle('rdy',pick.size!==''||isWA());document.getElementById('uws4').classList.toggle('rdy',ready())}
 function syncBtn(){var ok=pick.oil>=0&&(pick.type==='per'||pick.type==='tola')&&pick.size!=='';addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
-function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){if(f&&o[0].indexOf(f)<0)return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">مفيش زيت بالاسم ده</div>'}
+function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){if(f&&o[0].indexOf(f)<0)return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">مفيش زيت بالاسم ده</div>'}
 function drawCard(){if(pick.oil<0){card.hidden=true;return}card.hidden=false;var di=dIdx();cimg.src=(di!=null&&typeof D!=='undefined'&&D[di]&&D[di].im)?D[di].im:'assets/img/b62acaa8dc.webp';cimg.alt=oilName();cnm.textContent=oilName();ckg.textContent='اختار تحت النوع اللي يعجبك'}
-function drawTypes(){[].forEach.call(types.children,function(b){b.classList.toggle('on',b.dataset.t===pick.type)})}
+function drawTypes(){[].forEach.call(types.children,function(b){b.classList.toggle('on',pick._card?b.dataset.t==='card':(b.dataset.t===pick.type))})}
 function chip(parent,label,on,fn,delay){var b=document.createElement('button');b.type='button';b.className='uchip'+(on?' on':'');b.textContent=label;b.style.animationDelay=(delay||0)+'ms';b.onclick=fn;parent.appendChild(b);return b}
 function drawSizes(){sizes.innerHTML='';sub.innerHTML='';var i=0;
-if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){return m||LOCALSZ.indexOf(s[0])>=0}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)})}
+if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){return s[0]!=='k20'&&(m||LOCALSZ.indexOf(s[0])>=0)}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)})}
 else if(pick.type==='tola'){U.TBOT.forEach(function(b,j){chip(sizes,b[0],pick.size===(''+j),function(){pick.size=''+j;if(obot){obot.value=''+j;obot.dispatchEvent(new Event('change'))}drawSizes();buildSub();drawRev();mark()},(i++)*45)})}}
 function drivePerSelects(){if(!mapped()||!opsz)return;oper.value=String(dIdx());opsz.value=pick.size;oper.dispatchEvent(new Event('change'));opsz.dispatchEvent(new Event('change'))}
 function buildSub(){sub.innerHTML='';if(pick.type!=='per'||pick.size==='')return;
@@ -1757,7 +1757,7 @@ if(mapped()){var di=dIdx();rev.textContent=D[di].n+(D[di].o?' ('+D[di].o+')':'')
 else{var r=localPer();rev.textContent=oilName()+' · برفيوم'+(r?' · '+r.t:'');pr.innerHTML=r?'السعر: <b>'+r.p+' ج</b>':'';pick._p=r?r.p:0;pick._t=r?r.t:'';pick._img=r?r.img:''}}
 else{var j=+pick.size;rev.textContent=oilName()+' · زيت خام · '+U.TBOT[j][0];pr.innerHTML=prt2?prt2.innerHTML:''}
 syncBtn()}
-[].forEach.call(types.children,function(b){b.onclick=function(){if(pick.oil<0){shake('uws1');return}pick.type=b.dataset.t;pick.size='';pick.sub=0;drawTypes();sizes.innerHTML='';sub.innerHTML='';if(pick.type==='per'||pick.type==='tola')drawSizes();drawRev();mark()}});
+[].forEach.call(types.children,function(b){b.onclick=function(){if(pick.oil<0){shake('uws1');return}pick._card=0;pick.type=b.dataset.t;pick.size='';pick.sub=0;if(pick.type==='card'){pick._card=1;pick.type='per';pick.size='k20'}drawTypes();sizes.innerHTML='';sub.innerHTML='';if(pick._card){drivePerSelects();chip(sizes,'كارت 20 مل (قلم أبيض)',true,function(){},0)}else if(pick.type==='per'||pick.type==='tola')drawSizes();drawRev();mark()}});
 addB.addEventListener('click',function(ev){if(!(pick.oil>=0&&pick.size!==''&&(pick.type==='per'||pick.type==='tola'))){ev.preventDefault();shake(pick.oil<0?'uws1':(!pick.type?'uws2':'uws3'));return}
 if(pick.type==='per'&&!mapped()){U.addCm(oilName()+' · برفيوم · '+pick._t,pick._img,pick._p)}
 else if(pick.type==='tola'){U.addCm(oilName()+' · '+U.TBOT[+pick.size][0],'assets/img/b62acaa8dc.webp',U.tP(pick.oil,+pick.size))}

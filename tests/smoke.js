@@ -235,4 +235,7 @@ if(pm2=html.match(/var PH="(\d+)",D=\[/)){
   const prices=D.map(x=>+String(x.p['30'][0]).split('–')[0]);
   ok('price bands are non-empty', prices.filter(p=>p>0&&p<=120).length>10 && prices.filter(p=>p>120&&p<=160).length>10 && prices.filter(p=>p>160).length>3);
 }
+// M2 foundation checks (present on fareed-v2+): run them as part of the suite
+const m2=path.join(__dirname,'m2-checks.js');
+if(fs.existsSync(m2)){ console.log('--- m2 foundation checks ---'); const r=require('child_process').spawnSync(process.execPath,[m2],{stdio:'inherit'}); if(r.status!==0) fails++; }
 process.exit(fails?1:0);

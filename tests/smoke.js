@@ -53,8 +53,8 @@ ok('oils section with 2 top-level order tabs (برفيوم / زيت خام)', ht
 ok('oils section shows live fixed prices (owner rule: no WhatsApp-price labels)', ['id="prt1"','id="prt2"'].every(x=>html.includes(x)) && !html.includes('السعر بيتأكد على واتساب حسب'));
 ok('oils tab wiring + zoom galleries', html.includes("querySelectorAll('#otabs button')") && html.includes('var OG={t1:'));
 // v12.26 fix batch: shape card swap + musk/tola/spray orderable (TBD-priced cart lines)
-ok('shape card images unswapped: basic=rect plain-cap shot, oval=ball-cap render',
-   html.includes('{"n":"الأساسي","imgs":["assets/img/his/b5-7b819588.webp"')
+ok('shape card covers: basic + striped lead with branded Fareed shots (owner request), oval unchanged',
+   html.includes('{"n":"الأساسي","imgs":["assets/img/66c518f602.webp"') && html.includes('{"n":"مخطط","imgs":["assets/img/7c12dd7932.webp"')
    && html.includes('{"n":"بيضاوي بكرة","imgs":["assets/img/hero/single-blackcap-silk.webp"'));
 ok('order section leads the shop: #oils right after hero, before #why',
    html.indexOf('id="oils"')>html.indexOf('id="home"') && html.indexOf('id="oils"')<html.indexOf('id="why"'));

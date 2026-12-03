@@ -210,4 +210,29 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('no placeholder data-URI or external image URLs in catalog',
      D.every(x=>!/^https?:/.test(x.im)&&!x.im.startsWith('data:')));
 }
+
+// FAREED 2.0 phase A: smart search + extended filters + favorites share
+ok('fuzzy search helpers present', html.includes('function _lev(') && html.includes('function _fz('));
+ok('match() uses fuzzy fallback for longer tokens', /w\.length>3&&_fz\(w,it\.hw\)/.test(html));
+ok('fuzzy word index built per product', html.includes('x.hw={}'));
+ok('season tags derived from v + wn incl كل المواسم', html.includes('x.se={s:') && html.includes('كل المواسم'));
+ok('season filter has fall and spring options', html.includes('<option value="f">خريفي</option>') && html.includes('<option value="r">ربيعي</option>'));
+ok('price filter select present with real bands', html.includes('id="pr"') && html.includes('حتى 120 ج') && html.includes('أكتر من 160 ج'));
+ok('render wires price filter', html.includes("fpr=this.value;render()"));
+ok('favorites share button + WhatsApp share', html.includes('id="fsh"') && html.includes('wa.me/?text='));
+ok('new strings have EN translations', html.includes("'خريفي':'Fall'") && html.includes("'ربيعي':'Spring'") && html.includes("'كل الأسعار':'All prices'"));
+// functional check of the season-tag logic on real data
+if(pm2=html.match(/var PH="(\d+)",D=\[/)){
+  const start=pm2.index+pm2[0].length-1;
+  let depth=0,end=-1;
+  for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
+  const D=JSON.parse(html.slice(start,end+1));
+  const tag=x=>{const w=x.wn||'';const all=!!x.v[13]||w.includes('كل المواسم');
+    return {s:!!x.v[10]||w.includes('صيف')||all,w:!!x.v[11]||w.includes('شتاء')||all,f:w.includes('خريف')||all,r:w.includes('ربيع')||all};};
+  const T=D.map(tag);
+  ok('season claims only from real data: 75 of 102 tagged, 27 honestly untagged', T.filter(t=>t.s||t.w||t.f||t.r).length===75);
+  ok('summer+winter+fall+spring each covered by real products', ['s','w','f','r'].every(k=>T.filter(t=>t[k]).length>=8));
+  const prices=D.map(x=>+String(x.p['30'][0]).split('–')[0]);
+  ok('price bands are non-empty', prices.filter(p=>p>0&&p<=120).length>10 && prices.filter(p=>p>120&&p<=160).length>10 && prices.filter(p=>p>160).length>3);
+}
 process.exit(fails?1:0);

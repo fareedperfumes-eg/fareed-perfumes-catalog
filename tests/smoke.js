@@ -312,4 +312,12 @@ ok('M4 trust chips wrap in a 2x2 grid on mobile (no mid-text cutoff)', html.incl
 ok('M4 trust scroll-row rule removed', !html.includes('.trust{display:flex;overflow-x:auto'));
 ok('M4 floating buttons respect mobile safe areas', html.includes('.bfab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px))') && html.includes('.cb{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px))') && html.includes('.sdwn{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px))'));
 ok('M4 empty states have EN translations', html.includes('No perfume by that name. Try the original name') && html.includes('Send us the perfume name on WhatsApp and we will get it for you'));
+// FAREED 2.0 M12: step-by-step custom configurator (Phase 5)
+ok('M12 wizard has 3 numbered steps + hidden source selects', html.includes('id="ows1"') && html.includes('id="ows2"') && html.includes('id="ows3"') && html.includes('<div style="display:none"><select id="oilo"></select><select id="obot"></select></div>'));
+ok('M12 oil search box + filtered list', html.includes('id="owq"') && html.includes('id="owlist"') && html.includes('drawList'));
+ok('M12 tola selection cards', html.includes('id="owbots"') && html.includes('drawBots'));
+ok('M12 wizard drives the same selects + pricing (logic preserved)', html.includes("oilo.dispatchEvent(new Event('change'))") && html.includes("obot.dispatchEvent(new Event('change'))") && html.includes("tP(oilo.selectedIndex<0?0:oilo.selectedIndex,obot.selectedIndex<0?0:obot.selectedIndex)"));
+ok('M12 validation: add blocked until both picked', html.includes("addB.disabled=!ok") && html.includes("ev.stopImmediatePropagation()"));
+ok('M12 prominent price card + no cramped side-by-side on mobile', html.includes('.opr{background:rgba(212,175,55,.06);border:1px dashed var(--g2)') && html.includes('@media(max-width:600px){#ot1 .oor{flex:1 1 100%}}'));
+ok('M12 wizard strings have EN translations', html.includes("'Search for the oil name...'") && html.includes("'Review your choice'"));
 process.exit(fails?1:0);

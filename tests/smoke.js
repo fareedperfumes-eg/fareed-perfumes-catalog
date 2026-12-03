@@ -305,4 +305,11 @@ ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)
 ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
 {const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
  ok('worker bestsellers endpoint ranks real behavior only', w.includes("path === '/api/bestsellers'") && w.includes("o.status != 'cancelled'") && w.includes("kind IN ('add_to_cart', 'product_view')"));}
+// FAREED 2.0 M4: search highlighting, empty states, trust chips, floating-button safe areas
+ok('M4 search highlighting helper + gold mark style', html.includes('function hl(t,q)') && html.includes('<mark>$1</mark>') && html.includes('.nm mark'));
+ok('M4 highlighting applied in results and suggestions', html.includes("hl(it.n,q)") && html.includes("hl(it.o,q)"));
+ok('M4 trust chips wrap in a 2x2 grid on mobile (no mid-text cutoff)', html.includes('@media(max-width:600px){.trust{display:grid;grid-template-columns:1fr 1fr'));
+ok('M4 trust scroll-row rule removed', !html.includes('.trust{display:flex;overflow-x:auto'));
+ok('M4 floating buttons respect mobile safe areas', html.includes('.bfab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px))') && html.includes('.cb{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px))') && html.includes('.sdwn{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px))'));
+ok('M4 empty states have EN translations', html.includes('No perfume by that name. Try the original name') && html.includes('Send us the perfume name on WhatsApp and we will get it for you'));
 process.exit(fails?1:0);

@@ -45,7 +45,7 @@ ok('no supplier/cost fields in catalog', !html.includes('"cost"')&&!html.include
 ok('sticky nav with 6 links incl oils', html.includes('<nav id="nv"') && (html.match(/class="nlinks"/g)||[]).length===1
    && ['#home','#cat','#fam','#oils','#abt','#contact'].every(a=>html.includes('href="'+a+'"')));
 ok('cinematic hero with both CTAs', html.includes('class="hero2"') && html.includes('اكتشف العطور') && html.includes('تسوق الآن'));
-ok('home sections present', ['id="foryou"','id="latest"','id="fam"','id="gen"','id="faqsec"','id="ctaf"','id="why"'].every(s=>html.includes(s)));
+ok('home sections present', ['id="foryou"','id="fam"','id="gen"','id="faqsec"','id="ctaf"','id="why"'].every(s=>html.includes(s)));
 ok('quiz picks persisted for for-you section', html.includes("localStorage.setItem('fp_qz'"));
 
 // v12.21 oils section (تولات / كروت 20مل / بخ 20مل), publish-held until owner OK

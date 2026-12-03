@@ -343,4 +343,14 @@ ok('M6 motion never blocks reduced-motion users', html.includes('@media(prefers-
  const sv=(html.match(/var SITE_V='([^']+)'/)||[])[1];
  ok('M6 version file exists and matches SITE_V ('+sv+')', !!sv && vj.v===sv);
  ok('M6 update toast hard-busts cache via query param', html.includes("location.pathname+'?v='+encodeURIComponent(d.v)") && html.includes('className=\'vtoast on\'') && html.includes("cache:'no-store'"));}
+// FAREED 2.0 M7: SEO + accessibility
+{const ld=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+ ok('M7 JSON-LD block exists and parses', !!ld && (function(){try{JSON.parse(ld[1]);return true}catch(e){return false}})());
+ if(ld){const j=JSON.parse(ld[1]);const il=j.find(x=>x['@type']==='ItemList');
+  ok('M7 ItemList matches live catalog (102, sequential, current names)', il && il.numberOfItems===102 && il.itemListElement.length===102 && il.itemListElement.every((x,i)=>x.position===i+1) && il.itemListElement[0].item.name==='نجمة الليل' && il.itemListElement.some(x=>x.item.name==='اكسيريوس'));
+  ok('M7 every structured offer has real EGP price range', il.itemListElement.every(x=>x.item.offers&&x.item.offers.priceCurrency==='EGP'&&x.item.offers.lowPrice>0&&x.item.offers.highPrice>=x.item.offers.lowPrice));}}
+ok('M7 seo basics intact (description, canonical, og, robots, sitemap)', html.includes('<meta name="description"') && html.includes('rel="canonical"') && html.includes('og:image') && fs.existsSync(path.join(root,'robots.txt')) && fs.existsSync(path.join(root,'sitemap.xml')) && fs.existsSync(path.join(root,'images','og.jpg')));
+ok('M7 skip-to-content link + focus style', html.includes('<a class="skiplink" href="#list">') && html.includes('.skiplink:focus{top:12px}'));
+ok('M7 all dialogs carry role+aria-modal+label', ['md','ck','fq','pol'].every(id=>html.includes('id="'+id+'" role="dialog" aria-modal="true" aria-label=')) && html.includes('id="shv" role="dialog"') && html.includes('id="qz" role="dialog"'));
+ok('M7 visible focus states + lang/dir + policies present', html.includes(':focus-visible{outline:2px solid var(--g2)') && html.includes('<html lang="ar" dir="rtl"') && html.includes('الشحن والتوصيل') && html.includes('الاستبدال والاسترجاع') && html.includes('الخصوصية'));
 process.exit(fails?1:0);

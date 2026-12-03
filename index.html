@@ -896,7 +896,7 @@ function waB(q){return '<button class="g" data-wa="'+esc(q||lastQ)+'">كمّل �
 function chips(){var c=[['رشّحلي عطر','q'],['أسعار الأحجام','p'],['الإزاز والأشكال','g'],['إزاي أطلب؟','o'],['الشحن والتوصيل','s'],['التستر','t'],['التركيز','c'],['كوبون خصم؟','k']];bch.innerHTML=c.map(function(x){return '<button data-q="'+x[1]+'">'+x[0]+'</button>'}).join('')}
 function card(i){var it=D[i],h='<b>'+esc(it.n)+'</b>'+(it.o?'<br><small style="color:#b9b19a">مستوحى من: '+esc(it.o)+'</small>':'')+'<div class="pr"><span></span><span>شفافة</span><span>فخمة</span>';['30','50','100'].forEach(function(z){h+='<span>'+SZL[z]+' مل</span><b>'+(+it.p[z][0]>0?pp(it.p[z][0])+' ج':'قريبًا')+'</b><b>'+(+it.p[z][1]>0?pp(it.p[z][1])+' ج':'قريبًا')+'</b>'});h+='</div><div>النفحات: '+esc(it.no)+'</div><div>مناسب لـ '+ws(esc(it.wh))+'</div><div class="acts"><button data-open="'+i+'">التفاصيل</button><button data-find="'+i+'">شوفه في الكتالوج</button>'+waB('أهلاً فريد للعطور، عايز أسأل عن عطر '+(it.o||it.n))+'</div>';return h}
 function intent(q){var n=nz(q);
- if(/ادفع|الدفع|دفع|فيزا|فودافون|انستا|تحويل/.test(n)&&!/عطر/.test(n))return 'pay';
+ if(/ادفع|الدفع|دفع|بطاقه|فودافون|انستا|تحويل/.test(n)&&!/عطر/.test(n))return 'pay';
  if(/فرع|فروع|عنوان|مكانكم|فينكم|معرض/.test(n))return 'br';
  if(/رقم|واتس|تليفون|موبايل|اتصال|اكلمكم|اتواصل|تواصل/.test(n))return 'ct';
  if(/(ازاي|طريقه|كيف).*(اطلب|طلب|اشتري)|^(الطلب|اطلب)$|اطلب ازاي|عايز اطلب|عاوز اطلب/.test(n))return 'o';

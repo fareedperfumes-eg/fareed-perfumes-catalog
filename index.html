@@ -1411,7 +1411,7 @@ return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" s
 var pcard=window.pcard;
 document.addEventListener('click',function(e){var c=e.target.closest?e.target.closest('.pcard'):null;if(c)openM(+c.getAttribute('data-i'))});
 /* scent families */
-function f3from(ids){var m=0;ids.forEach(function(i){var v=lo(D[i].p['30'][0]);if(v>0&&(!m||v<m))m=v});return m?' · يبدأ من <bdi class="n">'+m+'</bdi> ج.م':''}
+function f3from(ids){var m=0;ids.forEach(function(i){var v=lo(D[i].p['30'][0]);if(v>0&&(!m||v<m))m=v});return m?'<span style="display:block;color:#E8D5A3;font-size:.92em">يبدأ من <bdi class="n">'+m+'</bdi> ج.م</span>':''}
 var fam=$('famrow');
 if(fam){
   var F=[['oud','عودي وشرقي'],['rose','زهري وحلو'],['fresh','منعش'],['amber','عنبري دافئ'],['green','أخضر']];

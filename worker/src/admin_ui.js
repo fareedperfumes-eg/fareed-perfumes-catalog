@@ -54,7 +54,7 @@ export function adminHtml() {
 <script>
 const $ = s => document.querySelector(s);
 let SECTION = 'dash';
-const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['reviews','التقييمات'],['coupons','الكوبونات'],['loyalty','الولاء'],['fees','رسوم الشحن'],['settings','الإعدادات'],['stats','التقارير']];
+const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['customers','العملاء'],['reviews','التقييمات'],['coupons','الكوبونات'],['loyalty','الولاء'],['fees','رسوم الشحن'],['content','المحتوى'],['reports','التقارير'],['settings','الإعدادات'],['audit','سجل العمليات','owner'],['users','المستخدمون','owner']];
 
 async function api(path, method, body) {
   const r = await fetch('/api/admin/' + path, {
@@ -63,20 +63,22 @@ async function api(path, method, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  if (r.status === 403) { $('#view').innerHTML = '<div class="card">دي صفحة للمالك بس.</div>'; throw new Error('forbidden'); }
   return r.json();
 }
 
 function showLogin() { $('#login').style.display = 'block'; $('#app').style.display = 'none'; $('#logoutBtn').style.display = 'none'; }
+let ROLE = 'staff';
 function showApp() {
   $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#logoutBtn').style.display = 'inline-block';
-  $('#nav').innerHTML = SECTIONS.map(([k, t]) => '<button class="' + (k === SECTION ? 'on' : '') + '" onclick="go(\\'' + k + '\\')">' + t + '</button>').join('');
+  $('#nav').innerHTML = SECTIONS.filter(x => !x[2] || x[2] === ROLE).map(([k, t]) => '<button class="' + (k === SECTION ? 'on' : '') + '" onclick="go(\\'' + k + '\\')">' + t + '</button>').join('');
 }
 
 async function login() {
   const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: $('#lemail').value.trim(), password: $('#lpass').value }) });
   const d = await r.json();
-  if (d.ok) { showApp(); go('dash'); }
+  if (d.ok) { ROLE = d.role || 'staff'; if (!SECTIONS.some(x => x[0] === SECTION && (!x[2] || x[2] === ROLE))) SECTION = 'dash'; showApp(); go(SECTION); }
   else { const m = $('#lmsg'); m.className = 'msg err'; m.textContent = d.error === 'locked' ? 'محاولات كثيرة، استنى ربع ساعة' : 'بيانات الدخول غلط'; }
 }
 $('#logoutBtn').onclick = async () => { await api('logout', 'POST', {}); showLogin(); };
@@ -204,7 +206,108 @@ const RENDER = {
       '<button class="btn" onclick="saveSettings()">حفظ</button><div class="msg" id="smsg"></div>';
   },
 
-  async stats() { await RENDER.dash(); },
+  async customers() {
+    const { customers } = await api('customers');
+    let h = '<div class="card"><h3>العملاء (' + customers.length + ')</h3>';
+    if (!customers.length) h += 'مفيش عملاء لسه.';
+    else {
+      h += '<table><tr><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>الطلبات</th><th>المُسلَّمة</th><th>إجمالي المشتريات</th><th>آخر طلب</th><th></th></tr>';
+      for (const c of customers) {
+        h += '<tr><td>' + esc(c.name || '—') + '</td><td dir="ltr">' + esc(c.phone) + '</td><td>' + esc(c.governorate || '—') + '</td>' +
+          '<td>' + c.orders + '</td><td>' + c.delivered + '</td><td>' + c.spent_egp + ' ج</td>' +
+          '<td><small>' + (c.last_order_at ? new Date(c.last_order_at).toLocaleDateString('ar-EG') : '—') + '</small></td>' +
+          '<td><button class="btn sec" onclick="custDetail(\\'' + c.id + '\\')">طلباته</button></td></tr>';
+      }
+      h += '</table>';
+    }
+    $('#view').innerHTML = h + '</div>';
+  },
+
+  async content() {
+    const { settings } = await api('settings');
+    window._settings = settings;
+    const hc = settings.home_content || {};
+    const bn = hc.banner || {};
+    $('#view').innerHTML =
+      '<div class="card"><h3>شريط الإعلانات (فوق الموقع)</h3>' +
+      '<p>النص: <input id="hc_ann" value="' + esc(hc.announcement_ar || '') + '" placeholder="شحن مجاني للطلبات فوق ٤ قطع · التوصيل ٢-٥ أيام"></p>' +
+      '<p><small>لو فضل فاضي، الموقع بيظهر النص الأساسي المكتوب في الكود.</small></p></div>' +
+      '<div class="card"><h3>بانر ترويجي (اختياري)</h3>' +
+      '<p><label><input type="checkbox" id="hc_bact" style="width:auto" ' + (bn.active ? 'checked' : '') + '> تفعيل البانر على الموقع</label></p>' +
+      '<p>نص البانر: <input id="hc_btxt" value="' + esc(bn.text_ar || '') + '" placeholder="خصم العود — لفترة محدودة"></p>' +
+      '<p>لينك عند الضغط (اختياري): <input id="hc_bhref" dir="ltr" value="' + esc(bn.href || '') + '" placeholder="#oils"></p>' +
+      '<p>صورة البانر — رابط (اختياري): <input id="hc_bimg" dir="ltr" value="' + esc(bn.image || '') + '" placeholder="https://..."></p></div>' +
+      '<button class="btn" onclick="saveContent()">حفظ</button><div class="msg" id="cmsg"></div>';
+  },
+
+  async reports() {
+    const today = new Date().toISOString().slice(0, 10);
+    const from = window._repFrom || '', to = window._repTo || '';
+    const qs = (from ? '&from=' + from : '') + (to ? '&to=' + to : '');
+    const d = await api('reports/sales' + (qs ? '?' + qs.slice(1) : ''));
+    let h = '<div class="card"><h3>تقارير المبيعات</h3><div class="row">' +
+      '<label>من: <input type="date" id="rep_from" value="' + esc(from) + '"></label>' +
+      '<label>إلى: <input type="date" id="rep_to" value="' + esc(to) + '" max="' + today + '"></label>' +
+      '<button class="btn" onclick="repRun()">عرض</button></div>' +
+      '<p><small>تصدير CSV: ' +
+      '<a href="/api/admin/reports/export?kind=sales_by_date' + qs + '">مبيعات باليوم</a> · ' +
+      '<a href="/api/admin/reports/export?kind=sales_by_product' + qs + '">مبيعات بالمنتج</a> · ' +
+      '<a href="/api/admin/reports/export?kind=orders' + qs + '">كل الطلبات</a></small></p></div>';
+    h += '<div class="card"><h3>الطلبات حسب الحالة</h3>' +
+      (d.by_status.length ? d.by_status.map(r => '<span class="tag ' + esc(r.status) + '" style="margin-left:6px">' + (STATUS[r.status] || esc(r.status)) + ': ' + r.n + '</span>').join('') : 'مفيش طلبات في الفترة دي') + '</div>';
+    h += '<div class="card"><h3>المبيعات باليوم</h3>';
+    if (!d.by_date.length) h += 'مفيش مبيعات في الفترة دي.';
+    else {
+      h += '<table><tr><th>اليوم</th><th>الطلبات</th><th>الإيراد</th></tr>';
+      for (const r of d.by_date) h += '<tr><td>' + esc(r.day) + '</td><td>' + r.orders + '</td><td>' + r.revenue_egp + ' ج</td></tr>';
+      h += '</table>';
+    }
+    h += '</div><div class="card"><h3>المبيعات بالمنتج</h3>';
+    if (!d.by_product.length) h += 'مفيش مبيعات في الفترة دي.';
+    else {
+      h += '<table><tr><th>المنتج</th><th>الكمية</th><th>الإيراد</th></tr>';
+      for (const r of d.by_product) h += '<tr><td>' + esc(r.name) + '</td><td>' + r.qty + '</td><td>' + r.revenue_egp + ' ج</td></tr>';
+      h += '</table>';
+    }
+    $('#view').innerHTML = h + '</div>';
+  },
+
+  async audit() {
+    const { entries } = await api('audit-log');
+    let h = '<div class="card"><h3>سجل العمليات (آخر 300)</h3>';
+    if (!entries.length) h += 'مفيش عمليات لسه.';
+    else {
+      h += '<table><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr>';
+      for (const e of entries) {
+        h += '<tr><td><small>' + new Date(e.created_at).toLocaleString('ar-EG') + '</small></td>' +
+          '<td>' + esc(e.email || '—') + '</td><td><b>' + esc(e.action) + '</b></td>' +
+          '<td><small>' + esc(JSON.stringify(e.detail || {})) + (e.ip ? ' · ' + esc(e.ip) : '') + '</small></td></tr>';
+      }
+      h += '</table>';
+    }
+    $('#view').innerHTML = h + '</div>';
+  },
+
+  async users() {
+    const { users } = await api('users');
+    let h = '<div class="card"><h3>مستخدمي اللوحة</h3><table><tr><th>البريد</th><th>الدور</th><th>أضيف</th><th></th></tr>';
+    for (const u of users) {
+      h += '<tr><td dir="ltr">' + esc(u.email) + '</td>' +
+        '<td><select onchange="setRole(\\'' + u.id + '\\', this.value)">' +
+        '<option value="owner"' + (u.role === 'owner' ? ' selected' : '') + '>مالك</option>' +
+        '<option value="staff"' + (u.role === 'staff' ? ' selected' : '') + '>موظف</option></select></td>' +
+        '<td><small>' + new Date(u.created_at).toLocaleDateString('ar-EG') + '</small></td>' +
+        '<td><button class="btn sec" onclick="resetPass(\\'' + u.id + '\\')">تغيير كلمة السر</button></td></tr>';
+    }
+    h += '</table></div>' +
+      '<div class="card"><h3>إضافة مستخدم</h3>' +
+      '<p>البريد: <input id="nu_email" type="email" dir="ltr"></p>' +
+      '<p>كلمة السر (١٠ حروف على الأقل): <input id="nu_pass" type="password" dir="ltr"></p>' +
+      '<p>الدور: <select id="nu_role"><option value="staff">موظف</option><option value="owner">مالك</option></select></p>' +
+      '<p><small>الموظف يقدر يدير المنتجات والطلبات والكوبونات والتقارير. المالك بس اللي يقدر يغيّر الإعدادات ورسوم الشحن والمستخدمين ويشوف سجل العمليات ويصفّر الإحصائيات.</small></p>' +
+      '<button class="btn" onclick="addUser()">إضافة</button><div class="msg" id="umsg"></div></div>';
+    $('#view').innerHTML = h;
+  },
 };
 
 function waOrder(o, kind) {
@@ -261,7 +364,7 @@ window.resetAnalytics = async () => {
   if (!confirm('تأكيد أخير: المسح نهائي. المنتجات والأسعار والطلبات مش هتتأثر. اضغط موافق للمسح.')) return;
   const r = await api('analytics/reset', 'POST');
   alert('اتمسحت ' + (r.deleted != null ? r.deleted : '') + ' حدث إحصائي.');
-  RENDER.analytics();
+  RENDER.dash();
 };
 
 window.addCoupon = async () => {
@@ -290,7 +393,55 @@ window.saveProduct = async (id) => {
   const m = $('#epmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظ';
 };
 
-(async () => { try { await api('me'); showApp(); go('dash'); } catch (e) { showLogin(); } })();
+window.custDetail = async (id) => {
+  const d = await api('customers/' + id);
+  const c = d.customer;
+  let h = '<div class="card"><h3>' + esc(c.name || c.phone) + '</h3>' +
+    '<p><small dir="ltr">' + esc(c.phone) + '</small> — ' + esc([c.governorate, c.city, c.address].filter(Boolean).join('، ') || 'بدون عنوان') + '</p></div>' +
+    '<div class="card"><h3>طلباته (' + d.orders.length + ')</h3>';
+  if (!d.orders.length) h += 'مفيش طلبات.';
+  else {
+    h += '<table><tr><th>رقم</th><th>التاريخ</th><th>الطلب</th><th>الحالة</th><th>الإجمالي</th></tr>';
+    for (const o of d.orders) {
+      h += '<tr><td>' + esc(o.order_no) + '</td><td><small>' + new Date(o.created_at).toLocaleDateString('ar-EG') + '</small></td>' +
+        '<td><small>' + esc(o.items || '—') + '</small></td>' +
+        '<td><span class="tag ' + o.status + '">' + (STATUS[o.status] || o.status) + '</span></td><td>' + o.total_egp + ' ج</td></tr>';
+    }
+    h += '</table>';
+  }
+  h += '</div><button class="btn sec" onclick="go(\'customers\')">رجوع للعملاء</button>';
+  $('#view').innerHTML = h;
+};
+window.saveContent = async () => {
+  const cur = (window._settings || {}).home_content || {};
+  const home_content = Object.assign({}, cur, {
+    announcement_ar: $('#hc_ann').value.trim(),
+    banner: { active: $('#hc_bact').checked, text_ar: $('#hc_btxt').value.trim(), href: $('#hc_bhref').value.trim(), image: $('#hc_bimg').value.trim() },
+  });
+  await api('settings', 'PUT', { home_content });
+  const m = $('#cmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظ — التغيير باين على الموقع خلال دقيقة';
+};
+window.repRun = () => { window._repFrom = $('#rep_from').value; window._repTo = $('#rep_to').value; RENDER.reports(); };
+window.setRole = async (id, role) => {
+  const r = await api('users/' + id, 'PATCH', { role }).catch(() => null);
+  if (!r) return;
+  if (r.error) alert(r.error === 'cannot_change_own_role' ? 'مينفعش تغيّر دورك بنفسك' : 'حصل خطأ');
+  RENDER.users();
+};
+window.resetPass = async (id) => {
+  const p = prompt('كلمة السر الجديدة (١٠ حروف على الأقل):');
+  if (!p) return;
+  const r = await api('users/' + id, 'PATCH', { password: p });
+  alert(r && r.ok ? 'اتغيّرت — المستخدم هيحتاج يسجل دخول من جديد' : 'كلمة السر قصيرة أو حصل خطأ');
+};
+window.addUser = async () => {
+  const r = await api('users', 'POST', { email: $('#nu_email').value.trim(), password: $('#nu_pass').value, role: $('#nu_role').value });
+  const m = $('#umsg');
+  if (r && r.ok) { m.className = 'msg ok'; m.textContent = 'اتضاف'; RENDER.users(); }
+  else { m.className = 'msg err'; m.textContent = r && r.error === 'email_taken' ? 'البريد ده موجود' : (r && r.error === 'weak_password' ? 'كلمة السر قصيرة' : 'راجع البيانات'); }
+};
+
+(async () => { try { const me = await api('me'); ROLE = me.role || 'staff'; showApp(); go('dash'); } catch (e) { showLogin(); } })();
 </script>
 </body>
 </html>`;

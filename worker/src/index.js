@@ -40,6 +40,8 @@ async function getSession(sql, request) {
   return rows[0] || null;
 }
 
+function isOwner(sess) { return sess && sess.role === 'owner'; }
+
 async function audit(sql, userId, action, detail, request) {
   await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip)
             VALUES (${userId}, ${action}, ${detail || {}}, ${request.headers.get('CF-Connecting-IP') || ''})`;
@@ -116,6 +118,20 @@ export default {
         if (!flags.orders_enabled) return json({ enabled: false });
         const payment = await setting(sql, 'payment', {});
         return json({ enabled: true, payment });
+      }
+
+      if (path === '/api/store/content' && request.method === 'GET') {
+        // public storefront content: announcement bar + optional promo banner.
+        // only the whitelisted home_content key is exposed; nothing else from settings.
+        const hc = await setting(sql, 'home_content', {});
+        return json({
+          announcement_ar: typeof hc.announcement_ar === 'string' ? hc.announcement_ar : null,
+          banner: (hc.banner && hc.banner.active && typeof hc.banner.text_ar === 'string' && hc.banner.text_ar)
+            ? { text_ar: hc.banner.text_ar, href: typeof hc.banner.href === 'string' ? hc.banner.href : null,
+                image: typeof hc.banner.image === 'string' ? hc.banner.image : null }
+            : null,
+          updated: hc.updated_at || null,
+        });
       }
 
       if (path === '/api/coupons/validate' && request.method === 'POST') {
@@ -480,6 +496,7 @@ export default {
           return json({ fees: rows });
         }
         if (sub === 'shipping-fees' && request.method === 'PUT') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
           const b = await request.json();
           for (const f of (b.fees || [])) {
             await sql`INSERT INTO shipping_fees (governorate_ar, fee_egp, active)
@@ -498,6 +515,7 @@ export default {
           return json({ settings: out });
         }
         if (sub === 'settings' && request.method === 'PUT') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
           const b = await request.json();
           for (const k of ['payment', 'flags', 'shipping', 'home_content', 'faqs', 'policies', 'contact']) {
             if (b[k] !== undefined) {
@@ -507,6 +525,150 @@ export default {
           }
           await audit(sql, uid, 'settings_update', { keys: Object.keys(b) }, request);
           return json({ ok: true });
+        }
+
+        // customers
+        if (sub === 'customers' && request.method === 'GET') {
+          const rows = await sql`
+            SELECT c.id, c.phone, c.name, c.governorate, c.city, c.created_at,
+                   count(o.id)::int AS orders,
+                   count(o.id) FILTER (WHERE o.status = 'delivered')::int AS delivered,
+                   COALESCE(sum(o.total_egp) FILTER (WHERE o.status != 'cancelled'), 0)::int AS spent_egp,
+                   max(o.created_at) AS last_order_at
+            FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+            GROUP BY c.id ORDER BY last_order_at DESC NULLS LAST, c.created_at DESC LIMIT 500`;
+          return json({ customers: rows });
+        }
+        if (sub.startsWith('customers/') && request.method === 'GET') {
+          const id = sub.split('/')[1];
+          const c = await sql`SELECT id, phone, name, governorate, city, address, created_at FROM customers WHERE id = ${id}`;
+          if (!c[0]) return json({ error: 'not_found' }, 404);
+          const orders = await sql`
+            SELECT id, order_no, status, payment_method, payment_status, total_egp, delivery_egp, created_at,
+                   (SELECT string_agg(oi.product_name_ar || ' ' || oi.size_ml || 'ml x' || oi.qty, '، ')
+                    FROM order_items oi WHERE oi.order_id = o.id) AS items
+            FROM orders o WHERE o.customer_id = ${id} ORDER BY o.created_at DESC LIMIT 100`;
+          return json({ customer: c[0], orders });
+        }
+
+        // audit log (owner only)
+        if (sub === 'audit-log' && request.method === 'GET') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const rows = await sql`
+            SELECT a.id, a.action, a.detail, a.ip, a.created_at, u.email
+            FROM admin_audit_log a LEFT JOIN admin_users u ON u.id = a.user_id
+            ORDER BY a.created_at DESC LIMIT 300`;
+          return json({ entries: rows });
+        }
+
+        // admin users + roles (owner only)
+        if (sub === 'users' && request.method === 'GET') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const rows = await sql`SELECT id, email::text AS email, role, created_at FROM admin_users ORDER BY created_at`;
+          return json({ users: rows });
+        }
+        if (sub === 'users' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const b = await request.json();
+          const email = String(b.email || '').trim();
+          const role = ['owner', 'staff'].includes(String(b.role)) ? String(b.role) : 'staff';
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'bad_email' }, 400);
+          if (String(b.password || '').length < 10) return json({ error: 'weak_password' }, 400);
+          const r = await sql`
+            INSERT INTO admin_users (email, password_hash, role)
+            VALUES (${email}, crypt(${String(b.password)}, gen_salt('bf')), ${role})
+            ON CONFLICT (email) DO NOTHING RETURNING id`;
+          if (!r[0]) return json({ error: 'email_taken' }, 409);
+          await audit(sql, uid, 'admin_user_create', { email, role }, request);
+          return json({ ok: true, id: r[0].id });
+        }
+        if (sub.startsWith('users/') && request.method === 'PATCH') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          if (id === String(uid) && b.role && b.role !== sess.role)
+            return json({ error: 'cannot_change_own_role' }, 400);
+          if (b.role) {
+            if (!['owner', 'staff'].includes(String(b.role))) return json({ error: 'bad_role' }, 400);
+            await sql`UPDATE admin_users SET role = ${String(b.role)} WHERE id = ${id}`;
+          }
+          if (b.password) {
+            if (String(b.password).length < 10) return json({ error: 'weak_password' }, 400);
+            await sql`UPDATE admin_users SET password_hash = crypt(${String(b.password)}, gen_salt('bf')) WHERE id = ${id}`;
+            // force re-login on all sessions of that user
+            await sql`DELETE FROM admin_sessions WHERE user_id = ${id}`;
+          }
+          await audit(sql, uid, 'admin_user_update', { id, fields: Object.keys(b) }, request);
+          return json({ ok: true });
+        }
+
+        // reports: sales by date / product, orders by status
+        if (sub === 'reports/sales' && request.method === 'GET') {
+          const from = String(url.searchParams.get('from') || '').slice(0, 10);
+          const to = String(url.searchParams.get('to') || '').slice(0, 10);
+          const fromTs = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : '1970-01-01';
+          const toTs = /^\d{4}-\d{2}-\d{2}$/.test(to) ? to + 'T23:59:59Z' : '2100-01-01';
+          const byDate = await sql`
+            SELECT date_trunc('day', o.created_at)::date::text AS day,
+                   count(o.id)::int AS orders,
+                   COALESCE(sum(o.total_egp), 0)::int AS revenue_egp
+            FROM orders o WHERE o.status != 'cancelled'
+              AND o.created_at >= ${fromTs} AND o.created_at <= ${toTs}
+            GROUP BY 1 ORDER BY 1 DESC LIMIT 400`;
+          const byProduct = await sql`
+            SELECT oi.product_name_ar AS name, sum(oi.qty)::int AS qty,
+                   sum(oi.qty * oi.unit_price_egp)::int AS revenue_egp
+            FROM order_items oi JOIN orders o ON o.id = oi.order_id
+            WHERE o.status != 'cancelled' AND o.created_at >= ${fromTs} AND o.created_at <= ${toTs}
+            GROUP BY 1 ORDER BY revenue_egp DESC LIMIT 200`;
+          const byStatus = await sql`
+            SELECT status, count(*)::int AS n FROM orders
+            WHERE created_at >= ${fromTs} AND created_at <= ${toTs}
+            GROUP BY status ORDER BY n DESC`;
+          return json({ from: fromTs, to: toTs, by_date: byDate, by_product: byProduct, by_status: byStatus });
+        }
+        if (sub === 'reports/export' && request.method === 'GET') {
+          const kind = String(url.searchParams.get('kind') || 'sales_by_date');
+          const from = String(url.searchParams.get('from') || '').slice(0, 10);
+          const to = String(url.searchParams.get('to') || '').slice(0, 10);
+          const fromTs = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : '1970-01-01';
+          const toTs = /^\d{4}-\d{2}-\d{2}$/.test(to) ? to + 'T23:59:59Z' : '2100-01-01';
+          let head = '', rows = [];
+          if (kind === 'sales_by_product') {
+            head = 'المنتج,الكمية,الإيراد (ج.م)';
+            rows = (await sql`
+              SELECT oi.product_name_ar AS name, sum(oi.qty)::int AS qty,
+                     sum(oi.qty * oi.unit_price_egp)::int AS revenue_egp
+              FROM order_items oi JOIN orders o ON o.id = oi.order_id
+              WHERE o.status != 'cancelled' AND o.created_at >= ${fromTs} AND o.created_at <= ${toTs}
+              GROUP BY 1 ORDER BY revenue_egp DESC LIMIT 1000`)
+              .map(r => [r.name, r.qty, r.revenue_egp]);
+          } else if (kind === 'orders') {
+            head = 'رقم الطلب,التاريخ,العميل,التليفون,المحافظة,الحالة,الدفع,الإجمالي (ج.م)';
+            rows = (await sql`
+              SELECT order_no, created_at, customer_name, customer_phone, governorate, status, payment_method, total_egp
+              FROM orders WHERE created_at >= ${fromTs} AND created_at <= ${toTs}
+              ORDER BY created_at DESC LIMIT 5000`)
+              .map(r => [r.order_no, new Date(r.created_at).toISOString().slice(0, 10), r.customer_name,
+                         r.customer_phone, r.governorate, r.status, r.payment_method, r.total_egp]);
+          } else {
+            head = 'اليوم,عدد الطلبات,الإيراد (ج.م)';
+            rows = (await sql`
+              SELECT date_trunc('day', o.created_at)::date::text AS day,
+                     count(o.id)::int AS orders, COALESCE(sum(o.total_egp), 0)::int AS revenue_egp
+              FROM orders o WHERE o.status != 'cancelled'
+                AND o.created_at >= ${fromTs} AND o.created_at <= ${toTs}
+              GROUP BY 1 ORDER BY 1 DESC LIMIT 1000`)
+              .map(r => [r.day, r.orders, r.revenue_egp]);
+          }
+          const escCsv = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+          const csv = '\uFEFF' + head + '\n' + rows.map(r => r.map(escCsv).join(',')).join('\n');
+          await audit(sql, uid, 'report_export', { kind, from: fromTs, to: toTs }, request);
+          return new Response(csv, { status: 200, headers: {
+            ...CORS,
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': 'attachment; filename="' + kind + '.csv"',
+          } });
         }
 
         // analytics summary
@@ -532,6 +694,7 @@ export default {
         }
         // analytics reset: analytics_events only — never products, orders, prices or settings
         if (sub === 'analytics/reset' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
           const del = await sql`DELETE FROM analytics_events`;
           await audit(sql, uid, 'analytics_reset', { deleted: del.count }, request);
           return json({ ok: true, deleted: del.count });

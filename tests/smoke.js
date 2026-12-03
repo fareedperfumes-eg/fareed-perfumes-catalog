@@ -320,4 +320,17 @@ ok('M12 wizard drives the same selects + pricing (logic preserved)', html.includ
 ok('M12 validation: add blocked until both picked', html.includes("addB.disabled=!ok") && html.includes("ev.stopImmediatePropagation()"));
 ok('M12 prominent price card + no cramped side-by-side on mobile', html.includes('.opr{background:rgba(212,175,55,.06);border:1px dashed var(--g2)') && html.includes('@media(max-width:600px){#ot1 .oor{flex:1 1 100%}}'));
 ok('M12 wizard strings have EN translations', html.includes("'Search for the oil name...'") && html.includes("'Review your choice'"));
+// FAREED 2.0 M5: admin module - customers, audit log + roles, reports export, content/banners (no inventory)
+{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
+ const ui=fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8');
+ ok('M5 public store-content endpoint exposes only home_content whitelist', w.includes("path === '/api/store/content'") && w.includes("setting(sql, 'home_content', {})") && !/api\/store\/content[\s\S]{0,400}payment/.test(w));
+ ok('M5 customers endpoints (list + per-customer orders)', w.includes("sub === 'customers'") && w.includes("sub.startsWith('customers/')") && w.includes('spent_egp'));
+ ok('M5 audit log endpoint is owner-only', w.includes("sub === 'audit-log'") && /audit-log[^]*?isOwner\(sess\)/.test(w));
+ ok('M5 admin users endpoints are owner-only + bcrypt + role guard', w.includes("sub === 'users'") && (w.match(/isOwner\(sess\)/g)||[]).length >= 5 && w.includes("gen_salt('bf')") && w.includes('cannot_change_own_role') && w.includes('weak_password'));
+ ok('M5 reports endpoints: sales by date/product/status + CSV export', w.includes("sub === 'reports/sales'") && w.includes("sub === 'reports/export'") && w.includes('text/csv') && w.includes('\\uFEFF'));
+ ok('M5 owner-only enforced on settings, shipping fees, analytics reset', /settings' && request.method === 'PUT'[^]*?isOwner/.test(w) && /shipping-fees' && request.method === 'PUT'[^]*?isOwner/.test(w) && /analytics\/reset[^]*?isOwner/.test(w));
+ ok('M5 admin UI has customers/content/reports/audit/users sections', ui.includes("['customers','العملاء']") && ui.includes("['content','المحتوى']") && ui.includes("['reports','التقارير']") && ui.includes("['audit','سجل العمليات','owner']") && ui.includes("['users','المستخدمون','owner']"));
+ ok('M5 admin UI is role-aware (owner-only nav hidden for staff)', ui.includes("SECTIONS.filter(x => !x[2] || x[2] === ROLE)") && ui.includes("ROLE = d.role"));
+ ok('M5 no inventory module anywhere (owner: order-on-demand)', !w.includes('inventory_movements') && !ui.includes('المخزون'));}
+ok('M5 storefront consumes store content with static fallback', html.includes('/api/store/content') && html.includes("className='pban'") && html.includes('.pban{display:block'));
 process.exit(fails?1:0);

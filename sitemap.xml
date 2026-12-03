@@ -516,4 +516,24 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/policies/shipping.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/policies/payment.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/policies/returns.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/policies/privacy.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

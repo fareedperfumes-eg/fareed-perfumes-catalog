@@ -403,6 +403,11 @@ export default {
         if (!sess) return json({ error: 'unauthorized' }, 401);
         const uid = sess.user_id;
         const sub = path.slice('/api/admin/'.length);
+        // CSRF: state-changing admin calls must come from this worker's own origin (SameSite=Lax cookie is the first layer)
+        if (request.method !== 'GET' && request.method !== 'HEAD') {
+          const org = request.headers.get('Origin');
+          if (org && org !== url.origin) return json({ error: 'bad_origin' }, 403);
+        }
 
         if (sub === 'logout' && request.method === 'POST') {
           const token = getCookie(request, 'fs_admin');

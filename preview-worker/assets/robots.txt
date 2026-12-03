@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /calc/
-
-Sitemap: https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/sitemap.xml

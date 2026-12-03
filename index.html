@@ -1370,8 +1370,9 @@ var nx=$('nx');if(nx)nx.onclick=function(){dset(false)};
 var sc2=$('nscrim');if(sc2)sc2.onclick=function(){dset(false)};
 if(dr)[].forEach.call(dr.querySelectorAll('.panel a'),function(a){a.onclick=function(){dset(false)}});
 /* product mini card */
-function pcard(i){var it=D[i];if(!it)return '';
+window.pcard=function pcard(i){var it=D[i];if(!it)return '';
 return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" src="'+it.im+'" alt=""><div class="pn">'+it.n+'</div><div class="pp">'+(+it.p['30'][0]>0?'من '+it.p['30'][0]+' ج.م':'السعر قريبًا')+'</div></div>'}
+var pcard=window.pcard;
 document.addEventListener('click',function(e){var c=e.target.closest?e.target.closest('.pcard'):null;if(c)openM(+c.getAttribute('data-i'))});
 /* scent families */
 var fam=$('famrow');

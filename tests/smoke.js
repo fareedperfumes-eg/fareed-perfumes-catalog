@@ -353,4 +353,9 @@ ok('M7 seo basics intact (description, canonical, og, robots, sitemap)', html.in
 ok('M7 skip-to-content link + focus style', html.includes('<a class="skiplink" href="#list">') && html.includes('.skiplink:focus{top:12px}'));
 ok('M7 all dialogs carry role+aria-modal+label', ['md','ck','fq','pol'].every(id=>html.includes('id="'+id+'" role="dialog" aria-modal="true" aria-label=')) && html.includes('id="shv" role="dialog"') && html.includes('id="qz" role="dialog"'));
 ok('M7 visible focus states + lang/dir + policies present', html.includes(':focus-visible{outline:2px solid var(--g2)') && html.includes('<html lang="ar" dir="rtl"') && html.includes('الشحن والتوصيل') && html.includes('الاستبدال والاسترجاع') && html.includes('الخصوصية'));
+// M8: run functional acceptance suite as part of the gate
+{const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'acceptance.js')],{encoding:'utf8'});
+ const lines=(r.stdout||'').trim().split('\n');
+ const m=lines[lines.length-1]||'';
+ ok('M8 functional acceptance suite (18 checks, executed for real)', r.status===0, m);}
 process.exit(fails?1:0);

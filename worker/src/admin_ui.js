@@ -441,6 +441,116 @@ window.addUser = async () => {
   else { m.className = 'msg err'; m.textContent = r && r.error === 'email_taken' ? 'البريد ده موجود' : (r && r.error === 'weak_password' ? 'كلمة السر قصيرة' : 'راجع البيانات'); }
 };
 
+/* ---- v3 extras: unified search, CSV export, CSV import (preview + validation, create-only) ---- */
+const NL = String.fromCharCode(10), QT = String.fromCharCode(34), BOM = String.fromCharCode(0xFEFF);
+async function rawGet(p) { try { const r = await fetch('/api/admin/' + p); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+function csvCell(v) {
+  v = v == null ? '' : String(v);
+  if ('=+-@'.indexOf(v.charAt(0)) >= 0 && v !== '') v = "'" + v;
+  return (v.indexOf(',') >= 0 || v.indexOf(QT) >= 0 || v.indexOf(NL) >= 0 || v.indexOf(String.fromCharCode(13)) >= 0) ? QT + v.split(QT).join(QT + QT) + QT : v;
+}
+function downloadCsv(name, head, rows) {
+  const body = [head].concat(rows).map(r => r.map(csvCell).join(',')).join(NL);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([BOM + body], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function parseCsv(text) {
+  if (text.charAt(0) === BOM) text = text.slice(1);
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    if (q) { if (c === QT) { if (text.charAt(i + 1) === QT) { cur += QT; i++; } else q = false; } else cur += c; }
+    else if (c === QT) q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === NL || c === String.fromCharCode(13)) { if (c === String.fromCharCode(13) && text.charAt(i + 1) === NL) i++; row.push(cur); cur = ''; if (row.some(x => x !== '')) rows.push(row); row = []; }
+    else cur += c;
+  }
+  row.push(cur); if (row.some(x => x !== '')) rows.push(row);
+  return rows;
+}
+const EXPORTS = {
+  orders: { file: 'orders.csv', head: ['order_no', 'date', 'customer', 'phone', 'items', 'total_egp', 'payment', 'payment_status', 'status', 'channel'],
+    rows: d => (d.orders || []).map(o => [o.order_no, o.created_at, o.customer_name, o.customer_phone, (o.items || []).filter(i => i.name).map(i => i.name + ' ' + i.size_ml + 'ml x' + i.qty).join(' | '), o.total_egp, o.payment_method, o.payment_status, o.status, o.channel]) },
+  customers: { file: 'customers.csv', head: ['name', 'phone', 'governorate', 'city', 'orders', 'delivered', 'spent_egp', 'last_order_at'],
+    rows: d => (d.customers || []).map(c => [c.name, c.phone, c.governorate, c.city, c.orders, c.delivered, c.spent_egp, c.last_order_at]) },
+  products: { file: 'products.csv', head: ['slug', 'name_ar', 'name_en', 'inspired_by', 'gender', 'family', 'notes_ar', 'image', 'active', 'prices'],
+    rows: d => (d.products || []).map(p => [p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender, p.family, p.notes_ar, p.image, p.active, (p.prices || []).filter(x => x.size_ml).map(x => x.size_ml + ':' + x.tier + ':' + x.price_egp).join(' | ')]) },
+};
+function addExport(k) {
+  const v = $('#view'); if (!v || $('#xpbar')) return;
+  let h = '<div class="row" id="xpbar" style="margin-bottom:10px"><button class="btn sec" id="xpbtn">تصدير CSV (بيفتح في إكسل)</button>';
+  if (k === 'products') h += '<label class="btn sec" style="text-align:center;cursor:pointer">استيراد منتجات جديدة من CSV<input id="imfile" type="file" accept=".csv,text/csv" style="display:none"></label>';
+  v.insertAdjacentHTML('afterbegin', h + '</div><div id="impv"></div>');
+  $('#xpbtn').onclick = async () => { const d = await rawGet(k); if (!d) { alert('مقدرتش أجيب البيانات'); return; } const e = EXPORTS[k]; downloadCsv(e.file, e.head, e.rows(d)); };
+  const f = $('#imfile'); if (f) f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => previewImport(String(rd.result)); rd.readAsText(file, 'utf-8'); };
+}
+['orders', 'customers', 'products'].forEach(k => { const f = RENDER[k]; RENDER[k] = async function () { await f.apply(this, arguments); addExport(k); }; });
+const IMPORT_COLS = ['slug', 'name_ar', 'name_en', 'inspired_by', 'gender', 'family', 'notes_ar', 'image', 'active'];
+const FAMILIES = ['oud', 'rose', 'fresh', 'amber', 'green'];
+async function previewImport(text) {
+  const box = $('#impv'); const rows = parseCsv(text);
+  if (rows.length < 2) { box.innerHTML = '<div class="msg err">الملف فاضي أو من غير صفوف.</div>'; return; }
+  const head = rows[0].map(x => x.trim().toLowerCase());
+  if (head.indexOf('slug') < 0 || head.indexOf('name_ar') < 0) { box.innerHTML = '<div class="msg err">لازم الملف يبدأ بصف عناوين فيه slug و name_ar على الأقل.</div>'; return; }
+  const cur = await rawGet('products'); const have = {}; const genders = {};
+  ((cur && cur.products) || []).forEach(p => { have[p.slug] = 1; if (p.gender) genders[p.gender] = 1; });
+  const seen = {}; const out = [];
+  rows.slice(1).forEach((r, i) => {
+    const o = {}; IMPORT_COLS.forEach(c => { const ix = head.indexOf(c); o[c] = ix >= 0 ? (r[ix] || '').trim() : ''; });
+    let err = '';
+    if (!o.slug) err = 'slug ناقص'; else if (!/^[a-z0-9-]+$/.test(o.slug)) err = 'slug لازم حروف إنجليزي صغيرة وأرقام وشرطة بس';
+    else if (!o.name_ar) err = 'الاسم العربي ناقص';
+    else if (o.family && FAMILIES.indexOf(o.family) < 0) err = 'العائلة لازم تكون وحدة من: ' + FAMILIES.join(' / ');
+    else if (o.gender && Object.keys(genders).length && !genders[o.gender]) err = 'الفئة (gender) مش من القيم الموجودة: ' + Object.keys(genders).join(' / ');
+    else if (seen[o.slug]) err = 'slug متكرر في الملف';
+    let st = err ? 'err' : (have[o.slug] ? 'skip' : 'ok');
+    if (o.slug) seen[o.slug] = 1;
+    o.active = o.active === '' ? true : ['true', '1', 'yes', 'نعم'].indexOf(o.active.toLowerCase()) >= 0;
+    out.push({ n: i + 2, o, st, err });
+  });
+  window._imp = out.filter(x => x.st === 'ok').map(x => x.o);
+  const c = { ok: 0, skip: 0, err: 0 }; out.forEach(x => c[x.st]++);
+  let h = '<div class="card"><h3>معاينة الاستيراد</h3><p>جديد صالح: <b>' + c.ok + '</b> · موجود بالفعل (هيتجاهل): <b>' + c.skip + '</b> · فيه خطأ: <b>' + c.err + '</b></p>' +
+    '<p style="color:#777;font-size:13px">الاستيراد بيضيف منتجات جديدة بس. الأسعار والمنتجات الموجودة مش بتتغير من هنا. الأسعار بتتحط من زر تعديل بعد الإضافة.</p>' +
+    '<table><tr><th>سطر</th><th>slug</th><th>الاسم</th><th>النتيجة</th></tr>' +
+    out.slice(0, 200).map(x => '<tr><td>' + x.n + '</td><td>' + esc(x.o.slug) + '</td><td>' + esc(x.o.name_ar) + '</td><td>' + (x.st === 'ok' ? 'جاهز' : x.st === 'skip' ? 'موجود، هيتجاهل' : '<span style="color:#b91c1c">' + esc(x.err) + '</span>') + '</td></tr>').join('') + '</table>' +
+    (c.ok ? '<p><button class="btn" id="imgo">تأكيد وإضافة ' + c.ok + ' منتج جديد</button></p>' : '') + '<div class="msg" id="immsg"></div></div>';
+  box.innerHTML = h;
+  const go2 = $('#imgo');
+  if (go2) go2.onclick = async () => {
+    go2.disabled = true; const m = $('#immsg'); let done = 0, fail = 0;
+    for (const p of window._imp) { try { const r = await api('products', 'POST', p); if (r && r.ok !== false && !r.error) done++; else fail++; } catch (e) { fail++; } m.className = 'msg ok'; m.textContent = 'جاري الإضافة: ' + (done + fail) + ' / ' + window._imp.length; }
+    m.className = fail ? 'msg err' : 'msg ok'; m.textContent = 'تمت إضافة ' + done + ' منتج' + (fail ? ' وفشل ' + fail : '');
+    setTimeout(() => RENDER.products(), 800);
+  };
+}
+/* unified search across orders, customers and products */
+(function () {
+  const hd = document.querySelector('header'); if (!hd) return;
+  const w = document.createElement('div'); w.style.cssText = 'position:relative;flex:1;max-width:340px;margin:0 14px';
+  w.innerHTML = '<input id="gs" type="search" placeholder="بحث في الطلبات والعملاء والمنتجات" style="background:#2a2a2a;color:#fff;border-color:#444"><div id="gsr" style="display:none;position:absolute;top:42px;inset-inline:0;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:10px;max-height:60vh;overflow:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)"></div>';
+  hd.insertBefore(w, $('#logoutBtn'));
+  const AR = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ة': 'ه', 'ى': 'ي' };
+  const nz = s => String(s == null ? '' : s).toLowerCase().split('').map(c => AR[c] || c).join('');
+  let cache = null, at = 0, tm;
+  async function load() { if (cache && Date.now() - at < 60000) return cache; const [o, c, p] = await Promise.all([rawGet('orders'), rawGet('customers'), rawGet('products')]); cache = { o: (o && o.orders) || [], c: (c && c.customers) || [], p: (p && p.products) || [] }; at = Date.now(); return cache; }
+  async function run() {
+    const q = nz($('#gs').value.trim()), box = $('#gsr');
+    if (q.length < 2) { box.style.display = 'none'; return; }
+    const d = await load();
+    const orders = d.o.filter(o => nz([o.order_no, o.customer_name, o.customer_phone].join(' ')).indexOf(q) >= 0).slice(0, 6);
+    const cust = d.c.filter(c => nz([c.name, c.phone, c.governorate].join(' ')).indexOf(q) >= 0).slice(0, 6);
+    const prods = d.p.filter(p => nz([p.name_ar, p.name_en, p.slug, p.inspired_by].join(' ')).indexOf(q) >= 0).slice(0, 6);
+    const sec = (t, k, arr, f) => arr.length ? '<div style="padding:6px 12px;background:#f7f5f0;font-size:12px;color:#777">' + t + '</div>' + arr.map(x => '<div data-go="' + k + '" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px">' + f(x) + '</div>').join('') : '';
+    const h = sec('الطلبات', 'orders', orders, o => esc(o.order_no) + ' · ' + esc(o.customer_name) + ' · ' + o.total_egp + ' ج') + sec('العملاء', 'customers', cust, c => esc(c.name) + ' · ' + esc(c.phone)) + sec('المنتجات', 'products', prods, p => esc(p.name_ar) + ' · ' + esc(p.slug));
+    box.innerHTML = h || '<div style="padding:12px;font-size:14px">مفيش نتائج</div>'; box.style.display = 'block';
+    [].forEach.call(box.querySelectorAll('[data-go]'), e => { e.onclick = () => { box.style.display = 'none'; go(e.getAttribute('data-go')); }; });
+  }
+  $('#gs').oninput = () => { clearTimeout(tm); tm = setTimeout(run, 250); };
+  document.addEventListener('click', e => { if (!w.contains(e.target)) $('#gsr').style.display = 'none'; });
+})();
+
 (async () => { try { const me = await api('me'); ROLE = me.role || 'staff'; showApp(); go('dash'); } catch (e) { showLogin(); } })();
 </script>
 </body>

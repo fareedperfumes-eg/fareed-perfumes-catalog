@@ -291,6 +291,15 @@ export default {
         return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null, loyalty_egp: loyaltyDiscount, loyalty_applied: !!loyaltyRuleId });
       }
 
+      if (path === '/api/reviews/featured' && request.method === 'GET') {
+        const rows = await sql`
+          SELECT r.rating, r.body, r.created_at, p.name_ar AS product FROM reviews r
+          JOIN products p ON p.id = r.product_id
+          WHERE r.status = 'approved' AND r.rating >= 4 AND length(trim(coalesce(r.body, ''))) >= 10
+          ORDER BY r.created_at DESC LIMIT 6`;
+        return json({ reviews: rows });
+      }
+
       if (path.startsWith('/api/products/') && path.endsWith('/reviews')) {
         const slug = decodeURIComponent(path.split('/')[3]);
         if (request.method === 'GET') {

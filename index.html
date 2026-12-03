@@ -2249,4 +2249,56 @@ if(Q&&SG){
   d.addEventListener('click',function(e){if(SG.querySelector('[data-rc]')&&!(e.target.closest&&e.target.closest('#sr')))SG.className='sg'});
 }
 }catch(err){}})();
+</script><style id="p3css">/* ===== Phase 3: testimonials (real only), delivery, ask-us ===== */
+#testi,#delv,#askus{margin:28px 0}
+#testi[hidden]{display:none}
+.p3rv{display:grid;gap:10px;margin-top:12px}
+@media(min-width:760px){.p3rv{grid-template-columns:repeat(3,1fr)}}
+.p3rv>div{padding:16px;border:1px solid var(--ln);border-radius:16px;background:var(--c)}
+.p3rv .st{color:#d4af37;letter-spacing:2px;font-size:15px}
+.p3rv p{margin:8px 0;font-size:14px;line-height:1.8}
+.p3rv small{color:var(--mu);font-size:12px}
+.p3dg{display:grid;gap:10px;margin:12px 0}
+@media(min-width:760px){.p3dg{grid-template-columns:repeat(3,1fr)}}
+.p3dg>div{padding:16px;border:1px solid var(--ln);border-radius:16px;background:var(--c);font-size:14px}
+.p3dg b{display:block;margin-bottom:4px;color:var(--g);font-size:15px}
+.p3gv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p3gv span{padding:5px 11px;border-radius:999px;border:1px solid var(--ln);font-size:12.5px}
+.p3f{display:grid;gap:10px;margin-top:12px;max-width:560px}
+.p3f input,.p3f textarea{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--c);color:var(--tx);font:inherit;font-size:15px}
+.p3f textarea{min-height:104px;resize:vertical}
+.p3f label{font-size:12.5px;color:var(--mu);display:block;margin-bottom:4px}
+.p3f button{padding:14px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#1f9d55;color:#fff}
+.p3f .err{color:#d9534f;font-size:13px;min-height:18px}
+html[data-theme="dark"] .p3rv>div,html[data-theme="dark"] .p3dg>div,html[data-theme="dark"] .p3f input,html[data-theme="dark"] .p3f textarea{background:#0E0E12;border-color:rgba(212,175,55,.16)}
+html[data-theme="dark"] .p3dg b{color:#F3D57B}
+html[data-theme="dark"] .p3f input:focus,html[data-theme="dark"] .p3f textarea:focus{outline:2px solid #D4AF37;outline-offset:1px}
+</style><script id="p3js">(function(){try{
+var d=document,$=function(s){return d.querySelector(s)};
+function E(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var PHN=window.PH||'201121025926',API=window.API||'https://fareed-store-api.engsalaheldinahmed.workers.dev';
+var faq=$('#faqsec'),cta=$('#ctaf');if(!faq||!cta)return;
+/* testimonials: hidden unless the API returns real approved reviews */
+var t=d.createElement('section');t.className='hsec';t.id='testi';t.hidden=true;t.innerHTML='<h2>آراء عملائنا</h2><div class="hsub">تقييمات حقيقية بعد مراجعتها</div><div class="p3rv" id="p3rv"></div>';
+faq.parentNode.insertBefore(t,faq);
+try{fetch(API+'/api/reviews/featured').then(function(r){return r.ok?r.json():null}).then(function(j){
+  var rs=j&&j.reviews;if(!rs||!rs.length)return;
+  $('#p3rv').innerHTML=rs.map(function(r){var n=Math.max(1,Math.min(5,+r.rating||0));return '<div><span class="st" aria-label="'+n+' من 5">'+'★'.repeat(n)+'☆'.repeat(5-n)+'</span><p>'+E(r.body)+'</p><small>'+E(r.product||'')+'</small></div>'}).join('');
+  t.hidden=false}).catch(function(){})}catch(e){}
+/* delivery: facts already stated on the site */
+var dv=d.createElement('section');dv.className='hsec';dv.id='delv';
+var gv=(window.GV&&GV.length)?GV:[];
+dv.innerHTML='<h2>التوصيل</h2><div class="hsub">من الزقازيق لكل المحافظات</div><div class="p3dg"><div><b>توصيل لكل المحافظات</b>'+(gv.length?gv.length+' محافظة':'كل المحافظات')+' في خلال ٣ أيام إن شاء الله.</div><div><b>شحن مجاني</b>لأي طلب فيه '+(window.FREE_SHIP||4)+' إزايز أو أكتر.</div><div><b>الطلب على واتساب</b>كل الطلبات بتتم على واتساب، ومصاريف الشحن بتتأكد معاك قبل التأكيد.</div></div>'+(gv.length?'<div class="p3gv">'+gv.map(function(g){return '<span>'+E(g)+'</span>'}).join('')+'</div>':'');
+cta.parentNode.insertBefore(dv,cta);
+/* ask us: composes a WhatsApp message, nothing is stored */
+var a=d.createElement('section');a.className='hsec';a.id='askus';
+a.innerHTML='<h2>اسألنا</h2><div class="hsub">اكتب سؤالك ونرد عليك على واتساب</div><form class="p3f" id="p3f" novalidate><div><label for="p3n">اسمك (اختياري)</label><input id="p3n" type="text" autocomplete="name" maxlength="60"></div><div><label for="p3q">سؤالك</label><textarea id="p3q" maxlength="600" required></textarea></div><div class="err" id="p3e" role="alert"></div><button type="submit">ابعت السؤال على واتساب</button></form>';
+cta.parentNode.insertBefore(a,cta);
+$('#p3f').addEventListener('submit',function(e){e.preventDefault();var q=$('#p3q').value.trim(),n=$('#p3n').value.trim(),er=$('#p3e');
+  if(q.length<5){er.textContent='اكتب سؤالك الأول (٥ حروف على الأقل)';$('#p3q').focus();return}
+  er.textContent='';
+  window.open('https://wa.me/'+PHN+'?text='+encodeURIComponent('أهلاً فريد للعطور'+(n?'، أنا '+n:'')+'\nعندي سؤال: '+q),'_blank')});
+var secs=[t,dv,a];
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});secs.forEach(function(x){io.observe(x)})}else{secs.forEach(function(x){x.classList.add('in')})}
+}catch(err){}})();
 </script></body></html>

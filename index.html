@@ -1172,12 +1172,12 @@ function trOne(v){
     var cp = core.split(' \u00b7 ').map(function(p){
       if(DICT[p]) return DICT[p];
       var pm = p.match(/^(.*?)\s*\((.*)\)$/);
-      if(pm){ return (DICT[pm[1]]||pm[1].replace(/ مل/g,' ml')) + ' (' + (DICT[pm[2]]||pm[2]) + ')'; }
-      return p.replace(/ مل/g,' ml');
+      if(pm){ return (DICT[pm[1]]||pm[1].replace(/ مل(?![\u0600-\u06FF])/g,' ml')) + ' (' + (DICT[pm[2]]||pm[2]) + ')'; }
+      return p.replace(/ مل(?![\u0600-\u06FF])/g,' ml');
     }).join(' \u00b7 ');
     if(cp !== core) return m[1] + cp + m[3];
   }
-  var t = core.replace(/ ج$/,' EGP').replace(/ج\.م/g,'EGP').replace(/ مل/g,' ml').replace(/^(\d+) عطر$/,'$1 perfumes');
+  var t = core.replace(/ ج$/,' EGP').replace(/ج\.م/g,'EGP').replace(/ مل(?![\u0600-\u06FF])/g,' ml').replace(/^(\d+) عطر$/,'$1 perfumes');
   if(t !== core) return m[1] + t + m[3];
   return v;
 }

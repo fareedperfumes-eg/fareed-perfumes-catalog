@@ -49,25 +49,36 @@ ok('home sections present', ['id="foryou"','id="latest"','id="fam"','id="gen"','
 ok('quiz picks persisted for for-you section', html.includes("localStorage.setItem('fp_qz'"));
 
 // v12.21 oils section (تولات / كروت 20مل / بخ 20مل), publish-held until owner OK
-ok('oils section with 3 family tabs', html.includes('id="oils"') && ['data-p="ot1"','data-p="ot2"','data-p="ot3"'].every(t=>html.includes(t)));
-ok('oils section shows no prices (WhatsApp-confirmed)', !/<section class="hsec" id="oils"[\s\S]*?\d+\s*ج\.م/.test(html.split('id="faqsec"')[0].split('id="oils"')[1]||''));
+ok('oils section with 2 top-level order tabs (برفيوم / زيت خام)', html.includes('id="oils"') && ['data-p="ot1"','data-p="ot2"'].every(t=>html.includes(t)));
+ok('oils section shows live fixed prices (owner rule: no WhatsApp-price labels)', ['id="prt1"','id="prt2"'].every(x=>html.includes(x)) && !html.includes('السعر بيتأكد على واتساب حسب'));
 ok('oils tab wiring + zoom galleries', html.includes("querySelectorAll('#otabs button')") && html.includes('var OG={t1:'));
 // v12.26 fix batch: shape card swap + musk/tola/spray orderable (TBD-priced cart lines)
 ok('shape card images unswapped: basic=rect plain-cap shot, oval=ball-cap render',
    html.includes('{"n":"الأساسي","imgs":["assets/img/his/b5-7b819588.webp"')
    && html.includes('{"n":"بيضاوي بكرة","imgs":["assets/img/hero/single-blackcap-silk.webp"'));
-ok('oils panes orderable: option selects + add-to-cart buttons',
-   ['id="omusk"','id="okart"','id="obak"','id="oclr"'].every(x=>html.includes(x))
-   && (html.match(/class="btn oadd"/g)||[]).length===3 && html.includes('fillSel'));
-ok('musk options grounded (9 types, his sizes)', html.includes("var MUSKS=['بودر','رمان','فراولة','جورجينا','متسلق','روز','بطيخ','طهارة','روز فانيليا']")
-   && ['تولة فخمة 12 جم','بلية 10 مل','بلية 12 مل','بلية 15 مل'].every(x=>html.includes(x)));
-ok('TBD cart lines: priced at 0, never invented', html.includes('function addCm(')
-   && html.includes('if(l.m)return 0') && html.includes('function anyTbd()')
-   && html.includes('.filter(function(l){return l.m||D[l.i]})'));
-ok('TBD honesty in cart/review/WhatsApp message', html.includes('السعر بيتأكد على واتساب')
-   && html.includes('فيه بنود في سلتك سعرها بيتأكد على واتساب')
-   && html.includes('الإجمالي ده للمنتجات المسعّرة بس'));
-ok('oils EN translations for new order UI', ["'نوع المسك'","'لون البخاخ'","'من قسم المسك والتوليت'","'الإجمالي ده للمنتجات المسعّرة بس، وباقي البنود سعرها بيتأكد هنا.'"].every(k=>html.includes(k)));
+ok('order section leads the shop: #oils right after hero, before #why',
+   html.indexOf('id="oils"')>html.indexOf('id="home"') && html.indexOf('id="oils"')<html.indexOf('id="why"'));
+ok('order panes: برفيوم (fragrance->size->tier) + زيت خام (oil->tola) with live price',
+   ['id="oper"','id="opsz"','id="otier"','id="oclr"','id="oilo"','id="obot"','id="prt1"','id="prt2"'].every(x=>html.includes(x))
+   && (html.match(/class="btn oadd"/g)||[]).length===2 && html.includes('var TOILS=') && html.includes('var TBOT=') && html.includes('var KMAP='));
+ok('unified perfume size list (tester/card + bottles) with K-gated 20ml options',
+   html.includes('var PSZ=') && ["['10','تستر 10 مل']","['k20','كارت 20 مل (قلم)']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
+   && html.includes("if((z[0]=='k20'||z[0]=='s20')&&!k)return"));
+ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula)',
+   ["['مسك بودر',5750]","['مسك رمان',7475]","['مسك فراولة',2950]","['مسك جورجينا',3600]","['مسك متسلق',6625]",
+    "['تولة فخمة 12 جم',12,29.17]","['بلية 3.5 مل',3.5,4.35]","['قلم 20 مل غطاء أبيض',20,10]",
+    'function c5o(x){return Math.ceil(x/5)*5}','*2.5','20*0.3*0.9*k/1000+14*0.13+17.5'].every(x=>html.includes(x)));
+ok('formula parity with owner calc: مسك بودر تولة فخمة = 250, بلية 10 = 170',
+   (()=>{const c5=x=>Math.ceil(x/5)*5;
+     return c5((12*5750/1000+29.17)*2.5)===250 && c5((10*5750/1000+10)*2.5)===170
+       && c5((20*0.3*0.9*5750/1000+14*0.13+17.5)*2.5)===130;})());
+ok('no price-TBD / ask-WhatsApp labels left in oils flows', !html.includes('السعر بيتأكد على واتساب حسب')
+   && !html.includes('اسأل عن التولات') && !html.includes('اسأل عن الكروت') && !html.includes('اسأل عن البخ')
+   && !html.includes('anyTbd') && !html.includes('cp tbd'));
+ok('priced custom cart lines (unit price stored, rendered, totalled, range-aware)',
+   html.includes('function addCm(cn,img,pr,rg)') && html.includes('if(l.m)return l.pr|0')
+   && html.includes('{m:1,cn:cn,img:img,pr:pr,rg:rg|0,q:1}') && html.includes('return l.m?l.rg:'));
+ok('oils EN translations for new order UI', ["'اختار الزيت'","'اختار التولة'","'اختار العطر'","'اختار الحجم'","'برفيوم'","'زيت خام'","'لون البخاخ'","'السعر:'","'يبدأ من:'"].every(k=>html.includes(k)));
 ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يتعبّى بالعطر اللي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
 const b6=['b623c38dee','b62acaa8dc','b640c5b0a7','b69d36d6e5','b6a8afca78','b6a9c2e662','b6ccb5ef1e','b6e7dfde90','b6ed910014'];
 ok('all 9 batch-6 oils photos referenced + on disk', b6.every(x=>html.includes('assets/img/'+x+'.webp') && fs.existsSync(path.join(root,'assets/img',x+'.webp'))));

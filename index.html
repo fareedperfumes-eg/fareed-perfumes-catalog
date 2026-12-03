@@ -622,7 +622,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 <div id="olegacy" style="display:none">
 <div class="sctabs otabs" id="otabs"><button class="on" data-p="ot1">برفيوم</button><button data-p="ot2">زيت خام</button></div><div class="scpane on" id="ot1"><div class="tlead olead" data-og="t2"><img src="assets/img/b6ed910014.webp" alt="كارت فريد 20 مل بغطاء أبيض" loading="lazy"></div><div class="tch"><span>برفيوم على ذوقك</span><span>من التستر للازازة الكبيرة</span></div><div class="ostrip" data-og="t2"><img src="assets/img/b640c5b0a7.webp" alt="كارت فريد بغطاء أبيض" loading="lazy"><img src="assets/img/b6a8afca78.webp" alt="بخ فريد 20 مل بألوان مختلفة" loading="lazy"><img src="assets/img/b69d36d6e5.webp" alt="أشكال البخ الملونة" loading="lazy"></div><div class="otext">اختار العطر، وبعده الحجم: تستر 3.5 أو 5 أو 10 مل، كارت 20 مل، بخ 20 مل، أو ازازة 30 / 55 / 110 مل. (أشكال الزجاج المميزة — كريستال ومخطط وبيضاوي — متاحة من كارت المنتج تحت.)</div><div class="oopt"><div class="oor"><label>اختار العطر</label><select id="oper"></select></div><div class="oor"><label>اختار الحجم</label><select id="opsz"></select></div></div><div class="oopt"><div class="oor" id="otierw"><label>الزجاجة</label><select id="otier"><option value="0">عادية شفافة</option><option value="1">فخمة + علبة</option></select></div><div class="oor" id="ottierw" style="display:none"><label>الفيال</label><select id="ottier"><option value="0">عادي (غطا أسود)</option><option value="1">فخم</option></select></div><div class="oor" id="oclrw" style="display:none"><label>لون البخاخ</label><select id="oclr"><option>دهبي</option><option>فضي</option><option>أحمر</option><option>موف</option></select></div></div><div class="opr" id="prt1"></div><button class="btn oadd" data-k="per">أضف للسلة</button></div><div class="scpane" id="ot2"><div class="tlead olead" data-og="t1"><img src="assets/img/b62acaa8dc.webp" alt="تولة فريد 12 جم" loading="lazy"></div><div class="tch"><span>زيت خام</span><span>تولة على ذوقك</span></div><div class="ostrip" data-og="t1"><img src="assets/img/b623c38dee.webp" alt="مجموعة تولات فريد جنب بعض" loading="lazy"><img src="assets/img/b6a9c2e662.webp" alt="تولة فريد بغطاء كريستال" loading="lazy"><img src="assets/img/b6ccb5ef1e.webp" alt="شكل التولة المثمن" loading="lazy"></div><div class="otext">زيوت فريد الخام بتتعبّى طازة في التولة اللي تعجبك: اختار الزيت، وبعده حجم التولة، والسعر يظهر فورًا قبل ما تضيف للسلة.</div><div style="display:none"><select id="oilo"></select><select id="obot"></select></div><div class="owiz"><div class="ostep" id="ows1"><div class="osh"><b>١</b><span>اختار الزيت</span></div><input type="text" id="owq" inputmode="search" autocomplete="off" aria-label="ابحث باسم الزيت" placeholder="ابحث باسم الزيت..."><div class="owlist" id="owlist"></div></div><div class="ostep" id="ows2"><div class="osh"><b>٢</b><span>اختار التولة</span></div><div class="owbots" id="owbots"></div></div><div class="ostep" id="ows3"><div class="osh"><b>٣</b><span>راجع اختيارك</span></div><div class="owrev" id="owrev"></div><div class="opr" id="prt2"></div></div></div><button class="btn oadd" data-k="tola">أضف للسلة</button></div></div></section>
 <div class="wrap">
-<section class="hsec" id="why"><h2>لماذا فريد؟</h2><div class="trust"><div><b>تركيز 30%</b>عطور مركزة وثابتة</div><div><b>تستر 10 · 5 · 3.5 مل</b>جرّب قبل الحجم الكبير</div><div><b>30 · 55 · 110 مل</b>زجاجة شفافة أو فخمة</div><div><b>واتساب</b><bdi class="n">01121025926</bdi></div></div></section>
+<section class="hsec" id="why"><h2>لماذا فريد؟</h2><div class="trust"><div><b>تركيز 30%</b>عطور مركزة وثابتة</div><div><b>تستر 10 · 5 · 3.5 مل</b>جرّب قبل الحجم الكبير</div><div><b>30 · 55 · 110 مل</b>زجاجة شفافة أو فخمة</div><div><b>توصيل لكل المحافظات</b>خلال ٣ أيام إن شاء الله</div><div><b>شحن مجاني</b>لأي طلب فيه 4 إزايز أو أكتر</div><div><b>واتساب</b><bdi class="n">01121025926</bdi></div></div></section>
 
 <div class="hero" id="hero" hidden style="display:none"></div>
 <section class="hsec" id="foryou" hidden><h2>مختارة لك</h2><div class="hsub" id="fysub"></div><div class="hrow" id="fyrow"></div></section>
@@ -2067,8 +2067,8 @@ var trust=$('.trust');
 if(trust&&!$('#lxstats')){
   var n=(window.D&&window.D.length)||0;
   if(n>0){
-    var st=d.createElement('div');st.id='lxstats';
-    st.innerHTML='<div><b data-n="'+n+'">0</b><small>عطر في الكتالوج</small></div><div><b data-n="30" data-suf="%">0</b><small>تركيز العطر</small></div><div><b data-n="3">0</b><small>أحجام: 30 · 55 · 110 مل</small></div>';
+    var st=d.createElement('div');st.id='lxstats';st.className=(window.GV&&GV.length)?'l4':'';
+    st.innerHTML='<div><b data-n="'+n+'">0</b><small>عطر في الكتالوج</small></div><div><b data-n="30" data-suf="%">0</b><small>تركيز العطر</small></div><div><b data-n="3">0</b><small>أحجام: 30 · 55 · 110 مل</small></div>'+((window.GV&&GV.length)?'<div><b data-n="'+GV.length+'">0</b><small>محافظة نوصّل لها</small></div>':'');
     trust.parentNode.insertBefore(st,trust.nextSibling);
     var run=function(){$$('#lxstats b').forEach(function(b){var to=+b.getAttribute('data-n'),suf=b.getAttribute('data-suf')||'';if(RM){b.textContent=to+suf;return}var t0=performance.now(),dur=1400;(function f(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);b.textContent=Math.round(to*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)})};
     if('IntersectionObserver' in window&&!RM){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();run()}},{threshold:.3});io.observe(st)}else{$$('#lxstats b').forEach(function(b){b.textContent=b.getAttribute('data-n')+(b.getAttribute('data-suf')||'')})}
@@ -2114,4 +2114,139 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=900)
 }catch(err){try{console.warn('lux2',err&&err.message)}catch(e){}}
 })();
 </script>
-</body></html>
+<style id="p2css">/* ===== Phase 2: detail enrichments, quick view, recent searches ===== */
+.p2x{margin:10px 0 4px;padding:14px;border:1px solid var(--ln);border-radius:16px;background:rgba(212,175,55,.05)}
+.p2x h4{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--g);letter-spacing:.02em}
+.p2x .p2chips{display:flex;flex-wrap:wrap;gap:6px}
+.p2x .p2chips span{padding:6px 12px;border-radius:999px;border:1px solid var(--ln);font-size:12.5px;background:rgba(212,175,55,.08)}
+.p2x .p2pyr{display:grid;gap:8px}
+.p2x .p2pyr div{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--ln)}
+.p2x .p2pyr b{font-size:11.5px;color:var(--g);font-weight:700}
+.p2x .p2pyr span{font-size:13px}
+.p2x .p2doc{font-size:12.5px;color:var(--mu)}
+.p2seas{display:flex;gap:8px;margin-top:12px}
+.p2seas span{flex:1;text-align:center;padding:7px 0;border-radius:10px;border:1px solid var(--ln);font-size:12px;color:var(--mu);opacity:.55}
+.p2seas span.on{opacity:1;color:#1b1710;background:linear-gradient(135deg,#d4af37,#f3d57b);border-color:transparent;font-weight:700}
+.p2conc{margin-top:10px;font-size:12.5px;color:var(--mu)}
+.p2link{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.p2cta{display:none}
+@media(max-width:759px){
+ .p2cta{display:flex;position:sticky;bottom:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;margin:14px -16px -24px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ln)}
+ html[data-theme="dark"] .p2cta{background:rgba(10,10,13,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ .p2cta small{display:block;font-size:11px;color:var(--mu)}
+ .p2cta b{font-size:15px}
+ .p2cta button{flex:1;max-width:220px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:#1f9d55}
+}
+/* quick view button on cards */
+.pcard,#list .ph{position:relative}
+.qvb{position:absolute;top:8px;inset-inline-start:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,13,.55);color:#f3d57b;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.92}
+@media(hover:hover){.qvb{opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}.pcard:hover .qvb,#list .card:hover .qvb,.qvb:focus-visible{opacity:1;transform:none}}
+.p2qv{position:fixed;inset:0;z-index:90;display:none}
+.p2qv.open{display:block}
+.p2qv .bk{position:absolute;inset:0;background:rgba(5,4,2,.6);opacity:0;transition:opacity .25s}
+.p2qv.in .bk{opacity:1}
+.p2qs{position:absolute;bottom:0;inset-inline:0;max-height:88vh;overflow:auto;background:#fff;color:#2a2519;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+html[data-theme="dark"] .p2qs{background:#0d0d11;color:#f1ead7;border:1px solid rgba(212,175,55,.25)}
+.p2qv.in .p2qs{transform:none}
+@media(min-width:760px){.p2qs{top:0;bottom:0;inset-inline:auto;inset-inline-end:0;width:420px;max-height:none;border-radius:0;transform:translateX(-100%)}
+ html[dir="ltr"] .p2qs{transform:translateX(100%)}
+ .p2qv.in .p2qs{transform:none}}
+.p2qs .x{position:absolute;top:10px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:transparent;color:inherit;font-size:16px;cursor:pointer}
+.p2qs img{width:100%;aspect-ratio:4/5;max-height:46vh;object-fit:cover;border-radius:16px;display:block}
+.p2qs h3{margin:12px 0 2px;font-size:20px}
+.p2qs .of{font-size:13px;color:var(--mu)}
+.p2qs .p2chips{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+.p2qs .p2chips span{padding:5px 11px;border-radius:999px;border:1px solid var(--ln);font-size:12.5px;background:rgba(212,175,55,.08)}
+.p2qs p{margin:6px 0;font-size:13.5px}
+.p2qs .pr2{margin:12px 0;font-size:15px}
+.p2qs .pr2 b{color:var(--g2);font-size:20px}
+.p2qs .bt{display:flex;gap:8px}
+.p2qs .bt button{flex:1;padding:13px 8px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.p2qs .bt .a{background:linear-gradient(135deg,#d4af37,#f3d57b);color:#1b1710}
+.p2qs .bt .w{background:#1f9d55;color:#fff}
+/* recent searches inside the existing suggestion box */
+.sg .p2rc{padding:10px 12px}
+.sg .p2rc h5{margin:0 0 8px;display:flex;justify-content:space-between;font-size:12px;color:var(--mu);font-weight:600}
+.sg .p2rc h5 button{background:none;border:0;color:var(--g);font:inherit;cursor:pointer;padding:0}
+.sg .p2rc .p2chips{display:flex;flex-wrap:wrap;gap:6px}
+.sg .p2rc .p2chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.p2qs,.p2qv .bk,.qvb{transition:none!important}}
+
+#lxstats.l4{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#lxstats.l4{grid-template-columns:repeat(4,1fr)}}
+</style><script id="p2js">(function(){try{
+var d=document,$=function(s,r){return(r||d).querySelector(s)},$$=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
+if(!window.D||!window.openM)return;
+function E(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function WAU(t){return 'https://wa.me/'+(window.PH||'201121025926')+'?text='+encodeURIComponent(t)}
+function fromPrice(it){var v=lo(it.p['30'][0]);return v>0?v:0}
+/* real notes only. Pyramid only when the data itself labels heart/base. */
+function notesBlock(it){
+  var s=String(it.no||'').trim();
+  if(!s||/قيد التوثيق/.test(s))return '<p class="p2doc">تفاصيل نفحات هذا العطر قيد التوثيق.</p>';
+  var parts=s.split('،').map(function(x){return x.trim()}).filter(Boolean);
+  if(parts.length===3&&/^قلب\s/.test(parts[1])&&/^قاعدة\s/.test(parts[2]))
+    return '<div class="p2pyr"><div><b>القمة</b><span>'+E(parts[0])+'</span></div><div><b>القلب</b><span>'+E(parts[1].replace(/^قلب\s+/,''))+'</span></div><div><b>القاعدة</b><span>'+E(parts[2].replace(/^قاعدة\s+/,''))+'</span></div></div>';
+  return '<div class="p2chips">'+parts.map(function(p){return '<span>'+E(p)+'</span>'}).join('')+'</div>';
+}
+function seasonBlock(it){
+  var w=String(it.wn||''),S=[['ربيع',/ربيع/],['صيف',/صيف/],['خريف',/خريف/],['شتاء',/شتاء|شتوي/]],all=/كل الفصول|طول السنة|كل المواسم/.test(w);
+  if(!all&&!S.some(function(x){return x[1].test(w)}))return '';
+  return '<div class="p2seas" aria-label="المواسم المناسبة">'+S.map(function(x){return '<span class="'+((all||x[1].test(w))?'on':'')+'">'+x[0]+'</span>'}).join('')+'</div>';
+}
+function pageURL(i){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'p/'+i+'.html'}
+function enhance(i){
+  var it=D[i],mdb=$('#mdb');if(!it||!mdb||$('.p2x',mdb))return;
+  var h3=$('h3',mdb),anchor=h3?h3.nextElementSibling:null;
+  var fam=(window.FL&&FL[it.f])?'<div class="p2chips" style="margin-bottom:10px"><span>'+E(FL[it.f])+'</span></div>':'';
+  var box=d.createElement('div');box.className='p2x';
+  box.innerHTML='<h4>النفحات</h4>'+notesBlock(it)+(seasonBlock(it)?'<h4 style="margin-top:14px">الموسم المناسب</h4>'+seasonBlock(it):'')+'<div class="p2conc">التركيز 30% (عطر مركّز)</div><button type="button" class="p2link">نسخ رابط العطر</button>';
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);else mdb.appendChild(box);
+  $('.p2link',box).onclick=function(){var u=pageURL(i),b=this;var done=function(){b.textContent='تم نسخ الرابط';setTimeout(function(){b.textContent='نسخ رابط العطر'},1800)};
+    if(navigator.share){navigator.share({title:it.n+' | فريد للعطور',url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(done,function(){prompt('انسخ الرابط',u)})}else{prompt('انسخ الرابط',u)}};
+  var fp=fromPrice(it),wa=$('#omwa');
+  var cta=d.createElement('div');cta.className='p2cta';
+  cta.innerHTML='<div>'+(fp?'<small>السعر يبدأ من</small><b>'+fp+' ج.م</b>':'<small>السعر</small><b>قريبًا</b>')+'</div><button type="button">'+(fp?'اطلب على واتساب':'اسأل عن السعر')+'</button>';
+  $('button',cta).onclick=function(){var b=$('#omwa');if(b)b.click();else window.open(WAU('أهلاً فريد للعطور، عايز أسأل عن '+it.n),'_blank')};
+  mdb.appendChild(cta);
+}
+var _o=window.openM;
+window.openM=function(i){_o(i);try{enhance(i)}catch(e){}};
+/* ---- quick view ---- */
+var EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var qv=d.createElement('div');qv.className='p2qv';qv.id='p2qv';qv.setAttribute('role','dialog');qv.setAttribute('aria-modal','true');qv.setAttribute('aria-label','نظرة سريعة');
+qv.innerHTML='<div class="bk"></div><div class="p2qs"><button class="x" type="button" aria-label="إغلاق">✕</button><div id="p2qb"></div></div>';d.body.appendChild(qv);
+var lastF=null;
+function closeQV(){qv.classList.remove('in');setTimeout(function(){qv.classList.remove('open')},300);if(lastF&&lastF.focus)try{lastF.focus()}catch(e){}}
+function openQV(i){var it=D[i];if(!it)return;lastF=d.activeElement;var fp=fromPrice(it);
+  var notes=String(it.no||'');var chips=(!notes||/قيد التوثيق/.test(notes))?'':'<div class="p2chips">'+notes.split('،').map(function(p){return '<span>'+E(p.trim())+'</span>'}).join('')+'</div>';
+  $('#p2qb').innerHTML='<img src="'+E(it.im)+'" alt="'+E(it.n)+'"><h3>'+E(it.n)+'</h3>'+(it.o?'<div class="of">مستوحى من: '+E(it.o)+'</div>':'')+chips+(it.wh?'<p><b>تناسب:</b> '+E(it.wh)+'</p>':'')+(it.wn?'<p><b>ترتديه:</b> '+E(it.wn)+'</p>':'')+'<div class="pr2">'+(fp?'يبدأ من <b>'+fp+'</b> ج.م':'<b>السعر قريبًا</b>')+'</div><div class="bt"><button type="button" class="a" id="p2qd">التفاصيل والطلب</button><button type="button" class="w" id="p2qw">واتساب</button></div>';
+  $('#p2qd').onclick=function(){closeQV();setTimeout(function(){openM(i)},320)};
+  $('#p2qw').onclick=function(){window.open(WAU('أهلاً فريد للعطور، عايز أسأل عن '+it.n),'_blank')};
+  qv.classList.add('open');requestAnimationFrame(function(){requestAnimationFrame(function(){qv.classList.add('in')})});
+  setTimeout(function(){var x=$('.x',qv);if(x)x.focus()},60)}
+$('.bk',qv).onclick=closeQV;$('.x',qv).onclick=closeQV;
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&qv.classList.contains('open'))closeQV()});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.qvb');if(b){e.stopPropagation();e.preventDefault();openQV(+b.getAttribute('data-qv'))}},true);
+var NIDX={};D.forEach(function(x,i){NIDX[x.n+'|'+x.im]=i});
+function addQV(root){$$('.pcard[data-i]',root).forEach(function(c){if($('.qvb',c))return;var b=d.createElement('button');b.type='button';b.className='qvb';b.setAttribute('aria-label','نظرة سريعة');b.setAttribute('data-qv',c.getAttribute('data-i'));b.innerHTML=EYE;c.appendChild(b)});
+  $$('#list .card',root).forEach(function(c){var ph=$('.ph',c);if(!ph||$('.qvb',ph))return;var im=$('img',ph),nm=$('.nm',c);if(!im||!nm)return;var k=nm.textContent+'|'+im.getAttribute('src');if(!(k in NIDX))return;var b=d.createElement('button');b.type='button';b.className='qvb';b.setAttribute('aria-label','نظرة سريعة: '+nm.textContent);b.setAttribute('data-qv',NIDX[k]);b.innerHTML=EYE;ph.appendChild(b)})}
+addQV(d);
+var tgt=$('#list');
+if(window.MutationObserver){var mo=new MutationObserver(function(){addQV(d)});mo.observe(d.body,{childList:true,subtree:true})}
+/* ---- recent searches ---- */
+var K='fp_recent_q',Q=$('#q'),SG=$('#sg');
+function getR(){try{return JSON.parse(localStorage.getItem(K)||'[]').filter(function(x){return typeof x==='string'}).slice(0,6)}catch(e){return[]}}
+function saveR(v){v=(v||'').trim();if(v.length<2)return;try{var r=getR().filter(function(x){return x!==v});r.unshift(v);localStorage.setItem(K,JSON.stringify(r.slice(0,6)))}catch(e){}}
+function showR(){if(!Q||!SG||Q.value.trim())return;var r=getR();if(!r.length)return;
+  SG.innerHTML='<div class="p2rc" data-rc="1"><h5><span>عمليات البحث الأخيرة</span><button type="button" id="p2rcx">مسح</button></h5><div class="p2chips">'+r.map(function(x){return '<button type="button" data-q="'+E(x)+'">'+E(x)+'</button>'}).join('')+'</div></div>';SG.className='sg on';
+  $('#p2rcx').onclick=function(e){e.stopPropagation();try{localStorage.removeItem(K)}catch(z){}SG.className='sg'};
+  $$('[data-q]',SG).forEach(function(b){b.onclick=function(){Q.value=b.getAttribute('data-q');Q.oninput();Q.focus()}})}
+if(Q&&SG){
+  Q.addEventListener('focus',showR);
+  var oi=Q.oninput;Q.oninput=function(){oi.apply(this,arguments);if(!Q.value.trim())showR()};
+  Q.addEventListener('keydown',function(e){if(e.key==='Enter')saveR(Q.value)});
+  SG.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.it'))saveR(Q.value)},true);
+  d.addEventListener('click',function(e){if(SG.querySelector('[data-rc]')&&!(e.target.closest&&e.target.closest('#sr')))SG.className='sg'});
+}
+}catch(err){}})();
+</script></body></html>

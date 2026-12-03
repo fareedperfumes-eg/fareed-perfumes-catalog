@@ -497,6 +497,12 @@ export default {
           return json({ visits: visits[0].n, top_viewed: topViewed, top_cart: topCart,
                         top_ordered: topOrders, orders: orderStats[0], top_searches: topSearch });
         }
+        // analytics reset: analytics_events only — never products, orders, prices or settings
+        if (sub === 'analytics/reset' && request.method === 'POST') {
+          const del = await sql`DELETE FROM analytics_events`;
+          await audit(sql, uid, 'analytics_reset', { deleted: del.count }, request);
+          return json({ ok: true, deleted: del.count });
+        }
       }
 
       return json({ error: 'not_found' }, 404);

@@ -23,6 +23,7 @@ export function adminHtml() {
   input, select, textarea { padding:8px; border:1px solid var(--line); border-radius:8px; font-size:14px; width:100%; }
   .btn { background:var(--gold); color:#fff; border:0; padding:9px 18px; border-radius:8px; cursor:pointer; font-size:14px; }
   .btn.sec { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn.danger { background:#b91c1c; color:#fff; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .row > * { flex:1; min-width:120px; }
   .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; background:#eee; }
@@ -94,7 +95,9 @@ const RENDER = {
       '<div class="card stat"><b>' + s.orders.revenue + ' ج</b>مبيعات</div>' +
       '<div class="card stat"><b>' + s.orders.avg_total + ' ج</b>متوسط الطلب</div></div>' +
       '<div class="card"><h3>الأكثر مشاهدة</h3>' + (s.top_viewed.map(r => esc(r.name_ar) + ' (' + r.n + ')').join(' · ') || 'لسه مفيش بيانات') + '</div>' +
-      '<div class="card"><h3>الأكثر طلبا</h3>' + (s.top_ordered.map(r => esc(r.product_name_ar) + ' (' + r.n + ')').join(' · ') || 'لسه مفيش بيانات') + '</div>';
+      '<div class="card"><h3>الأكثر طلبا</h3>' + (s.top_ordered.map(r => esc(r.product_name_ar) + ' (' + r.n + ')').join(' · ') || 'لسه مفيش بيانات') + '</div>' +
+      '<div class="card"><h3>تصفير الإحصائيات</h3><p style="color:#777;font-size:13px">بيمسح عدادات الزيارات والمشاهدات والسلة والبحث بس. الطلبات والمبيعات والأكثر طلبا (محسوبة من الطلبات نفسها) والمنتجات والأسعار مش بتتأثر خالص.</p>' +
+      '<button class="btn danger" onclick="resetAnalytics()">تصفير عدادات الإحصائيات</button></div>';
   },
 
   async products() {
@@ -253,6 +256,13 @@ window.addRule = async () => {
 };
 window.toggleRule = async (id, active) => { await api('loyalty-rules/' + id, 'PATCH', { active }); RENDER.loyalty(); };
 window.delRule = async (id) => { if (!confirm('تمسح القاعدة دي؟')) return; await api('loyalty-rules/' + id, 'DELETE'); RENDER.loyalty(); };
+window.resetAnalytics = async () => {
+  if (!confirm('هيتمسح كل عدادات الإحصائيات (زيارات، مشاهدات، سلة، بحث). مفيش تراجع. متأكد؟')) return;
+  if (!confirm('تأكيد أخير: المسح نهائي. المنتجات والأسعار والطلبات مش هتتأثر. اضغط موافق للمسح.')) return;
+  const r = await api('analytics/reset', 'POST');
+  alert('اتمسحت ' + (r.deleted != null ? r.deleted : '') + ' حدث إحصائي.');
+  RENDER.analytics();
+};
 
 window.addCoupon = async () => {
   await api('coupons', 'POST', { code: $('#ccode').value, kind: $('#ckind').value, value: Number($('#cval').value), min_subtotal_egp: Number($('#cmin').value) || 0 });

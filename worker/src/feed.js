@@ -65,25 +65,36 @@ export async function scrapeHalim(fetchFn, delayMs = 2000) {
   return { rows: all, houses, errors };
 }
 
-// diff new rows vs previous snapshot {key: price}; key = label + '|' + co
+// diff new rows vs previous snapshot. Snapshots store {name-brand|co: sorted price[]}
+// so same-name variants (different codes/grades) match as multisets: identical data -> zero changes.
 export function diffRows(rows, prevSnap) {
   const next = {};
-  const ch = { 'new': 0, up: 0, down: 0, gone: 0, examples: [] };
   for (const [label, co, price] of rows) {
-    const k = label + '|' + co;
-    next[k] = price;
-    const old = prevSnap ? prevSnap[k] : undefined;
-    if (old === undefined) {
-      ch['new']++;
-    } else if (old !== price) {
-      if (price > old) ch.up++; else ch.down++;
-      if (ch.examples.length < 12) ch.examples.push(label + ': ' + old + ' ← ' + price);
-    }
+    const k = label.split(' · ')[0] + '|' + co;
+    (next[k] = next[k] || []).push(price);
   }
-  if (prevSnap) {
-    for (const k of Object.keys(prevSnap)) {
-      if (!(k in next)) ch.gone++;
+  for (const k of Object.keys(next)) next[k].sort((a, b) => a - b);
+  const ch = { 'new': 0, up: 0, down: 0, gone: 0, examples: [] };
+  const keys = new Set([...Object.keys(next), ...(prevSnap ? Object.keys(prevSnap) : [])]);
+  for (const k of keys) {
+    const o = ((prevSnap && prevSnap[k]) || []).slice().sort((a, b) => a - b);
+    const n = next[k] || [];
+    const goneP = [], newP = [];
+    let i = 0, j = 0;
+    while (i < o.length && j < n.length) {
+      if (o[i] === n[j]) { i++; j++; }
+      else if (o[i] < n[j]) { goneP.push(o[i]); i++; }
+      else { newP.push(n[j]); j++; }
     }
+    while (i < o.length) goneP.push(o[i++]);
+    while (j < n.length) newP.push(n[j++]);
+    const pairs = Math.min(goneP.length, newP.length);
+    for (let p = 0; p < pairs; p++) {
+      if (newP[p] > goneP[p]) ch.up++; else ch.down++;
+      if (ch.examples.length < 12) ch.examples.push(k.split('|')[0] + ': ' + goneP[p] + ' \u2190 ' + newP[p]);
+    }
+    ch.gone += goneP.length - pairs;
+    ch['new'] += newP.length - pairs;
   }
   return { changes: ch, snapshot: next };
 }
@@ -93,48 +104,122 @@ export function arabicDate(d) {
   return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
 
+// ---- Bukhari (elbokhary-list.elazeezy.workers.dev) ----
+// Public Firestore behind their price-list site; config is published in their page source.
+const BKH_KEY = 'AIzaSyCynpLFPe5mZCDGuphd7pgyqMUtrgnZ33s';
+const BKH_BASE = 'https://firestore.googleapis.com/v1/projects/elbokhary-b33c3/databases/(default)/documents/system/';
+
+function fsVal(v) {
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return parseInt(v.integerValue, 10);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  if ('mapValue' in v) {
+    const o = {};
+    for (const k of Object.keys(v.mapValue.fields)) o[k] = fsVal(v.mapValue.fields[k]);
+    return o;
+  }
+  return null;
+}
+
+export async function scrapeBukhari(fetchFn) {
+  const meta = JSON.parse(await fetchFn(BKH_BASE + 'bukhari_meta?key=' + BKH_KEY));
+  const m = {};
+  for (const k of Object.keys(meta.fields)) m[k] = fsVal(meta.fields[k]);
+  const chunks = m.productChunkCount || 0;
+  if (!chunks) throw new Error('no chunks');
+  const rows = [];
+  const houses = {};
+  for (let i = 0; i < chunks; i++) {
+    const doc = JSON.parse(await fetchFn(BKH_BASE + 'bukhari_chunk_' + i + '?key=' + BKH_KEY));
+    const items = fsVal(doc.fields.items) || [];
+    for (const it of items) {
+      if (!it.name || !it.price || !it.companyName) continue;
+      let label = it.name.trim() + (it.brand ? ' — ' + it.brand.trim() : '');
+      const code = (it.code || '').trim();
+      if (code) label += ' · ' + code;
+      if (it.inStock === false) continue; // skip items the supplier lists as out of stock
+      rows.push([label, it.companyName.trim(), it.price]);
+      houses[it.companyName.trim()] = (houses[it.companyName.trim()] || 0) + 1;
+    }
+  }
+  if (rows.length < 3000) throw new Error('too few rows: ' + rows.length);
+  return { rows, houses, updatedAt: m.updatedAt || 0 };
+}
+
 // ---- worker-side sync (cron) ----
-// Only a full 12-house scrape replaces the live feed; partial scrapes keep the
-// last good feed and just record the failure in meta (downtime-tolerant).
+// Each supplier is independent: a failed supplier never touches the others' data.
+// Snapshots and diffs are per supplier; keys avoid codes so label tweaks don't churn.
 export async function syncFeed(kv, fetchFn, delayMs = 2000) {
-  const { rows, houses, errors } = await scrapeHalim(fetchFn, delayMs);
   const now = new Date();
+  const prevFeedRaw = await kv.get('feed:suppliers');
+  const feed = prevFeedRaw ? JSON.parse(prevFeedRaw) : { v: 2, ts: 0, ar: '', suppliers: {} };
   const prevMetaRaw = await kv.get('feed:suppliers:meta');
   const prevMeta = prevMetaRaw ? JSON.parse(prevMetaRaw) : null;
 
-  if (errors.length) {
-    const meta = {
-      ok: true, v: 2,
-      ts: prevMeta ? prevMeta.ts : 0,
-      ar: prevMeta ? prevMeta.ar : '',
-      n: prevMeta ? prevMeta.n : 0,
-      changes: prevMeta ? prevMeta.changes : { new: 0, up: 0, down: 0, gone: 0, examples: [] },
-      last_error: { at: now.toISOString(), errors },
-    };
-    await kv.put('feed:suppliers:meta', JSON.stringify(meta));
-    return { ok: false, errors };
+  const changes = {};
+  const status = {};
+  let successes = 0;
+
+  const SUPPLIERS = [
+    {
+      name: 'حليم جروب',
+      snapKey: 'feed:snapshot:halim',
+      legacySnapKey: 'feed:snapshot', // seeded halim snapshot (keys include codes)
+      run: async () => {
+        const r = await scrapeHalim(fetchFn, delayMs);
+        if (r.errors.length) throw new Error(r.errors.join('; '));
+        return r;
+      },
+    },
+    {
+      name: 'البخاري',
+      snapKey: 'feed:snapshot:bukhari',
+      run: async () => scrapeBukhari(fetchFn),
+    },
+  ];
+
+  for (const sup of SUPPLIERS) {
+    try {
+      const { rows, houses } = await sup.run();
+      let snapRaw = await kv.get(sup.snapKey);
+      if (!snapRaw && sup.legacySnapKey) snapRaw = await kv.get(sup.legacySnapKey);
+      const prevSnap = snapRaw ? JSON.parse(snapRaw) : null;
+      const { changes: ch, snapshot } = diffRows(rows, prevSnap);
+      feed.suppliers[sup.name] = { rows, houses };
+      await kv.put(sup.snapKey, JSON.stringify(snapshot));
+      changes[sup.name] = ch;
+      status[sup.name] = { ok: true, n: rows.length, at: now.toISOString() };
+      successes++;
+    } catch (e) {
+      status[sup.name] = { ok: false, error: String(e && e.message || e), at: now.toISOString() };
+      if (prevMeta && prevMeta.changes && prevMeta.changes[sup.name]) changes[sup.name] = prevMeta.changes[sup.name];
+    }
   }
 
-  const prevSnapRaw = await kv.get('feed:snapshot');
-  const prevSnap = prevSnapRaw ? JSON.parse(prevSnapRaw) : null;
-  const { changes, snapshot } = diffRows(rows, prevSnap);
+  if (!successes) {
+    const meta = { ok: true, v: 2, ts: feed.ts, ar: feed.ar, n: 0, changes, last_error: { at: now.toISOString(), status } };
+    await kv.put('feed:suppliers:meta', JSON.stringify(meta));
+    return { ok: false, status };
+  }
 
-  const feed = {
-    v: 2, ts: now.getTime(), ar: arabicDate(now),
-    suppliers: { 'حليم جروب': { rows, houses } },
-    changes,
-  };
-  const meta = {
-    ok: true, v: 2, ts: feed.ts, ar: feed.ar, n: rows.length,
-    changes, first: !prevMeta,
-  };
+  feed.ts = now.getTime();
+  feed.ar = arabicDate(now);
+  feed.changes = changes;
+  const total = Object.values(feed.suppliers).reduce((a, s) => a + s.rows.length, 0);
+  const meta = { ok: true, v: 2, ts: feed.ts, ar: feed.ar, n: total, changes, first: !prevMeta, status };
   await kv.put('feed:suppliers', JSON.stringify(feed));
   await kv.put('feed:suppliers:meta', JSON.stringify(meta));
-  await kv.put('feed:snapshot', JSON.stringify(snapshot));
 
   const histRaw = await kv.get('feed:history');
   const hist = histRaw ? JSON.parse(histRaw) : [];
-  hist.unshift({ ts: feed.ts, ar: feed.ar, n: rows.length, new: changes['new'], up: changes.up, down: changes.down, gone: changes.gone, examples: changes.examples.slice(0, 5) });
+  const summ = {};
+  for (const name of Object.keys(changes)) {
+    const c = changes[name];
+    summ[name] = { new: c['new'], up: c.up, down: c.down, gone: c.gone };
+  }
+  hist.unshift({ ts: feed.ts, ar: feed.ar, n: total, by_supplier: summ, examples: Object.values(changes).flatMap(c => (c.examples || []).slice(0, 4)).slice(0, 8), status });
   await kv.put('feed:history', JSON.stringify(hist.slice(0, 30)));
-  return { ok: true, n: rows.length, changes };
+  return { ok: true, n: total, status, changes: summ };
 }

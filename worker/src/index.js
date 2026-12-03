@@ -67,6 +67,7 @@ export default {
 
       // supplier price feed for the calculator (scraped daily by cron, stored in KV).
       // public data: the same prices are published on the supplier's own website.
+      // TEMPORARY one-time setup routes — removed immediately after seeding
       if (path === '/api/feed/suppliers' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);

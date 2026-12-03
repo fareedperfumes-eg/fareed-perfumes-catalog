@@ -119,7 +119,7 @@ const RENDER = {
     let h = '<div class="card"><h3>الطلبات</h3><table><tr><th>رقم</th><th>العميل</th><th>الطلب</th><th>الدفع</th><th>الحالة</th><th></th></tr>';
     for (const o of orders) {
       const items = (o.items || []).filter(i => i.name).map(i => i.name + ' ' + i.size_ml + 'مل×' + i.qty).join('، ');
-      h += '<tr><td>' + esc(o.order_no) + '<br><small>' + new Date(o.created_at).toLocaleDateString('ar-EG') + '</small></td>' +
+      h += '<tr><td>' + esc(o.order_no) + '<br><small>' + new Date(o.created_at).toLocaleDateString('ar-EG') + (o.channel === 'whatsapp' ? ' · واتساب' : '') + '</small></td>' +
         '<td>' + esc(o.customer_name) + '<br><small>' + esc(o.customer_phone) + '</small></td>' +
         '<td><small>' + esc(items) + '</small><br><b>' + o.total_egp + ' ج</b></td>' +
         '<td>' + (PM[o.payment_method] || o.payment_method || '-') + '<br><small>' + esc(o.payment_status) + '</small></td>' +

@@ -191,22 +191,30 @@ export default {
           ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, governorate = EXCLUDED.governorate,
             city = EXCLUDED.city, address = EXCLUDED.address
           RETURNING id`;
-        const o = await sql`
+        const channel = ['site', 'whatsapp'].includes(String(body.channel || '')) ? String(body.channel) : 'site';
+        const ins = (ch) => sql`
           INSERT INTO orders (order_no, customer_id, channel, subtotal_egp, discount_egp, loyalty_discount_egp, loyalty_rule_id, delivery_egp, total_egp,
                               coupon_id, notes, payment_method, payment_status,
                               customer_name, customer_phone, governorate, city, address)
-          VALUES (${orderNo}, ${cust[0].id}, 'site', ${subtotal}, ${discount}, ${loyaltyDiscount}, ${loyaltyRuleId}, ${deliveryEgp}, ${total},
+          VALUES (${orderNo}, ${cust[0].id}, ${ch}, ${subtotal}, ${discount}, ${loyaltyDiscount}, ${loyaltyRuleId}, ${deliveryEgp}, ${total},
                   ${couponId}, ${String(body.notes || '')}, ${pm},
-                  ${pm === 'cod' ? 'unpaid' : 'unpaid'},
+                  'unpaid',
                   ${String(body.name || '')}, ${String(body.phone || '')}, ${String(body.governorate || '')},
                   ${String(body.city || '')}, ${String(body.address || '')})
           RETURNING id, order_no`;
+        let o;
+        try {
+          o = await ins(channel);
+        } catch (e) {
+          if (channel === 'site') throw e;
+          o = await ins('site'); // older schema without 'whatsapp' in channel constraint
+        }
         for (const l of lines) {
           await sql`INSERT INTO order_items (order_id, product_id, size_ml, tier, qty, unit_price_egp, product_name_ar)
                     VALUES (${o[0].id}, ${l.product_id}, ${l.size_ml}, ${l.tier}, ${l.qty}, ${l.unit_price_egp}, ${l.product_name_ar})`;
         }
         if (couponId) await sql`UPDATE coupons SET used_count = used_count + 1 WHERE id = ${couponId}`;
-        await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${{ pm, total }})`;
+        await sql`INSERT INTO analytics_events (kind, order_id, meta) VALUES ('order_created', ${o[0].id}, ${{ pm, total, channel }})`;
         return json({ ok: true, order_no: o[0].order_no, total_egp: total, delivery_egp: delivery, deposit_egp: pm === 'deposit' ? delivery : null, loyalty_egp: loyaltyDiscount, loyalty_applied: !!loyaltyRuleId });
       }
 
@@ -342,7 +350,7 @@ export default {
         // orders
         if (sub === 'orders' && request.method === 'GET') {
           const rows = await sql`
-            SELECT o.id, o.order_no, o.status, o.payment_method, o.payment_status, o.payment_ref,
+            SELECT o.id, o.order_no, o.status, o.channel, o.payment_method, o.payment_status, o.payment_ref,
                    o.customer_name, o.customer_phone, o.governorate, o.city,
                    o.subtotal_egp, o.discount_egp, o.delivery_egp, o.total_egp, o.notes, o.created_at,
                    json_agg(json_build_object('name', oi.product_name_ar, 'size_ml', oi.size_ml,

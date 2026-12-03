@@ -253,7 +253,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));
   ok('order message: greeting + one line per item with brand name and original in parentheses, shape and total',
-     html.includes("function olt(l)")&&html.includes("x.n+(x.o?' ('+x.o+')':'')")&&html.includes("var t='أهلاً فريد للعطور، حابب أطلب:\\n';C.forEach(function(l){t+=olt(l)")&&!html.includes("' × '+l.q+' = '+lp(l)+' ج\\n'"));
+     html.includes("function olt(l)")&&html.includes("x.n+(x.o?' ('+x.o+')':'')")&&html.includes("var t='أهلاً فريد للعطور، حابب أطلب:\\n';if(ref)t+='رقم الطلب: '+ref+'\\n';C.forEach(function(l){t+=olt(l)")&&!html.includes("' × '+l.q+' = '+lp(l)+' ج\\n'"));
   ok('shape picker has a zoom button that opens the large preview', html.includes('class="zm"')&&html.includes("openShape(+z.dataset.z,z.dataset.s)"));
   ok('no placeholder data-URI or external image URLs in catalog',
      D.every(x=>!/^https?:/.test(x.im)&&!x.im.startsWith('data:')));
@@ -286,4 +286,13 @@ if(pm2=html.match(/var PH="(\d+)",D=\[/)){
 // M2 foundation checks (present on fareed-v2+): run them as part of the suite
 const m2=path.join(__dirname,'m2-checks.js');
 if(fs.existsSync(m2)){ console.log('--- m2 foundation checks ---'); const r=require('child_process').spawnSync(process.execPath,[m2],{stdio:'inherit'}); if(r.status!==0) fails++; }
+
+// FAREED 2.0 M2: WhatsApp checkout registers the order first (order reference in message)
+ok('whatsapp send path registers order before opening wa', html.includes("channel:'whatsapp'") && html.includes('function sendWa(ref)'));
+ok('whatsapp path falls back without reference on any failure', html.includes('sendWa(null)') && html.includes("res.d.error==='orders_disabled'"));
+ok('whatsapp path never blocks on custom/shaped/range items', html.includes('if(l.m||(l.h|0)>0||String(D[l.i].p[l.s][l.t])'));
+ok('send button disabled while registering (dedupe)', /rsend'\)\.onclick=function\(\)\{var btn=this;if\(btn\.disabled\)return;btn\.disabled=true/.test(html));
+ok('worker accepts whatsapp channel with site fallback', fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes("['site', 'whatsapp']"));
+ok('migration 004 widens channel constraint', fs.readFileSync(path.join(root,'worker','migrations','004_order_channel_whatsapp.sql'),'utf8').includes("'whatsapp'"));
+ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
 process.exit(fails?1:0);

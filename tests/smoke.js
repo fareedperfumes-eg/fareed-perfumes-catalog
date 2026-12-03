@@ -76,6 +76,13 @@ ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/
     "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
     "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
    && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===88);
+ok('manual wallet payments: InstaPay (his verbatim link/handle/QR) + Vodafone Cash 01064690927 + COD, never auto-confirm, no card UI',
+   ['ipn.eg/S/salaheldin00/instapay/6n2LJU','salaheldin00@instapay','assets/img/instapay-qr.webp','01064690927',
+    'كاش عند الاستلام','data-pm="instapay"','data-pm="vcash"','data-pm="cod"','id="payd"','التأكيد بيتم يدويًا بعد مراجعة التحويل'].every(x=>html.includes(x))
+   && fs.existsSync('assets/img/instapay-qr.webp')
+   && !/visa|فيزا|paymob|باي موب/i.test(html)
+   && !html.includes('01064690927')===false && html.indexOf('01064690927')>0
+   && (html.match(/01064690927/g)||[]).length>=2 && !html.includes('01064690927')!==true);
 ok('formula parity with owner calc: مسك بودر تولة فخمة = 250, بلية 10 = 170',
    (()=>{const c5=x=>Math.ceil(x/5)*5;
      return c5((12*5750/1000+29.17)*2.5)===250 && c5((10*5750/1000+10)*2.5)===170

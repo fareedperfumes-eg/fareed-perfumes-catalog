@@ -6,16 +6,23 @@ import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
 import { syncFeed, searchSupplyOils } from './feed.js';
 
+const CORS_ORIGINS = new Set([
+  'https://fareedperfumes-eg.github.io',
+  'https://fareed-preview.engsalaheldinahmed.workers.dev',
+]);
 const CORS = {
-  'Access-Control-Allow-Origin': 'https://fareedperfumes-eg.github.io',
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
+function corsFor(request) {
+  const o = request.headers.get('Origin');
+  return { ...CORS, 'Access-Control-Allow-Origin': CORS_ORIGINS.has(o) ? o : 'https://fareedperfumes-eg.github.io' };
+}
 
-function json(body, status = 200, headers = {}) {
+function json(body, status = 200, headers = {}, request = null) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...headers },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...(request ? corsFor(request) : { ...CORS, 'Access-Control-Allow-Origin': 'https://fareedperfumes-eg.github.io' }), ...headers },
   });
 }
 
@@ -56,7 +63,7 @@ async function setting(sql, key, fallback) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsFor(request) });
 
     const sql = postgres(env.HYPERDRIVE.connectionString, { max: 1, fetch_types: false });
     try {
@@ -71,22 +78,22 @@ export default {
       if (path === '/api/feed/suppliers' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
-        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, 'Cache-Control': 'public, max-age=300' } });
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'public, max-age=300' } });
       }
       if (path === '/api/supplies/oils' && request.method === 'GET') {
         const q = (url.searchParams.get('q') || '').trim();
         const limit = Math.min(+(url.searchParams.get('limit') || 30) || 30, 50);
-        if (q.length < 2) return json({ ok: true, q, rows: [], hint: 'min2' });
+        if (q.length < 2) return json({ ok: true, q, rows: [], hint: 'min2' }, 200, {}, request);
         const raw = await env.FEED_KV.get('feed:suppliers');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
         const rows = searchSupplyOils(JSON.parse(raw), q, limit);
-        return json({ ok: true, q, rows }, 200, { 'Cache-Control': 'public, max-age=120' });
+        return json({ ok: true, q, rows }, 200, { 'Cache-Control': 'public, max-age=120' }, request);
       }
 
       if (path === '/api/feed/suppliers/meta' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers:meta');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
-        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, 'Cache-Control': 'public, max-age=300' } });
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'public, max-age=300' } });
       }
 
       if (path === '/admin') {

@@ -64,21 +64,34 @@ ok('order panes: برفيوم (fragrance->size->tier) + زيت خام (oil->tola
 ok('unified perfume size list (tester/card + bottles) with K-gated 20ml options',
    html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['k20','كارت 20 مل (قلم)']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
    && html.includes("if((z[0]=='k20'||z[0]=='s20'||z[0]=='t35'||z[0]=='t5')&&!k)return"));
-ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17) + oil at concentration, K-gated',
-   html.includes('function tsP(z,k){return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+4.17)*2.5)}')
-   && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+4.17)*2.5)===25 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+4.17)*2.5)===35;})());
+ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17 / فخم 5.83·7.5) + oil at concentration, K-gated',
+   html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5)}')
+   && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+4.17)*2.5)===25 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+4.17)*2.5)===35 && c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+5.83)*2.5)===30 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+7.5)*2.5)===40;})());
+ok('tester فخم tier: فيال فاخر option for 3.5/5/10, 10ml from real square-vial cost 13.33 (160/dozen) via his formula, never below his fixed price',
+   ['id="ottier"','id="ottierw"','عادي (غطا أسود)','>فخم<','فيال فاخر مربع','فيال مضلع فاخر','ottier.onchange=upPer','function tsP10f(k){return c5o((10*0.3*0.9*k/1000+10*0.7*0.13+13.33)*2.5)}','Math.max(tsP10f(KMAP[i]),lp)'].every(x=>html.includes(x))
+   && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((10*0.3*0.9*5750/1000+10*0.7*0.13+13.33)*2.5)===75;})());
 ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula)',
    ["['مسك بودر',5750]","['مسك رمان',7475]","['مسك فراولة',2950]","['مسك جورجينا',3600]","['مسك متسلق',6625]",
-    "['تولة فخمة 12 جم',12,29.17]","['بلية 3.5 مل',3.5,4.35]","['قلم 20 مل غطاء أبيض',20,10]",
+    "['تولة فخمة 12 جم',12,29.17]","['بلية 3.5 مل',3.5,8]","['بلية 10 مل',10,11.67]","['بلية 15 مل',15,12]","['قلم 20 مل غطاء أبيض',20,10]",
     'function c5o(x){return Math.ceil(x/5)*5}','*2.5','20*0.3*0.9*k/1000+14*0.13+17.5'].every(x=>html.includes(x)));
 ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/لاريم/فريزيا lists (44)',
-   ["['مسك روز',11250]","['مسك طهارة',6250]","['مسك بطيخ',2850]","['مسك الكعبة',2450]","['مسك الطواف',2300]",
+   ["['مسك روز',11250]","['مسك طهارة',6450]","['مسك بطيخ',2850]","['مسك الكعبة',2450]","['مسك الطواف',2300]",
     "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
-    "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
-   && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===88);
-ok('formula parity with owner calc: مسك بودر تولة فخمة = 250, بلية 10 = 170',
+    "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['مارشيملو',5000]","['اكسيريوس',5000]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
+   && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===134);
+ok('COD requires shipping-fee deposit (his 53356940): order on WhatsApp first, exact fee + reference confirmed there, THEN transfer via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm, never asks to pay an unknown amount',
+   ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','باقي المبلغ تدفعه كاش عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على','متحوّلش قبل ما توصلك قيمة الشحن المؤكدة','رقم مرجع لطلبك','الأول ابعت طلبك على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
+   && !/visa|فيزا|paymob|باي موب/i.test(html));
+ok('manual wallet payments: InstaPay (his verbatim link/handle/QR) + Vodafone Cash 01064690927 + COD, never auto-confirm, no card UI',
+   ['ipn.eg/S/salaheldin00/instapay/6n2LJU','salaheldin00@instapay','assets/img/instapay-qr.webp','01064690927',
+    'كاش عند الاستلام','data-pm="instapay"','data-pm="vcash"','data-pm="cod"','id="payd"','التأكيد بيتم يدويًا بعد مراجعة التحويل'].every(x=>html.includes(x))
+   && fs.existsSync('assets/img/instapay-qr.webp')
+   && !/visa|فيزا|paymob|باي موب/i.test(html)
+   && !html.includes('01064690927')===false && html.indexOf('01064690927')>0
+   && (html.match(/01064690927/g)||[]).length>=2 && !html.includes('01064690927')!==true);
+ok('formula parity with owner calc: مسك بودر تولة فخمة = 250, بلية 10 = 175 (بلية 10 عادية 140/دستة = 11.67), بلية 15 = 250',
    (()=>{const c5=x=>Math.ceil(x/5)*5;
-     return c5((12*5750/1000+29.17)*2.5)===250 && c5((10*5750/1000+10)*2.5)===170
+     return c5((12*5750/1000+29.17)*2.5)===250 && c5((10*5750/1000+11.67)*2.5)===175 && c5((15*5750/1000+12)*2.5)===250
        && c5((20*0.3*0.9*5750/1000+14*0.13+17.5)*2.5)===130;})());
 ok('no price-TBD / ask-WhatsApp labels left in oils flows', !html.includes('السعر بيتأكد على واتساب حسب')
    && !html.includes('اسأل عن التولات') && !html.includes('اسأل عن الكروت') && !html.includes('اسأل عن البخ')

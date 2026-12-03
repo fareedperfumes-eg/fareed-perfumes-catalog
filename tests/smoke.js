@@ -62,8 +62,11 @@ ok('order panes: برفيوم (fragrance->size->tier) + زيت خام (oil->tola
    ['id="oper"','id="opsz"','id="otier"','id="oclr"','id="oilo"','id="obot"','id="prt1"','id="prt2"'].every(x=>html.includes(x))
    && (html.match(/class="btn oadd"/g)||[]).length===2 && html.includes('var TOILS=') && html.includes('var TBOT=') && html.includes('var KMAP='));
 ok('unified perfume size list (tester/card + bottles) with K-gated 20ml options',
-   html.includes('var PSZ=') && ["['10','تستر 10 مل']","['k20','كارت 20 مل (قلم)']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
-   && html.includes("if((z[0]=='k20'||z[0]=='s20')&&!k)return"));
+   html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['k20','كارت 20 مل (قلم)']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
+   && html.includes("if((z[0]=='k20'||z[0]=='s20'||z[0]=='t35'||z[0]=='t5')&&!k)return"));
+ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17) + oil at concentration, K-gated',
+   html.includes('function tsP(z,k){return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+4.17)*2.5)}')
+   && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+4.17)*2.5)===25 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+4.17)*2.5)===35;})());
 ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula)',
    ["['مسك بودر',5750]","['مسك رمان',7475]","['مسك فراولة',2950]","['مسك جورجينا',3600]","['مسك متسلق',6625]",
     "['تولة فخمة 12 جم',12,29.17]","['بلية 3.5 مل',3.5,4.35]","['قلم 20 مل غطاء أبيض',20,10]",

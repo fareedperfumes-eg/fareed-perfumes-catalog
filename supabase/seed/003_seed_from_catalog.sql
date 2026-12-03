@@ -2463,7 +2463,7 @@ on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_e
 
 insert into settings (key, value, public) values ('whatsapp_number', '"201121025926"'::jsonb, true)
 on conflict (key) do update set value=excluded.value, public=excluded.public;
-insert into settings (key, value, public) values ('free_shipping_min_bottles', '4'::jsonb, true)
+insert into settings (key, value, public) values ('free_shipping_min_bottles', '999999'::jsonb, true)
 on conflict (key) do update set value=excluded.value, public=excluded.public;
 insert into settings (key, value, public) values ('size_labels', '{"30":"30","50":"55","100":"110"}'::jsonb, true)
 on conflict (key) do update set value=excluded.value, public=excluded.public;

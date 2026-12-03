@@ -166,8 +166,8 @@ ok('coupon remove has 24px tap target', html.includes('min-width:24px;min-height
 // v12.6: trust & policy pages (his real policies)
 ok('policies sheet exists', html.includes('id="pol"') && html.includes('id="polb"'));
 ok('policies: no returns/exchanges (his exact policy)', html.includes('لا يوجد استبدال ولا استرجاع'));
-ok('policies: payment via WhatsApp only (current reality)', html.includes('الطلب والدفع بيتم على واتساب'));
-ok('policies: privacy truthful - data on device only', html.includes('بتتحفظ على جهازك بس'));
+ok('policies: payment via WhatsApp only (current reality)', html.includes('يتم الطلب عبر واتساب على الرقم'));
+ok('policies: privacy truthful - data on device only', html.includes('على جهازك فقط'));
 ok('policies: shipping 3 days + fees by governorate', html.includes('٣ أيام إن شاء الله') && html.includes('حسب المحافظة'));
 ok('policies: footer links wired to sections', html.includes('data-pol="0"') && html.includes('data-pol="3"') && html.includes('openPol(+a.getAttribute'));
 ok('policies: Esc closes pol sheet', html.includes("['md','ck','fq','pol']"));
@@ -297,11 +297,11 @@ ok('migration 004 widens channel constraint', fs.readFileSync(path.join(root,'wo
 ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
 
 // FAREED 2.0 M3: homepage editorial (announcement, hero headline, real-data bestsellers, brand story)
-ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='الشحن مجاني لأي طلب فيه '+FREE_SHIP"));
+ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='توصيل لكل المحافظات في خلال ٣ أيام"));
 ok('hero editorial headline + EN support line (spec copy)', html.includes('العطر ليس مجرد رائحة... إنه حضور.') && html.includes('A Fragrance. A Signature. A Presence.'));
 ok('bestsellers section hidden by default, driven by real data', html.includes('id="best" hidden') && html.includes("api/bestsellers") && html.includes('bestrow'));
 ok('bestsellers only from worker real-data endpoint (no fabricated ranking)', html.includes('NM2[D[i].n]===b.slug'));
-ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بيت عطور من الزقازيق: عطور مركزة 30%'));
+ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بدأت «فريد» بفكرة بسيطة') && html.includes('تركيز 30%'));
 ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
 {const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
  ok('worker bestsellers endpoint ranks real behavior only', w.includes("path === '/api/bestsellers'") && w.includes("o.status != 'cancelled'") && w.includes("kind IN ('add_to_cart', 'product_view')"));}

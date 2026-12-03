@@ -4,6 +4,7 @@
 
 import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
+import { syncFeed } from './feed.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': 'https://fareedperfumes-eg.github.io',
@@ -63,6 +64,19 @@ export default {
 
       // ---------- public ----------
       if (path === '/api/health') return json({ ok: true, ts: Date.now() });
+
+      // supplier price feed for the calculator (scraped daily by cron, stored in KV).
+      // public data: the same prices are published on the supplier's own website.
+      if (path === '/api/feed/suppliers' && request.method === 'GET') {
+        const raw = await env.FEED_KV.get('feed:suppliers');
+        if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, 'Cache-Control': 'public, max-age=300' } });
+      }
+      if (path === '/api/feed/suppliers/meta' && request.method === 'GET') {
+        const raw = await env.FEED_KV.get('feed:suppliers:meta');
+        if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, 'Cache-Control': 'public, max-age=300' } });
+      }
 
       if (path === '/admin') {
         return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
@@ -707,5 +721,14 @@ export default {
     } finally {
       await sql.end({ timeout: 5 });
     }
+  },
+
+  // daily supplier price sync (see wrangler.toml [triggers])
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(syncFeed(env.FEED_KV, async (u) => {
+      const r = await fetch(u, { headers: { 'user-agent': 'fareed-calc-feed/1.0 (daily price sync; contact: owner)' } });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }));
   },
 };

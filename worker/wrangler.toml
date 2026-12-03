@@ -8,3 +8,10 @@ id = "ceacb1c87c54405eb25dac0190f93d54"
 
 # No secrets in this file. Neon credentials live only in the Hyperdrive config
 # and in the owner's vault (see SECRETS_INVENTORY.md).
+
+[[kv_namespaces]]
+binding = "FEED_KV"
+id = "5a356d8388f543b08f49ebb713879d77"
+
+[triggers]
+crons = ["0 4 * * *"]

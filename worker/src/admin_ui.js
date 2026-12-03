@@ -409,7 +409,7 @@ window.custDetail = async (id) => {
     }
     h += '</table>';
   }
-  h += '</div><button class="btn sec" onclick="go(\'customers\')">رجوع للعملاء</button>';
+  h += '</div><button class="btn sec" onclick="go(\\'customers\\')">رجوع للعملاء</button>';
   $('#view').innerHTML = h;
 };
 window.saveContent = async () => {

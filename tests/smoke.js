@@ -79,6 +79,9 @@ ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/
     "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
     "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
    && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===88);
+ok('COD requires shipping-fee deposit (his 53356940): mandatory deposit step via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm',
+   ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','باقي المبلغ تدفعه كاش عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن مقدمًا على','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
+   && !/visa|فيزا|paymob|باي موب/i.test(html));
 ok('manual wallet payments: InstaPay (his verbatim link/handle/QR) + Vodafone Cash 01064690927 + COD, never auto-confirm, no card UI',
    ['ipn.eg/S/salaheldin00/instapay/6n2LJU','salaheldin00@instapay','assets/img/instapay-qr.webp','01064690927',
     'كاش عند الاستلام','data-pm="instapay"','data-pm="vcash"','data-pm="cod"','id="payd"','التأكيد بيتم يدويًا بعد مراجعة التحويل'].every(x=>html.includes(x))

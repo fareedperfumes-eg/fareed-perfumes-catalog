@@ -2439,9 +2439,21 @@ d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
 </style><style id="f3hd">
 @media(max-width:700px){
 #lxst{display:none}
-#topb{font-size:11px;line-height:1.5;padding:6px 28px;text-align:center;position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#topb:before{content:"";position:absolute;inset-inline-start:12px;top:11px;width:7px;height:7px;border-radius:50%;background:#2fbf71}
+#topb{height:30px;line-height:30px;padding:0;font-size:12px;white-space:nowrap;overflow:hidden;text-align:start;display:block}
+#topb:before{content:none}
+#topb{animation:f3tk 18s linear infinite}
+@keyframes f3tk{from{text-indent:100vw}to{text-indent:-160vw}}
+html[dir="ltr"] #topb{animation-name:f3tkl}
+@keyframes f3tkl{from{text-indent:-160vw}to{text-indent:100vw}}
+#nv{min-height:60px;padding:8px 14px;gap:10px;justify-content:space-between}
+#nv .nbrand{flex:none;order:0;gap:0}
+#nv .nbrand img{width:42px;height:42px;border-radius:50%}
+#nv .nbrand span{display:none}
+#nv .nic{order:1;flex:1;display:flex;align-items:center;justify-content:space-between;gap:0;margin:0;max-width:300px}
+#nv .nic>*{width:42px;height:42px;min-width:42px;padding:0;margin:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1;box-sizing:border-box;flex:none}
+#nv .nic>*:not(:first-child){margin-inline-start:0}
 }
+@media(max-width:700px) and (prefers-reduced-motion:reduce){#topb{animation:none;text-indent:0;text-overflow:ellipsis;padding:0 12px}}
 </style><div id="f3cb" role="region" aria-label="الموافقة على الإحصائيات" hidden><p>بنستخدم إحصائيات زيارات مجهولة (Cloudflare Web Analytics) من غير كوكيز ومن غير تتبع لأي شخص، عشان نعرف الأقسام اللي بتهمكم. موافق؟ <a href="policies/privacy.html">سياسة الخصوصية</a></p><div><button type="button" id="f3cby">موافق</button><button type="button" id="f3cbn">لا، شكراً</button></div></div>
 <style id="f3cbs">#f3cb{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:560px;margin-inline:auto;background:rgba(18,15,9,.96);color:#F4EFE6;border:1px solid rgba(201,169,106,.45);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.7;box-shadow:0 12px 36px rgba(0,0,0,.6)}#f3cb[hidden]{display:none}#f3cb p{margin:0 0 10px}#f3cb a{color:#E8D5A3}#f3cb div{display:flex;gap:10px}#f3cb button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(201,169,106,.6);background:transparent;color:#F4EFE6;font:inherit;cursor:pointer}#f3cb #f3cby{background:linear-gradient(135deg,#9C7A3C,#C9A96A);color:#0d0b06;font-weight:700;border:0}#f3cb button:focus-visible{outline:2px solid #E8D5A3;outline-offset:2px}</style>
 <script id="f3cbj">(function(){var K='fp_consent',v=null;try{v=localStorage.getItem(K)}catch(e){}

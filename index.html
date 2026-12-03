@@ -446,7 +446,9 @@ html{scroll-behavior:auto}
 .nic button{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.4);background:transparent;color:#d4af37;cursor:pointer}
 #ncn{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:16px;border-radius:8px;background:#d4af37;color:#14110a;font-size:10px;line-height:16px;text-align:center;padding:0 3px;display:none}
 #ncn.on{display:block}
-#nic #langt,#nic #themet{position:static;transform:none;width:auto;height:auto;border-radius:18px;padding:6px 10px;font-size:11.5px}
+#nic #langt,#nic #themet{position:static;transform:none;width:auto;min-width:34px;height:34px;border-radius:17px;padding:0 11px;font-size:12px;display:flex;align-items:center;justify-content:center}
+#nic #ncart{margin-inline-end:8px}
+#nic #langt{margin-inline-end:8px}
 #nburger{display:none}
 #ndraw{position:fixed;inset:0;z-index:60;pointer-events:none}
 #ndraw .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
@@ -502,7 +504,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 .dq[open] summary:after{content:'\2013'}
 .dq .da{padding:0 14px 12px;font-size:13px;color:var(--mu);line-height:1.7}
 #ctaf{text-align:center;padding:26px 10px 6px;border-top:1px solid var(--ln)}
-#cat,#fam,#gen,#why,#abt,#contact,#latest,#foryou,#faqsec{scroll-margin-top:60px}
+#cat,#fam,#gen,#why,#abt,#contact,#oils,#foryou,#faqsec{scroll-margin-top:60px}
 .hsec{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
 .hsec.in{opacity:1;transform:none}
 @media (max-width:760px){
@@ -561,7 +563,6 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 <div class="hero" id="hero" hidden style="display:none"></div>
 <section class="hsec" id="foryou" hidden><h2>مختارة لك</h2><div class="hsub" id="fysub"></div><div class="hrow" id="fyrow"></div></section>
 
-<section class="hsec" id="latest"><h2>أحدث الإضافات</h2><div class="hsub">آخر ما اتضاف للكتالوج</div><div class="hrow" id="ltrow"></div></section>
 <section class="hsec" id="fam"><h2>تسوّق حسب الرائحة</h2><div class="hsub">اختار رائحتك</div><div class="hrow" id="famrow"></div></section>
 <section class="hsec" id="gen"><h2>العطور حسب الفئة</h2><div class="hrow" id="genrow"></div></section>
 <button class="btn disc" id="dq">✦ اكتشف عطرك ✦</button>
@@ -627,7 +628,7 @@ function pp(p){return +String(p).split('–')[0]>0?String(p).replace('–',' - '
 D.forEach(function(x){x.h=nz(x.n+' '+x.o+' '+x.s+' '+x.no+' '+(FL[x.f]||''));x.hc=x.h.replace(/ /g,'');var _w=x.wn||'';var _all=!!x.v[13]||_w.indexOf('كل المواسم')>=0;x.se={s:!!x.v[10]||_w.indexOf('صيف')>=0||_all,w:!!x.v[11]||_w.indexOf('شتاء')>=0||_all,f:_w.indexOf('خريف')>=0||_all,r:_w.indexOf('ربيع')>=0||_all};x.hw={};x.h.split(' ').forEach(function(w){if(w.length>3)x.hw[w]=1})});
 document.getElementById('fw').href=wa("أهلاً فريد للعطور، حابب أسأل عن العطور");
 (function(){var hero=document.getElementById('hero');if(!hero||hero.hidden)return;hero.innerHTML='<div class="hz">'+AS.hz.map(function(u){return '<div><img src="'+u+'" alt="فريد للعطور"></div>'}).join('')+'</div><div class="hzd">'+AS.hz.map(function(u,q){return '<i'+(q?'':' class="on"')+'></i>'}).join('')+'</div>';var z=hero.querySelector('.hz'),d=hero.querySelectorAll('.hzd i'),cur=0,tch=0;z.onscroll=function(){cur=Math.round(Math.abs(z.scrollLeft)/z.clientWidth);[].forEach.call(d,function(e,n){e.className=n==cur?'on':''})};['touchstart','mousedown'].forEach(function(e){z.addEventListener(e,function(){tch=1},{passive:true})});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function(){if(tch||document.hidden)return;var n=(cur+1)%AS.hz.length;z.scrollTo({left:n*z.clientWidth,behavior:'smooth'})},4800)})();
-var ch=document.getElementById('ch');[['all','الكل'],['m','رجالي'],['w','حريمي'],['u','يونيسكس']].forEach(function(a){var b=document.createElement('button');b.textContent=a[1];b.className=a[0]==cur?'on':'';b.onclick=function(){cur=a[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';render()};ch.appendChild(b)});
+var ch=document.getElementById('ch');[['all','الكل'],['m','رجالي'],['w','حريمي'],['u','يونيسكس']].forEach(function(a){var b=document.createElement('button');b.textContent=a[1];b.className=a[0]==cur?'on':'';b.onclick=function(){cur=a[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';render()};ch.appendChild(b)});var bo=document.createElement('button');bo.textContent='زيوت خام';bo.onclick=function(){var t=document.querySelector('#otabs button[data-p="ot2"]');if(t)t.click();var o=document.getElementById('oils');if(o)o.scrollIntoView({behavior:'smooth',block:'start'})};ch.appendChild(bo);
 function _lev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var p=[],i,j,t,pv;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){pv=p[0];p[0]=i;var mn=p[0];for(j=1;j<=b.length;j++){t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,pv+(a.charAt(i-1)!=b.charAt(j-1)?1:0));if(p[j]<mn)mn=p[j];pv=t}if(mn>m)return m+1}return p[b.length]}function _fz(t,hw){var m=t.length>6?2:1;for(var w in hw){if(Math.abs(w.length-t.length)<=m&&w.charAt(0)==t.charAt(0)&&_lev(w,t,m)<=m)return true}return false}function match(it,q){if(!q)return true;var t=nz(q).split(' ');return t.every(function(w){return it.h.indexOf(w)>=0||(w.length>3&&_fz(w,it.hw))})||it.hc.indexOf(nz(q).replace(/ /g,''))>=0}
 var st=D.map(function(){return{s:'30',t:0}});
 var Q_=document.getElementById('q'),SR=document.getElementById('sr');
@@ -968,7 +969,7 @@ var DICT = {
 'كود الخصم (لو عندك)':'Discount code (if you have one)','تطبيق':'Apply','الإجمالي بعد الخصم':'Total after discount','كوبون':'Coupon','مساعد فريد':'Fareed Assistant',
 'جديد':'New','الأحدث':'Newest','مسح الفلاتر':'Clear filters','عطور مشابهة من نفس العائلة':'Similar picks from the same family','العائلة:':'Family:','الكمية':'Quantity','مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.':'No matching results. Try clearing some filters.',
 'الرئيسية':'Home','اكتشف العطور':'Discover the perfumes','تسوق الآن':'Shop now','الروائح':'Scents','من نحن':'About us','تواصل معنا':'Contact us',
-'أحدث الإضافات':'New arrivals','آخر ما اتضاف للكتالوج':'Latest additions to the catalog','تسوّق حسب الرائحة':'Shop by scent family','اختار رائحتك':'Pick your scent',
+'تسوّق حسب الرائحة':'Shop by scent family','اختار رائحتك':'Pick your scent',
 'مختارة لك':'Picked for you','بناءً على نتيجة اختبارك ✦':'Based on your quiz result ✦','من مفضلتك ♥':'From your favorites ♥',
 'لماذا فريد؟':'Why Fareed?','الأسئلة الشائعة':'Frequently asked questions','جاهز تلاقي عطرك؟':'Ready to find your scent?',
 'ابدأ التسوق':'Start shopping','اسألنا على واتساب':'Ask us on WhatsApp','عطور رجالية':'Men','عطور نسائية':'Women','عطور مشتركة':'Unisex',
@@ -1300,9 +1301,6 @@ if(dr)[].forEach.call(dr.querySelectorAll('.panel a'),function(a){a.onclick=func
 function pcard(i){var it=D[i];if(!it)return '';
 return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" src="'+it.im+'" alt=""><div class="pn">'+it.n+'</div><div class="pp">'+(+it.p['30'][0]>0?'من '+it.p['30'][0]+' ج.م':'السعر قريبًا')+'</div></div>'}
 document.addEventListener('click',function(e){var c=e.target.closest?e.target.closest('.pcard'):null;if(c)openM(+c.getAttribute('data-i'))});
-/* latest additions: last items in his catalog order */
-var lt=$('ltrow');
-if(lt){var idx=D.map(function(x,i){return i}).slice(-8).reverse();lt.innerHTML=idx.map(pcard).join('')}
 /* scent families */
 var fam=$('famrow');
 if(fam){

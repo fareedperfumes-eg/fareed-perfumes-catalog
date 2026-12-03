@@ -20,6 +20,7 @@ var stream=await ks(ek,n,pt.length),ct=new Uint8Array(pt.length);for(var i=0;i<p
 var nc=new Uint8Array(n.length+ct.length);nc.set(n);nc.set(ct,n.length);
 var mac=new Uint8Array(await S.sign('HMAC',mk,nc)),out=new Uint8Array(16+ct.length+32);out.set(n);out.set(ct,16);out.set(mac,16+ct.length);return out}
 async function bitsFor(c,salt){var km=await S.importKey('raw',E.encode(c),'PBKDF2',false,['deriveBits']);return new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:300000},km,512))}
+async function srvWrap(){try{var ac=new AbortController(),t=setTimeout(function(){ac.abort()},4000);var r=await fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/calc/wrap',{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!r.ok)return null;var j=await r.json();return j.wrap?b64d(j.wrap):null}catch(e){return null}}
 async function tryWrap(w,c){var salt=w.slice(0,16),wb=w.slice(16);var bits=await bitsFor(c,salt);return await dec(bits,wb)}
 function openApp(K){fx('payload.bin').then(function(p){return dec(K,p)}).then(function(h){document.open();document.write(new TextDecoder().decode(h));document.close()}).catch(function(){var m=document.getElementById('m');m.style.color='#e8a0a0';m.textContent='مفتحش. افتح النت مرة واحدة وجرب تاني.';document.getElementById('g').disabled=false})}
 function askNew(K){document.getElementById('t').textContent='كود الاسترجاع صح ✓ دلوقتي اكتب كود جديد ليك';var f=document.getElementById('f');f.innerHTML='<input id="n1" type="password" autocomplete="new-password" placeholder="الكود الجديد"><input id="n2" type="password" autocomplete="new-password" placeholder="تأكيد الكود الجديد"><button id="g">حفظ وفتح</button>';
@@ -31,6 +32,7 @@ openApp(K)}}
 async function go(e){e.preventDefault();var c=document.getElementById('c').value,m=document.getElementById('m'),g=document.getElementById('g');if(!c)return;g.disabled=true;m.style.color='#b9b19a';m.textContent='بفتح...';
 var K=null;
 try{var s3=localStorage.getItem('fcw3');if(s3){try{K=await tryWrap(b64d(s3),c)}catch(x){}}}catch(x){}
+if(!K){try{var sw=await srvWrap();if(sw)K=await tryWrap(sw,c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap.bin'),c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap2.bin'),c)}catch(x){}
  if(K){g.disabled=false;askNew(K);return}}

@@ -31,6 +31,13 @@ async function sha256hex(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+async function pbkdf2hex(text, saltHex) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, km, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 function getCookie(request, name) {
   const c = request.headers.get('Cookie') || '';
   const m = c.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
@@ -331,6 +338,38 @@ export default {
         }
         await sql`INSERT INTO analytics_events (kind, product_id, meta) VALUES (${String(kind)}, ${pid}, ${meta || {}})`;
         return json({ ok: true });
+      }
+
+      // ---------- shared owner code: calculator unlock + admin sign-in ----------
+      // The calculator wrap (encrypted key) is served from KV so the code can change without a republish.
+      if (path === '/api/calc/wrap' && request.method === 'GET') {
+        const w = await env.FEED_KV.get('calc:wrap');
+        if (!w) return json({ wrap: null }, 200, { 'Cache-Control': 'no-store' }, request);
+        return json({ wrap: w }, 200, { 'Cache-Control': 'no-store' }, request);
+      }
+      if (path === '/api/calc/code' && request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || '';
+        const fails = await sql`
+          SELECT count(*)::int AS n FROM admin_audit_log
+          WHERE action = 'calc_code_failed' AND ip = ${ip} AND created_at > now() - interval '15 minutes'`;
+        if (fails[0].n >= 5) return json({ error: 'locked' }, 429, {}, request);
+        let b = {};
+        try { b = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400, {}, request); }
+        const cur = String(b.current || ''), nxt = String(b.next || ''), wrap = String(b.wrap || '');
+        if (nxt.length < 8 || nxt.length > 128) return json({ error: 'code_too_short' }, 400, {}, request);
+        if (!/^[A-Za-z0-9+\/=]{100,400}$/.test(wrap)) return json({ error: 'bad_wrap' }, 400, {}, request);
+        const ver = JSON.parse((await env.FEED_KV.get('calc:verifier')) || 'null');
+        const okCur = ver && (await pbkdf2hex(cur, ver.salt)) === ver.hash;
+        if (!okCur) {
+          await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip) VALUES (${null}, 'calc_code_failed', ${{}}, ${ip})`;
+          return json({ error: 'bad_code' }, 401, {}, request);
+        }
+        const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+        await env.FEED_KV.put('calc:verifier', JSON.stringify({ salt, hash: await pbkdf2hex(nxt, salt) }));
+        await env.FEED_KV.put('calc:wrap', wrap);
+        const up = await sql`UPDATE admin_users SET password_hash = crypt(${nxt}, gen_salt('bf')) WHERE role = 'owner' RETURNING id`;
+        await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip) VALUES (${null}, 'calc_code_changed', ${{ owners_updated: up.length }}, ${ip})`;
+        return json({ ok: true, owners_updated: up.length }, 200, {}, request);
       }
 
       // ---------- admin auth ----------

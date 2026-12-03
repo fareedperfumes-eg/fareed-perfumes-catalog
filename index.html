@@ -889,13 +889,16 @@ function noteCard(it){var n=String(it.no).split('،').slice(0,3);return '<div cl
 /* ===== مساعد فريد (بيانات الكتالوج بس) ===== */
 (function(){var bot=document.getElementById('bot'),bm=document.getElementById('bm'),bin=document.getElementById('bin'),bch=document.getElementById('bch');
 var ALLP=[];D.forEach(function(x){['30','50','100'].forEach(function(z){x.p[z].forEach(function(v){ALLP.push(lo(v))})})});
-var STOP='سعر اسعار بكام كام عطر ريحه ريحة عندكم عندك فيه في ايه ده دي عايز عايزه عاوز عاوزه محتاج ممكن لو سمحت من علي على الي اللي عن'.split(' ');
+var STOP='سعر اسعار بكام كام كم هل مين فين عطر ريحه ريحة عندكم عندك فيه في ايه ده دي عايز عايزه عاوز عاوزه محتاج ممكن لو سمحت من علي على الي اللي عن'.split(' ');
 var lastQ='';
 function add(who,html){var d=document.createElement('div');d.className='bb '+who;d.innerHTML=html;bm.appendChild(d);bm.scrollTop=bm.scrollHeight;return d}
 function waB(q){return '<button class="g" data-wa="'+esc(q||lastQ)+'">كمّل على واتساب</button>'}
 function chips(){var c=[['رشّحلي عطر','q'],['أسعار الأحجام','p'],['الإزاز والأشكال','g'],['إزاي أطلب؟','o'],['الشحن والتوصيل','s'],['التستر','t'],['التركيز','c'],['كوبون خصم؟','k']];bch.innerHTML=c.map(function(x){return '<button data-q="'+x[1]+'">'+x[0]+'</button>'}).join('')}
-function card(i){var it=D[i],h='<b>'+esc(it.n)+'</b>'+(it.o?'<br><small style="color:#b9b19a">مستوحى من: '+esc(it.o)+'</small>':'')+'<div class="pr"><span></span><span>شفافة</span><span>فخمة</span>';['30','50','100'].forEach(function(z){h+='<span>'+SZL[z]+' مل</span><b>'+(+it.p[z][0]>0?pp(it.p[z][0])+' ج':'قريبًا')+'</b><b>'+(+it.p[z][1]>0?pp(it.p[z][1])+' ج':'قريبًا')+'</b>'});h+='</div><div>النفحات: '+esc(it.no)+'</div><div>مناسب لـ '+esc(ws(it.wh))+'</div><div class="acts"><button data-open="'+i+'">التفاصيل</button><button data-find="'+i+'">شوفه في الكتالوج</button>'+waB('أهلاً فريد للعطور، عايز أسأل عن عطر '+(it.o||it.n))+'</div>';return h}
+function card(i){var it=D[i],h='<b>'+esc(it.n)+'</b>'+(it.o?'<br><small style="color:#b9b19a">مستوحى من: '+esc(it.o)+'</small>':'')+'<div class="pr"><span></span><span>شفافة</span><span>فخمة</span>';['30','50','100'].forEach(function(z){h+='<span>'+SZL[z]+' مل</span><b>'+(+it.p[z][0]>0?pp(it.p[z][0])+' ج':'قريبًا')+'</b><b>'+(+it.p[z][1]>0?pp(it.p[z][1])+' ج':'قريبًا')+'</b>'});h+='</div><div>النفحات: '+esc(it.no)+'</div><div>مناسب لـ '+ws(esc(it.wh))+'</div><div class="acts"><button data-open="'+i+'">التفاصيل</button><button data-find="'+i+'">شوفه في الكتالوج</button>'+waB('أهلاً فريد للعطور، عايز أسأل عن عطر '+(it.o||it.n))+'</div>';return h}
 function intent(q){var n=nz(q);
+ if(/ادفع|الدفع|دفع|فيزا|فودافون|انستا|تحويل/.test(n)&&!/عطر/.test(n))return 'pay';
+ if(/فرع|فروع|عنوان|مكانكم|فينكم|معرض/.test(n))return 'br';
+ if(/رقم|واتس|تليفون|موبايل|اتصال|اكلمكم|اتواصل|تواصل/.test(n))return 'ct';
  if(/(ازاي|طريقه|كيف).*(اطلب|طلب|اشتري)|^(الطلب|اطلب)$|اطلب ازاي|عايز اطلب|عاوز اطلب/.test(n))return 'o';
  if(/شحن|توصيل|توصل|مصاريف/.test(n))return 's';
  if(/تستر|تجربه|عينه/.test(n))return 't';
@@ -905,10 +908,10 @@ function intent(q){var n=nz(q);
  if(/^(سعر|اسعار|بكام|الاسعار|الاحجام|احجام|مقاسات)$|اسعار الاحجام|الاسعار والاحجام/.test(n))return 'p';
  if(/^(اهلا|مرحبا|السلام عليكم|سلام|هاي|صباح الخير|مساء الخير)/.test(n))return 'h';
  if(/قارن|مقارنه|مقارنة/.test(n))return 'cmp';
- if(/كوبون|كود خصم|برومو|كود تخفيض/.test(n))return 'cp';
+ if(/كوبون|كود خصم|برومو|كود تخفيض|خصم|عروض|تخفيض|اوفر/.test(n))return 'cp';
  if(/ميزاني|على قد|بحد اقصى|اقل من|أقل من/.test(n))return 'bud';
  if(/\d{2,4}\s*(ج|جنيه|جنية)/.test(n)&&/عندي|معايا|معي|بـ|اقل|أقل|حد|ميزانيه|ميزانية|عطر/.test(n))return 'bud';
- if(/رشح|اقترح|توصيه|محتار|عايز عطر|عاوز عطر|دلني على/.test(n))return 'rec';
+ if(/رشح|اقترح|توصيه|محتار|عايز عطر|عاوز عطر|دلني على|^عطر$|^عطور$/.test(n))return 'rec';
  if(/عائله|عائلات|انواع العطور|أنواع العطور|فرق بين الروائح|العائلات العطريه/.test(n))return 'fam';
  if(/مقاس مناسب|اختار مقاس|انسب مقاس|أنسب مقاس|حجم مناسب|اي المقاسات|أي المقاسات|مقاس ايه/.test(n))return 'sz';
  return '';}
@@ -920,6 +923,9 @@ function ans(k){
  if(k=='t')return 'التستر 10 مل، تجربه قبل الحجم الكبير.';
  if(k=='c')return 'التركيز 30%.';
  if(k=='r')return 'الموضوع ده بنأكده معاك على واتساب.<div class="acts">'+waB('أهلاً فريد للعطور، عندي استفسار')+'</div>';
+ if(k=='pay')return 'الدفع كاش عند الاستلام، أو تحويل فودافون كاش أو انستاباي. لو الطلب أقل من '+FREE_SHIP+' ازايز بنطلب عربون مصاريف الشحن وبنأكد قيمتها معاك على واتساب. تفاصيل الدفع بتظهر في السلة قبل التأكيد.';
+ if(k=='br')return 'مفيش فروع معلنة على الموقع دلوقتي. الطلب والتأكيد على واتساب، والتوصيل لكل المحافظات.<div class="acts">'+waB('عندي سؤال عن الفروع')+'</div>';
+ if(k=='ct')return 'تقدر تكلمنا على واتساب: '+PH.slice(1)+'<div class="acts">'+waB('أهلاً فريد للعطور، عندي سؤال')+'</div>';
  if(k=='h')return 'أهلاً بيك! أقدر أرشحلك عطر حسب ذوقك أو ميزانيتك، أقارن بين عطرين، وأجاوب على الأسعار والمقاسات وطريقة الطلب.';
  if(k=='q')return 'قولي بتحب إيه وهرشحلك من الكتالوج على طول:<div class="acts"><button data-fam="oud">عودي وشرقي</button><button data-fam="rose">زهري وحلو</button><button data-fam="fresh">منعش</button><button data-fam="amber">عنبري دافئ</button><button data-fam="green">أخضر</button></div>';
  if(k=='cp')return COUPONS.some(function(x){return x.on!==false})?'لو معاك كود خصم، اكتبه في خانة الكوبون جوه السلة وهيتطبق على الإجمالي فورًا.':'لو معاك كود خصم، اكتبه في خانة الكوبون جوه السلة وهيتطبق على الإجمالي فورًا. مفيش أكواد معلنة دلوقتي، وأي عرض جديد بنعلنه على صفحاتنا.';
@@ -935,6 +941,7 @@ function ask(q){q=String(q||'').trim();if(!q)return;lastQ=q;add('u',esc(q));var 
  if(r.length==1){add('b',card(r[0]));return}
  if(r.length>1&&r.length<=6){add('b','لقيت '+r.length+' عطور قريبة، اختار:<div class="acts">'+r.map(function(i){return '<button data-show="'+i+'">'+esc(D[i].n)+(D[i].o?' ('+esc(D[i].o)+')':'')+'</button>'}).join('')+'</div>');return}
  if(r.length>6){add('b','لقيت '+r.length+' عطر. اكتب اسم أدق شوية أو ابحث في الكتالوج.<div class="acts"><button data-search="'+esc(w)+'">ابحث في الكتالوج</button></div>');return}
+ if(/\d+\s*مل/.test(nz(q))||/سعر|بكام|اسعار/.test(nz(q))){add('b',ans('p'));return}
  add('b','مش لاقي ده في الكتالوج. ممكن تكتب الاسم تاني بشكل مختلف، أو نكمّل على واتساب.<div class="acts">'+waB()+'</div>')}
 function open_(){bot.className='bot open';if(!bm.children.length){add('b','أهلاً بيك 👋 أنا مساعد فريد. اكتب اسم أي عطر وهجيبلك سعره ونفحاته، أو اسأل عن الأسعار والإزاز وطريقة الطلب.');}chips();setTimeout(function(){bin.focus()},50)}
 document.getElementById('bfab').onclick=open_;document.getElementById('bx').onclick=function(){bot.className='bot'};

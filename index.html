@@ -670,7 +670,7 @@ if(!r.length){SG.innerHTML='<div class="nf">مفيش عطر بالاسم ده. �
 SG.innerHTML=r.map(function(i){var it=D[i];return'<div class="it" data-i="'+i+'"><img loading="lazy" decoding="async" src="'+it.im+'" alt=""><div class="tx"><div class="nm2">'+hl(it.n,q)+'</div>'+(it.o?'<div class="of">مستوحى من: '+hl(it.o,q)+'</div>':'')+'</div><div class="pp2">'+(lo(it.p['30'][0])>0?'من <b>'+lo(it.p['30'][0])+'</b> ج.م':'<b>السعر قريبًا</b>')+'</div></div>'}).join('');SG.className='sg on';
 [].forEach.call(SG.querySelectorAll('.it'),function(e){e.onclick=function(){var i=+e.dataset.i;Q_.value='';SR.className='sr';SG.className='sg';render();openM(i)}})}
 document.addEventListener('pointerdown',function(e){if(!SR.contains(e.target))SG.className='sg'});
-var POL=[{t:'الشحن والتوصيل',b:'بنوصّل لكل المحافظات في خلال ٣ أيام إن شاء الله. مصاريف الشحن بتختلف حسب المحافظة وبتتأكد معاك على واتساب قبل تأكيد الطلب. التوصيل مجاني داخل الزقازيق، ولأي محافظة لو طلبت {FS} إزايز أو أكتر.'},{t:'الدفع',b:'الطلب والدفع بيتم على واتساب على الرقم <bdi class="n">01121025926</bdi>. ابعت طلبك من السلة وهنكلمك على واتساب لتأكيد الطلب وطريقة الدفع المناسبة ليك.'},{t:'الاستبدال والاسترجاع',b:'لا يوجد استبدال ولا استرجاع. راجع طلبك كويس قبل التأكيد، ولو عندك أي سؤال عن عطر اسألنا على واتساب قبل ما تطلب.'},{t:'الخصوصية',b:'الموقع ده مش بيعمل حسابات ومش بيجمع بيانات شخصية على أي سيرفر. السلة والمفضلة وتفضيلاتك بتتحفظ على جهازك بس. الطلبات بتتم على واتساب وبتخضع لسياسة خصوصية واتساب. الموقع مستضاف على GitHub Pages.'}];
+var POL=[{t:'الشحن والتوصيل',b:'بنوصّل لكل المحافظات في خلال ٣ أيام إن شاء الله. مصاريف الشحن بتختلف حسب المحافظة وبتتأكد معاك على واتساب قبل تأكيد الطلب. التوصيل مجاني داخل الزقازيق، ولأي محافظة لو طلبت {FS} إزايز أو أكتر.'},{t:'الدفع',b:'الطلب والدفع بيتم على واتساب على الرقم <bdi class="n">01121025926</bdi>. ابعت طلبك من السلة وهنكلمك على واتساب لتأكيد الطلب وطريقة الدفع المناسبة ليك.'},{t:'الاستبدال والاسترجاع',b:'لا يوجد استبدال ولا استرجاع. راجع طلبك كويس قبل التأكيد، ولو عندك أي سؤال عن عطر اسألنا على واتساب قبل ما تطلب.'},{t:'الخصوصية',b:'الموقع ده مش بيعمل حسابات ومش بيجمع بيانات شخصية على أي سيرفر. السلة والمفضلة وتفضيلاتك وبيانات الشحن اللي بتكتبها بتتحفظ على جهازك بس، وتقدر تمسحها من السلة. الطلبات بتتم على واتساب وبتخضع لسياسة خصوصية واتساب. الموقع مستضاف على GitHub Pages.'}];
 var FAQ='<p><b>التوصيل</b>توصيل مجاني في الزقازيق، وبنوصّل لكل المحافظات في خلال ٣ أيام إن شاء الله.</p><p><b>مصاريف الشحن</b>بتتأكد على واتساب حسب المحافظة.</p><p><b>التركيز</b><bdi class="n">30%</bdi>.</p><p><b>التستر</b>10 مل تجربه قبل الحجم الكبير.</p><p><b>الأحجام</b><bdi class="n">30 / 50 / 100</bdi> مل.</p><p><b>عادي ولا فخم؟</b>عادي زجاج شفاف ببخاخ ملوّن. فخم زجاج مربع فاخر محفور عليه فريد، غطاء أسود، وعلبة فريد.</p><p><b>الشحن المجاني</b>اطلب '+FREE_SHIP+' ازايز أو أكتر والشحن علينا.</p><p><b>الطلب</b>كل الطلبات بتتم على واتساب على الرقم <bdi class="n">01121025926</bdi></p>';
 function openFq(){var b=document.getElementById('fqb');b.innerHTML='<h3><span>الأسئلة والشحن</span><button id="fx" aria-label="إغلاق">✕</button></h3>'+FAQ;document.getElementById('fq').className='sheet open';document.getElementById('fx').onclick=closeFq}
 function closeFq(){document.getElementById('fq').className='sheet'}
@@ -787,7 +787,8 @@ var FIELDS=[
  {id:'fl',label:'علامة مميزة',ph:'جنب مسجد، فوق صيدلية'},
  {id:'fo',label:'ملاحظات',ph:'أي حاجة تحب تضيفها',area:1}
 ];
-var FM={};FIELDS.forEach(function(f){FM[f.id]=''});FM.fw='main';
+var FM={};FIELDS.forEach(function(f){FM[f.id]=''});FM.fw='main';FM.gift='';FM.gnote='';
+try{var _sv=JSON.parse(localStorage.getItem('fp_ship')||'null');if(_sv)FIELDS.forEach(function(f){if(f.id!='fo'&&typeof _sv[f.id]=='string')FM[f.id]=_sv[f.id]});if(_sv&&_sv.fw)FM.fw=_sv.fw}catch(e){}
 function fval(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
 function fld(f){var v=esc(FM[f.id]||'');
  if(f.sel)return '<div class="ff"><label>'+f.label+'</label><select id="'+f.id+'"><option value="">اختار '+f.label+'</option>'+GV.map(function(g){return'<option'+(FM[f.id]==g?' selected':'')+'>'+g+'</option>'}).join('')+'</select></div>';
@@ -796,8 +797,10 @@ function fld(f){var v=esc(FM[f.id]||'');
 function formHTML(){var h='<div class="fm" style="margin-top:12px"><div class="fh">بيانات الشحن</div>';
  FIELDS.forEach(function(f){h+=fld(f)});
  h+='<div class="ff"><label>الواتساب على</label><select id="fw"><option value="main"'+(FM.fw=='main'?' selected':'')+'>الموبايل الأساسي</option><option value="back"'+(FM.fw=='back'?' selected':'')+'>الرقم الاحتياطي</option></select></div>';
+ h+='<div class="ff f3gift"><label><input type="checkbox" id="fgift"'+(FM.gift?' checked':'')+'> الطلب ده هدية</label><input id="fgn" placeholder="نص كارت الإهداء (اختياري)" value="'+esc(FM.gnote||'')+'"'+(FM.gift?'':' hidden')+'></div>';
+ h+='<button type="button" class="mr" id="fclr">امسح بياناتي المحفوظة على الجهاز</button>';
  h+='<div class="er" id="er"></div><button class="btn" id="go">مراجعة الطلب</button></div>';return h}
-function readForm(){FIELDS.forEach(function(f){FM[f.id]=fval(f.id)});FM.fw=fval('fw')||'main'}
+function readForm(){FIELDS.forEach(function(f){FM[f.id]=fval(f.id)});FM.fw=fval('fw')||'main';var g=document.getElementById('fgift');FM.gift=g&&g.checked?'1':'';FM.gnote=fval('fgn');try{var o={fw:FM.fw};FIELDS.forEach(function(f){if(f.id!='fo')o[f.id]=FM[f.id]});localStorage.setItem('fp_ship',JSON.stringify(o))}catch(e){}}
 function validate(){readForm();for(var i=0;i<FIELDS.length;i++){var f=FIELDS[i],v=FM[f.id];if(f.req&&!v)return 'اكتب '+f.label;if(f.tel&&v&&v.replace(/[^0-9]/g,'').length<10)return f.label+' غير صحيح'}return ''}
 function wnum(){return FM.fw=='back'?FM.fb:FM.fp}
 function wlab(){return FM.fw=='back'?'الرقم الاحتياطي':'الموبايل الأساسي'}
@@ -837,7 +840,7 @@ payD();
 document.getElementById('rsend').onclick=function(){var btn=this;if(btn.disabled)return;btn.disabled=true;
  function sendWa(ref){var t='أهلاً فريد للعطور، حابب أطلب:\n';if(ref)t+='رقم الطلب: '+ref+'\n';C.forEach(function(l){t+=olt(l)+'\n'});t+='\nالإجمالي: '+tot()+(anyRange()?' (يبدأ من)':'')+' ج '+(nb()>=FREE_SHIP?'(الشحن مجاني)':'+ مصاريف الشحن')+'\n';var _woff=cpOff(tot());if(_woff){t+='كوبون '+CP.code+': -'+_woff+' ج\nالإجمالي بعد الخصم: '+(tot()-_woff)+(anyRange()?' (يبدأ من)':'')+' ج\n';cpMark()}
  t+=PM=='instapay'?'طريقة الدفع: تحويل InstaPay على salaheldin00@instapay (هبعت صورة التحويل هنا)\n':PM=='vcash'?'طريقة الدفع: فودافون كاش على 01064690927 (هبعت صورة التحويل هنا)\n':nb()>=FREE_SHIP?'طريقة الدفع: كاش عند الاستلام (الشحن مجاني)\n':'طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على '+(DEP=='instapay'?'انستاباي (salaheldin00@instapay)':'فودافون كاش (01064690927)')+' (مستني تأكيد قيمة الشحن، وبعدها هبعت صورة التحويل هنا)\n';t+='\n';
- FIELDS.forEach(function(f){if(!FM[f.id])return;t+=f.label+': '+FM[f.id]+'\n'});
+ FIELDS.forEach(function(f){if(!FM[f.id])return;t+=f.label+': '+FM[f.id]+'\n'});if(FM.gift){t+='الطلب هدية 🎁\n';if(FM.gnote)t+='نص كارت الإهداء: '+FM.gnote+'\n'}
  t+='الواتساب على: '+wlab()+' ('+wnum()+')\n';window.open(wa(t),'_blank');btn.disabled=false}
  var items=null;
  if(ORD_ON&&NM2&&C.length){items=[];for(var k=0;k<C.length;k++){var l=C[k];if(l.m||(l.h|0)>0||String(D[l.i].p[l.s][l.t]).indexOf('\u2013')>0||!NM2[D[l.i].n]){items=null;break}items.push({slug:NM2[D[l.i].n],size_ml:+SZL[l.s],tier:l.t?'lux':'reg',qty:l.q})}}
@@ -2411,4 +2414,18 @@ lb.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:t
 lb.addEventListener('touchmove',function(e){if(y0==null)return;var dy=e.touches[0].clientY-y0;if(dy>0){li.style.transform='translateY('+dy+'px)';li.style.opacity=String(Math.max(.3,1-dy/400))}},{passive:true});
 lb.addEventListener('touchend',function(e){if(y0==null)return;var dy=(e.changedTouches[0].clientY-y0);y0=null;if(dy>90)close();else{li.style.transform='';li.style.opacity=''}});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on'))close()});
-}catch(e){}})();</script></body></html>
+}catch(e){}})();</script><style id="f3p5">
+.f3gift{margin-top:10px}.f3gift label{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}.f3gift input[type=checkbox]{width:22px;height:22px;accent-color:#C9A96A}.f3gift input[id=fgn]{margin-top:8px}
+#fclr{display:block;margin:10px auto 0}
+@media (min-width:900px){
+ #ck{justify-content:flex-end;align-items:stretch}
+ #ck .sp{max-width:460px;width:460px;max-height:100vh;height:100vh;border-radius:0;border-top:0;animation:f3dr .45s cubic-bezier(.22,1,.36,1)}
+ html[dir=rtl] #ck .sp{border-inline-end:0}
+}
+@keyframes f3dr{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#ck .sp{animation:none!important}}
+</style>
+<script id="f3p5js">(function(){try{var d=document;
+d.addEventListener('change',function(e){if(e.target&&e.target.id==='fgift'){var n=d.getElementById('fgn');if(n){n.hidden=!e.target.checked;if(e.target.checked)n.focus()}}});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#fclr');if(!b)return;try{localStorage.removeItem('fp_ship')}catch(x){}
+ ['fn','fp','fb','fg','fc','fs','fbu','ffl','fap','fl','fo','fgn'].forEach(function(id){var el=d.getElementById(id);if(el)el.value=''});var g=d.getElementById('fgift');if(g)g.checked=false;var n=d.getElementById('fgn');if(n)n.hidden=true;b.textContent='اتمسحت'})}catch(e){}})();</script></body></html>

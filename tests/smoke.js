@@ -333,4 +333,14 @@ ok('M12 wizard strings have EN translations', html.includes("'Search for the oil
  ok('M5 admin UI is role-aware (owner-only nav hidden for staff)', ui.includes("SECTIONS.filter(x => !x[2] || x[2] === ROLE)") && ui.includes("ROLE = d.role"));
  ok('M5 no inventory module anywhere (owner: order-on-demand)', !w.includes('inventory_movements') && !ui.includes('المخزون'));}
 ok('M5 storefront consumes store content with static fallback', html.includes('/api/store/content') && html.includes("className='pban'") && html.includes('.pban{display:block'));
+// FAREED 2.0 M6: motion polish + image loading + versioned update check
+ok('M6 skeleton shimmer on product image frames', html.includes('@keyframes shm') && html.includes('animation:shm 1.7s linear infinite'));
+ok('M6 image fade-in on load w/ error fallback + reduced-motion guard', html.includes('window.__imgfade=') && html.includes("im.addEventListener('error'") && html.includes("prefers-reduced-motion:reduce)').matches;return function(im){if(!im||rm"));
+ok('M6 fade hooked into card render + static galleries', html.includes("window.__imgfade(c.querySelector('.ph img'))") && html.includes(".ph img,.ostrip img,.tlead img"));
+ok('M6 sticky bar gains depth on scroll (no layout jump)', html.includes('.bar.scr{box-shadow') && html.includes("bar.classList.toggle('scr',v)"));
+ok('M6 motion never blocks reduced-motion users', html.includes('@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}'));
+{const vj=JSON.parse(fs.readFileSync(path.join(root,'v.json'),'utf8'));
+ const sv=(html.match(/var SITE_V='([^']+)'/)||[])[1];
+ ok('M6 version file exists and matches SITE_V ('+sv+')', !!sv && vj.v===sv);
+ ok('M6 update toast hard-busts cache via query param', html.includes("location.pathname+'?v='+encodeURIComponent(d.v)") && html.includes('className=\'vtoast on\'') && html.includes("cache:'no-store'"));}
 process.exit(fails?1:0);

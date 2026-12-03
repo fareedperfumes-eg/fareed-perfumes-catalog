@@ -52,7 +52,12 @@ select.so{padding:7px 8px;border-radius:12px;border:1px solid var(--ln);backgrou
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(143,107,28,.18);border-color:#e7d8a8}
 .rv{opacity:0;transform:translateY(20px)}.rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
 .rv.in:hover{transform:translateY(-4px);transition:transform .35s,box-shadow .35s,border-color .35s}
-.ph{position:relative;width:112px;height:150px;flex:none;overflow:hidden;border-radius:14px;cursor:pointer;background:#222}
+.ph{position:relative;width:112px;height:150px;flex:none;overflow:hidden;border-radius:14px;cursor:pointer;background:#222;background:linear-gradient(100deg,#1e1c18 42%,#2b2820 50%,#1e1c18 58%);background-size:220% 100%;animation:shm 1.7s linear infinite}
+@keyframes shm{from{background-position:130% 0}to{background-position:-30% 0}}
+.bar{transition:box-shadow .35s ease}
+.bar.scr{box-shadow:0 12px 26px -10px rgba(0,0,0,.4)}
+.vtoast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:9998;background:#241d0e;color:#f5e7b8;border:1px solid #d4af3766;border-radius:30px;padding:10px 20px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none}
+.vtoast.on{display:block;animation:up .5s both}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);transition:transform 1.3s cubic-bezier(.2,.7,.3,1)}
 .rv.in .ph img{transform:scale(1)}.card:hover .ph img{transform:scale(1.08);transition-duration:.9s}
 .ph span{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:0 10px;font-size:11px;color:var(--bk)}
@@ -686,6 +691,12 @@ _sim.forEach(function(k){var b=document.createElement('button');b.type='button';
 function closeM(){document.getElementById('md').className='sheet'}
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;try{closeSheets()}catch(x){}try{dset(false)}catch(x){}var bt=document.getElementById('bot');if(bt&&bt.className.indexOf('open')>=0)bt.className='bot'});
 document.getElementById('md').onclick=function(e){if(e.target==this)closeM()};
+/* M6: image fade-in on load (skeleton shimmer behind), header scroll state, version update check */
+window.__imgfade=(function(){var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;return function(im){if(!im||rm||im.dataset.ldf)return;im.dataset.ldf=1;if(im.complete&&im.naturalWidth)return;im.style.opacity='0';im.addEventListener('load',function(){im.style.transition='opacity .45s ease';im.style.opacity=''},{once:true});im.addEventListener('error',function(){im.style.opacity=''},{once:true})}})();
+[].forEach.call(document.querySelectorAll('.ph img,.ostrip img,.tlead img,.hd img,.simc img'),function(im){window.__imgfade(im)});
+var SITE_V='2.0.0-m6';
+(function(){var last=0;async function chk(){var now=Date.now();if(now-last<6e5)return;last=now;try{var r=await fetch('v.json?cb='+now,{cache:'no-store'});if(!r.ok)return;var d=await r.json();if(d.v&&d.v!==SITE_V&&!document.querySelector('.vtoast.on')){var t=document.createElement('button');t.type='button';t.className='vtoast on';t.textContent=isEn()?'A new version is available - tap to refresh':'في نسخة جديدة من الموقع — اضغط للتحديث';t.onclick=function(){var u=location.pathname+'?v='+encodeURIComponent(d.v)+location.hash;location.href=u};document.body.appendChild(t)}}catch(e){}}document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setTimeout(chk,4000)})();
+(function(){var bar=document.querySelector('.bar');if(!bar)return;var st=false;addEventListener('scroll',function(){var v=scrollY>12;if(v!==st){st=v;bar.classList.toggle('scr',v)}},{passive:true})})();
 function render(){var q=Q_.value,L=document.getElementById('list');L.innerHTML='';var n=0;
 var idx=D.map(function(_,i){return i}).filter(function(i){var it=D[i];return(cur=='all'||it.g==cur)&&match(it,q)&&(!fse||it.se[fse])&&(!fpr||(function(){var lp=lo(it.p['30'][0]);return fpr=='a'?lp<=120:fpr=='b'?(lp>120&&lp<=160):lp>160})())&&(!ffa||it.f==ffa)&&(!ffv||(ffv=='r'?RV.indexOf(i)>=0:FV.indexOf(i)>=0))});
 if(sortv=='n')idx.sort(function(a,b){return b-a});else if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
@@ -693,7 +704,7 @@ if(ffv=='r')idx.sort(function(a,b){return RV.indexOf(a)-RV.indexOf(b)});
 idx.forEach(function(i){var it=D[i];n++;
 var c=document.createElement('div');c.className='card rv';c.style.transitionDelay=Math.min(n,6)*40+'ms';
 c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" alt="'+it.n+'" src="'+it.im+'"><span>'+GN[it.g]+'</span>'+(i>=D.length-6?'<span class="nw">جديد</span>':'')+'<button class="fv'+(FV.indexOf(i)>=0?' on':'')+'" aria-label="مفضلة">♥</button></div><div class="bd"><div class="nm">'+hl(it.n,q)+'</div>'+(it.o?'<div class="in"><i>مستوحى من:</i> '+hl(it.o,q)+'</div>':'<div class="in">&nbsp;</div>')+'<div class="pc2">'+FL[it.f]+' · '+it.pe+'</div><div class="nt">'+it.no.split('، ').slice(0,3).map(function(z){return'<span>'+z+'</span>'}).join('')+'</div><div class="pfrom">'+pfrom(i)+'</div><button class="mr">اختار وأضف للسلة</button><div class="sz s"></div><div class="sz t"></div><div class="hint"><span class="ht"></span> <a class="df" href="#">ما الفرق؟</a></div><div class="pr"><b></b><small>ج.م</small><span class="te">تستر 10 مل: <span class="tv"></span> ج.م</span></div><button class="btn add">'+CI+' أضف للسلة</button><button class="btn go2">اطلب الآن</button></div>';
-c.querySelector('.te .tv').innerHTML=(+String(it.t).split('–')[0]>0?pt(it.t):'—');
+window.__imgfade(c.querySelector('.ph img'));c.querySelector('.te .tv').innerHTML=(+String(it.t).split('–')[0]>0?pt(it.t):'—');
 c.querySelector('.ph').onclick=c.querySelector('.mr').onclick=function(){openM(i)};
 c.querySelector('.df').onclick=function(e){e.preventDefault();openDiff()};c.querySelector('.fv').onclick=function(e){e.stopPropagation();var k=FV.indexOf(i);if(k>=0)FV.splice(k,1);else FV.push(i);try{localStorage.setItem('fp_fv',JSON.stringify(FV))}catch(x){}this.className='fv'+(k<0?' on':'');if(ffv&&k>=0)render()};
 var rs=c.querySelector('.s'),rt=c.querySelector('.t');

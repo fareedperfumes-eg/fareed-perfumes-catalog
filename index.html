@@ -476,6 +476,9 @@ html{scroll-behavior:auto}
 .hc .hen{animation-delay:.18s;letter-spacing:.48em;font-size:21px;color:#eadfc2;margin-top:16px;text-indent:.48em}
 .hc .hen small{display:block;letter-spacing:.62em;font-size:9.5px;color:#c2ab7d;margin-top:5px;text-indent:.62em}
 .hc .htag{animation-delay:.36s;font-size:clamp(20px,4.6vw,30px);color:#f4e7c5;margin:14px 0 24px;text-shadow:0 2px 20px rgba(0,0,0,.65)}
+.hc .hhead{animation-delay:.27s;font-size:clamp(15px,3.2vw,19px);color:#dcc794;margin-top:12px;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.hc .hen2{animation-delay:.32s;font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:.18em;color:#b7a97f;margin-top:6px;direction:ltr}
+.abp{font-size:13.5px;line-height:1.9;color:var(--mu);margin:8px 2px 0}
 .hc .hbtns{animation-delay:.54s}
 .hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hbtn{display:inline-block;padding:12px 26px;border-radius:26px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
@@ -531,7 +534,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 </style>
 </head><body>
 <div id="intro" aria-hidden="true"><div class="ir"></div><img alt=""><div class="in1">FAREED</div><div class="in2">PERFUMES</div><div class="in3">كُن فريداً.. واترك أثراً</div></div>
-<div class="top">كُن فريداً.. واترك أثراً · توصيل لكل المحافظات في خلال ٣ أيام</div>
+<div class="top" id="topb"></div>
 <nav id="nv" aria-label="التنقل الرئيسي">
 <a class="nbrand" href="#home"><img src="assets/img/89105062c4.webp" alt="فريد"><span>FAREED</span></a>
 <div class="nlinks">
@@ -548,10 +551,12 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 <a href="#home">الرئيسية</a><a href="#cat">اكتشف العطور</a><a href="#fam">الروائح</a><a href="#oils">اطلب</a><a href="#abt">من نحن</a><a href="#contact">تواصل معنا</a>
 </div></div>
 <header class="hero2" id="home">
-<div class="hbg" id="hbg"><img src="assets/img/b62acaa8dc.webp" alt="" class="on"><img src="assets/img/b623c38dee.webp" alt=""><img src="assets/img/b6ed910014.webp" alt=""><img src="assets/img/hero/real-3bottles-plinth.webp" alt="" loading="lazy"><img src="assets/img/hero/group-gold-glitter.webp" alt="" loading="lazy"><img src="assets/img/hero/single-blackcap-silk.webp" alt="" loading="lazy"><img src="assets/img/hero/single-whitecap-cream.webp" alt="" loading="lazy"><img src="assets/img/hero/duo-teal-gold.webp" alt="" loading="lazy"></div><div class="hov"></div>
+<div class="hbg" id="hbg"><img src="assets/img/b62acaa8dc.webp" alt="" class="on"><img src="assets/img/b623c38dee.webp" alt=""><img src="assets/img/b6ed910014.webp" alt=""><img src="assets/img/hero/real-3bottles-plinth.webp" alt=""><img src="assets/img/hero/group-gold-glitter.webp" alt=""><img src="assets/img/hero/single-blackcap-silk.webp" alt=""><img src="assets/img/hero/single-whitecap-cream.webp" alt=""><img src="assets/img/hero/duo-teal-gold.webp" alt=""></div><div class="hov"></div>
 <div class="hc">
 <img class="hl" src="assets/img/89105062c4.webp" alt="شعار فريد">
 <div class="hen">FAREED<small>PERFUMES</small></div>
+<div class="hhead">العطر ليس مجرد رائحة... إنه حضور.</div>
+<div class="hen2">A Fragrance. A Signature. A Presence.</div>
 <div class="htag">كُن فريداً.. واترك أثراً</div>
 <div class="hbtns"><button class="hbtn hp" id="hdisc" type="button">اكتشف العطور</button><a class="hbtn hs" href="#cat">تسوق الآن</a></div>
 </div>
@@ -562,6 +567,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 
 <div class="hero" id="hero" hidden style="display:none"></div>
 <section class="hsec" id="foryou" hidden><h2>مختارة لك</h2><div class="hsub" id="fysub"></div><div class="hrow" id="fyrow"></div></section>
+<section class="hsec" id="best" hidden><h2>الأكثر طلبًا</h2><div class="hsub">الأكثر زيارة وطلبًا من العملاء</div><div class="hrow" id="bestrow"></div></section>
 
 <section class="hsec" id="fam"><h2>تسوّق حسب الرائحة</h2><div class="hsub">اختار رائحتك</div><div class="hrow" id="famrow"></div></section>
 <section class="hsec" id="gen"><h2>العطور حسب الفئة</h2><div class="hrow" id="genrow"></div></section>
@@ -578,7 +584,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 <section class="hsec" id="ctaf"><h2>جاهز تلاقي عطرك؟</h2><div class="hsub">كُن فريداً.. واترك أثراً</div>
 <div class="hbtns"><a class="hbtn hp" href="#cat">ابدأ التسوق</a><a class="hbtn hs" id="ctawa" target="_blank" rel="noopener">اسألنا على واتساب</a></div></section>
 </div>
-<section class="abt" id="abt"><div class="shh"><b>عالم فريد</b><small>عطور مركزة، وزجاج محفور عليه اسمنا</small></div><div class="abw"><img id="abwi" alt="عالم فريد - زجاجات وتغليف فريد" loading="lazy"></div><div class="sctabs" id="sctabs"><button class="on" data-p="scp1">أشكال الإزاز</button><button data-p="tsec">الفيال والتستر</button><button data-p="scp3">التغليف</button></div><div class="scpane on" id="scp1"><div class="shsr" id="shsr"></div><div class="shall" id="shall"><img alt="أشكال الإزاز جنب بعض"><span>الأشكال جنب بعض ‹</span></div></div><div class="tsec scpane" id="tsec"><div class="tlead" id="tlead"><img alt="تستر فريد"></div><div class="tch"><span>10 مل</span><span>5 مل</span><span>3.5 مل</span></div><div class="ttl" id="ttl"><button data-k="plain"><img alt=""><b>فيال عادي</b><small>غطا أسود أو دهبي</small></button><button data-k="fac"><img alt=""><b>فيال مضلع فاخر</b><small>الشكل الفاخر بلاصق فريد</small></button></div><div class="tnote">سعر التستر بيظهر فورًا في قسم «اطلب على ذوقك» لأي عطر وأي مقاس، والفيال الفاخر متاح لكل المقاسات.</div><button class="btn" id="tws">اسأل عن التستر على واتساب</button></div><div class="scpane" id="scp3"><div class="tbag" id="tbag"><img alt=""><div><b>بيجي في كيس فريد</b>التستر بيوصلك في كيس أسود بلوجو فريد.</div></div></div></section>
+<section class="abt" id="abt"><div class="shh"><b>عالم فريد</b><small>عطور مركزة، وزجاج محفور عليه اسمنا</small></div><p class="abp">بيت عطور من الزقازيق: عطور مركزة 30% بتثبت، زجاج محفور عليه اسم فريد، وتوصيل لكل المحافظات.</p><div class="abw"><img id="abwi" alt="عالم فريد - زجاجات وتغليف فريد" loading="lazy"></div><div class="sctabs" id="sctabs"><button class="on" data-p="scp1">أشكال الإزاز</button><button data-p="tsec">الفيال والتستر</button><button data-p="scp3">التغليف</button></div><div class="scpane on" id="scp1"><div class="shsr" id="shsr"></div><div class="shall" id="shall"><img alt="أشكال الإزاز جنب بعض"><span>الأشكال جنب بعض ‹</span></div></div><div class="tsec scpane" id="tsec"><div class="tlead" id="tlead"><img alt="تستر فريد"></div><div class="tch"><span>10 مل</span><span>5 مل</span><span>3.5 مل</span></div><div class="ttl" id="ttl"><button data-k="plain"><img alt=""><b>فيال عادي</b><small>غطا أسود أو دهبي</small></button><button data-k="fac"><img alt=""><b>فيال مضلع فاخر</b><small>الشكل الفاخر بلاصق فريد</small></button></div><div class="tnote">سعر التستر بيظهر فورًا في قسم «اطلب على ذوقك» لأي عطر وأي مقاس، والفيال الفاخر متاح لكل المقاسات.</div><button class="btn" id="tws">اسأل عن التستر على واتساب</button></div><div class="scpane" id="scp3"><div class="tbag" id="tbag"><img alt=""><div><b>بيجي في كيس فريد</b>التستر بيوصلك في كيس أسود بلوجو فريد.</div></div></div></section>
 <footer id="contact"><div class="soc" id="soc"></div><a class="btn" id="fw" target="_blank" rel="noopener">اسأل على واتساب</a><button class="sh" id="fqo" style="max-width:250px;margin:12px auto 0;display:block">الأسئلة والشحن</button><div id="poll" style="margin:16px 0 4px"><a class="l" href="#" data-pol="0">سياسة الشحن</a><a class="l" href="#" data-pol="1">الدفع</a><a class="l" href="#" data-pol="2">الاستبدال والاسترجاع</a><a class="l" href="#" data-pol="3">الخصوصية</a></div><div class="en">BE UNIQUE.. LEAVE AN IMPRESSION</div><div style="margin-top:18px;font-size:13px;color:#cfc6ad;letter-spacing:.2px">صنع وطُوّر بواسطة م. صلاح الدين أحمد عبد المنعم</div></footer>
 <button class="snd" id="sn" aria-label="تلاوة هادئة" title="تلاوة هادئة">🔇</button>
 <button class="cb" id="cb"><span class="cbl"><small>السلة (<b id="cn">0</b>)</small><span class="tot2">الإجمالي <b id="ct">0</b> ج.م</span></span><span class="cbg">اطلب الآن ←</span></button>
@@ -683,6 +689,7 @@ function tot(){return C.reduce(function(a,l){return a+lp(l)*l.q},0)}
 var _cn=-1;function cu(){try{fixH()}catch(e){}var _b=document.getElementById('cb'),_n=C.reduce(function(a,l){return a+l.q},0);if(_cn>=0&&_n>_cn&&_b){_b.classList.remove('bump');void _b.offsetWidth;_b.classList.add('bump')}_cn=_n;var b=document.getElementById('cb'),n=C.reduce(function(a,l){return a+l.q},0);b.className='cb'+(n?' show':'');document.getElementById('cn').textContent=n;document.getElementById('ct').textContent=tot()+(anyRange()?'+':'')}
 document.getElementById('cb').onclick=openCk;
 var FREE_SHIP=4;/* عدد الإزايز للشحن المجاني: غيّر الرقم ده بس */
+try{var _an=document.getElementById('topb');if(_an)_an.textContent='الشحن مجاني لأي طلب فيه '+FREE_SHIP+' إزايز أو أكتر · توصيل لكل المحافظات في خلال ٣ أيام'}catch(e){}
 /* ===== كوبونات الخصم (غيّر من هنا بس) =====
    كل كوبون: {code:'RAMADAN', pct:10} نسبة، أو {code:'EID50', amt:50} مبلغ ثابت.
    اختياري: min (أقل إجمالي قبل الخصم)، from/to ('2026-12-01' نطاق تفعيل)، max (حد استخدام على الجهاز ده لحد ما يبقى فيه سيرفر يتحقق)، on:false يوقف الكود.
@@ -996,7 +1003,7 @@ var DICT = {
 'لماذا فريد؟':'Why Fareed?','الأسئلة الشائعة':'Frequently asked questions','جاهز تلاقي عطرك؟':'Ready to find your scent?',
 'ابدأ التسوق':'Start shopping','اسألنا على واتساب':'Ask us on WhatsApp','عطور رجالية':'Men','عطور نسائية':'Women','عطور مشتركة':'Unisex',
 'القائمة':'Menu','بحث':'Search','السلة':'Cart','ارجع لأول الصفحة':'Back to top','انزل لآخر الصفحة':'Scroll to the bottom',
-'كُن فريداً.. واترك أثراً · توصيل لكل المحافظات في خلال ٣ أيام':'Be unique.. leave an impression · Delivery to all governorates within 3 days',
+
 'كُن فريداً.. واترك أثراً':'Be unique.. leave an impression',
 'كُن فريداً':'Be unique','اترك أثراً':'Leave an impression',
 'تركيز 30%':'30% concentration','عطور مركزة وثابتة':'Concentrated, long-lasting perfumes',
@@ -1531,7 +1538,8 @@ try{
 var API='https://fareed-store-api.engsalaheldinahmed.workers.dev';
 var ORD_ON=false, NM2=null;
 fetch(API+'/api/store/payment-info').then(function(r){return r.json()}).then(function(d){ORD_ON=!!(d&&d.enabled)}).catch(function(){});
-fetch(API+'/api/catalog').then(function(r){return r.json()}).then(function(d){NM2={};(d.products||[]).forEach(function(p){NM2[p.name_ar]=p.slug})}).catch(function(){});
+fetch(API+'/api/catalog').then(function(r){return r.json()}).then(function(d){NM2={};(d.products||[]).forEach(function(p){NM2[p.name_ar]=p.slug})
+ fetch(API+'/api/bestsellers').then(function(r){return r.json()}).then(function(d2){var rows=(d2&&d2.bestsellers)||[];if(!rows.length)return;var idx=[];rows.forEach(function(b){for(var i=0;i<D.length;i++){if(NM2[D[i].n]===b.slug){idx.push(i);break}}});if(!idx.length)return;var bs=document.getElementById('best');if(!bs)return;bs.hidden=false;document.getElementById('bestrow').innerHTML=idx.map(pcard).join('')}).catch(function(){})}).catch(function(){});
 
 function siteOk(){
   if(!ORD_ON||!NM2||!C.length)return false;
@@ -1608,6 +1616,11 @@ try{
     DICT['\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639']='Place order on the site';
     DICT['\u062c\u0627\u0631\u064a \u0627\u0644\u062a\u0623\u0643\u064a\u062f\u2026']='Confirming\u2026';
     DICT['\u062a\u0645 \u0627\u0633\u062a\u0644\u0627\u0645 \u0637\u0644\u0628\u0643']='Order received';
+    DICT['العطر ليس مجرد رائحة... إنه حضور.']='A fragrance is not just a scent... it is a presence.';
+    DICT['الأكثر طلبًا']='Bestsellers';
+    DICT['الأكثر زيارة وطلبًا من العملاء']='Most viewed and ordered by customers';
+    DICT['بيت عطور من الزقازيق: عطور مركزة 30% بتثبت، زجاج محفور عليه اسم فريد، وتوصيل لكل المحافظات.']='A fragrance house from Zagazig: long-lasting 30% concentrated perfumes, bottles engraved with the Fareed name, and delivery to every governorate.';
+    try{DICT['الشحن مجاني لأي طلب فيه '+FREE_SHIP+' إزايز أو أكتر · توصيل لكل المحافظات في خلال ٣ أيام']='Free shipping on any order of '+FREE_SHIP+' bottles or more · Delivery to all governorates within 3 days'}catch(e){}
   }
 }catch(e){}
 })();

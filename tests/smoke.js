@@ -295,4 +295,14 @@ ok('send button disabled while registering (dedupe)', /rsend'\)\.onclick=functio
 ok('worker accepts whatsapp channel with site fallback', fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes("['site', 'whatsapp']"));
 ok('migration 004 widens channel constraint', fs.readFileSync(path.join(root,'worker','migrations','004_order_channel_whatsapp.sql'),'utf8').includes("'whatsapp'"));
 ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
+
+// FAREED 2.0 M3: homepage editorial (announcement, hero headline, real-data bestsellers, brand story)
+ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='الشحن مجاني لأي طلب فيه '+FREE_SHIP"));
+ok('hero editorial headline + EN support line (spec copy)', html.includes('العطر ليس مجرد رائحة... إنه حضور.') && html.includes('A Fragrance. A Signature. A Presence.'));
+ok('bestsellers section hidden by default, driven by real data', html.includes('id="best" hidden') && html.includes("api/bestsellers") && html.includes('bestrow'));
+ok('bestsellers only from worker real-data endpoint (no fabricated ranking)', html.includes('NM2[D[i].n]===b.slug'));
+ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بيت عطور من الزقازيق: عطور مركزة 30%'));
+ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
+{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
+ ok('worker bestsellers endpoint ranks real behavior only', w.includes("path === '/api/bestsellers'") && w.includes("o.status != 'cancelled'") && w.includes("kind IN ('add_to_cart', 'product_view')"));}
 process.exit(fails?1:0);

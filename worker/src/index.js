@@ -66,6 +66,31 @@ export default {
         return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
       }
 
+      if (path === '/api/bestsellers' && request.method === 'GET') {
+        // real behavioral data only: delivered-order quantities weigh most,
+        // then add-to-cart events, then product views. No fabricated ranking.
+        const rows = await sql`
+          SELECT p.slug, p.name_ar,
+                 COALESCE(os.qty, 0) * 10 + COALESCE(ev.score, 0) AS score
+          FROM products p
+          LEFT JOIN (
+            SELECT oi.product_id, SUM(oi.qty) AS qty
+            FROM order_items oi JOIN orders o ON o.id = oi.order_id
+            WHERE o.status != 'cancelled'
+            GROUP BY oi.product_id
+          ) os ON os.product_id = p.id
+          LEFT JOIN (
+            SELECT product_id,
+                   SUM(CASE WHEN kind = 'add_to_cart' THEN 3 ELSE 1 END) AS score
+            FROM analytics_events
+            WHERE kind IN ('add_to_cart', 'product_view') AND product_id IS NOT NULL
+            GROUP BY product_id
+          ) ev ON ev.product_id = p.id
+          WHERE p.active = true AND (os.qty > 0 OR ev.score > 0)
+          ORDER BY score DESC LIMIT 8`;
+        return json({ count: rows.length, bestsellers: rows });
+      }
+
       if (path === '/api/catalog' && request.method === 'GET') {
         const products = await sql`
           SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender,

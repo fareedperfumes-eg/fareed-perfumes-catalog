@@ -52,6 +52,22 @@ ok('quiz picks persisted for for-you section', html.includes("localStorage.setIt
 ok('oils section with 3 family tabs', html.includes('id="oils"') && ['data-p="ot1"','data-p="ot2"','data-p="ot3"'].every(t=>html.includes(t)));
 ok('oils section shows no prices (WhatsApp-confirmed)', !/<section class="hsec" id="oils"[\s\S]*?\d+\s*ج\.م/.test(html.split('id="faqsec"')[0].split('id="oils"')[1]||''));
 ok('oils tab wiring + zoom galleries', html.includes("querySelectorAll('#otabs button')") && html.includes('var OG={t1:'));
+// v12.26 fix batch: shape card swap + musk/tola/spray orderable (TBD-priced cart lines)
+ok('shape card images unswapped: basic=rect plain-cap shot, oval=ball-cap render',
+   html.includes('{"n":"الأساسي","imgs":["assets/img/his/b5-7b819588.webp"')
+   && html.includes('{"n":"بيضاوي بكرة","imgs":["assets/img/hero/single-blackcap-silk.webp"'));
+ok('oils panes orderable: option selects + add-to-cart buttons',
+   ['id="omusk"','id="okart"','id="obak"','id="oclr"'].every(x=>html.includes(x))
+   && (html.match(/class="btn oadd"/g)||[]).length===3 && html.includes('fillSel'));
+ok('musk options grounded (9 types, his sizes)', html.includes("var MUSKS=['بودر','رمان','فراولة','جورجينا','متسلق','روز','بطيخ','طهارة','روز فانيليا']")
+   && ['تولة فخمة 12 جم','بلية 10 مل','بلية 12 مل','بلية 15 مل'].every(x=>html.includes(x)));
+ok('TBD cart lines: priced at 0, never invented', html.includes('function addCm(')
+   && html.includes('if(l.m)return 0') && html.includes('function anyTbd()')
+   && html.includes('.filter(function(l){return l.m||D[l.i]})'));
+ok('TBD honesty in cart/review/WhatsApp message', html.includes('السعر بيتأكد على واتساب')
+   && html.includes('فيه بنود في سلتك سعرها بيتأكد على واتساب')
+   && html.includes('الإجمالي ده للمنتجات المسعّرة بس'));
+ok('oils EN translations for new order UI', ["'نوع المسك'","'لون البخاخ'","'من قسم المسك والتوليت'","'الإجمالي ده للمنتجات المسعّرة بس، وباقي البنود سعرها بيتأكد هنا.'"].every(k=>html.includes(k)));
 ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يتعبّى بالعطر اللي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
 const b6=['b623c38dee','b62acaa8dc','b640c5b0a7','b69d36d6e5','b6a8afca78','b6a9c2e662','b6ccb5ef1e','b6e7dfde90','b6ed910014'];
 ok('all 9 batch-6 oils photos referenced + on disk', b6.every(x=>html.includes('assets/img/'+x+'.webp') && fs.existsSync(path.join(root,'assets/img',x+'.webp'))));

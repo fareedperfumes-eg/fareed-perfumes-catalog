@@ -563,6 +563,32 @@ export default {
           return json({ ok: true });
         }
 
+        // promotions (admin only; table from migration 005, NOT applied yet). Created inactive; nothing shows to customers until the owner activates one.
+        if (sub === 'promotions' && request.method === 'GET') {
+          const rows = await sql`SELECT * FROM promotions ORDER BY created_at DESC`;
+          return json({ promotions: rows });
+        }
+        if (sub === 'promotions' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const b = await request.json();
+          if (!['percent', 'fixed'].includes(String(b.kind)) || !(Number(b.value) > 0) || !String(b.name_ar || '').trim()) return json({ error: 'bad_input' }, 400);
+          if (b.kind === 'percent' && Number(b.value) > 100) return json({ error: 'bad_percent' }, 400);
+          await sql`INSERT INTO promotions (name_ar, kind, value, min_subtotal_egp, starts_at, ends_at, max_uses, active)
+                    VALUES (${String(b.name_ar).trim()}, ${String(b.kind)}, ${Number(b.value)}, ${Number(b.min_subtotal_egp) || 0},
+                            ${b.starts_at || null}, ${b.ends_at || null}, ${b.max_uses ? Number(b.max_uses) : null}, false)`;
+          await audit(sql, uid, 'promotion_create', { name: b.name_ar }, request);
+          return json({ ok: true });
+        }
+        if (sub.startsWith('promotions/') && request.method === 'PATCH') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403);
+          const id = sub.split('/')[1];
+          const b = await request.json();
+          if (typeof b.active !== 'boolean') return json({ error: 'bad_input' }, 400);
+          await sql`UPDATE promotions SET active = ${b.active} WHERE id = ${id}`;
+          await audit(sql, uid, b.active ? 'promotion_activate' : 'promotion_deactivate', { id }, request);
+          return json({ ok: true });
+        }
+
         // shipping fees
         if (sub === 'loyalty-rules' && request.method === 'GET') {
           const rows = await sql`SELECT * FROM loyalty_rules ORDER BY min_orders`;

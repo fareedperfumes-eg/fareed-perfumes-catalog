@@ -54,7 +54,7 @@ export function adminHtml() {
 <script>
 const $ = s => document.querySelector(s);
 let SECTION = 'dash';
-const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['customers','العملاء'],['reviews','التقييمات'],['coupons','الكوبونات'],['loyalty','الولاء'],['fees','رسوم الشحن'],['content','المحتوى'],['reports','التقارير'],['settings','الإعدادات'],['audit','سجل العمليات','owner'],['users','المستخدمون','owner']];
+const SECTIONS = [['dash','الرئيسية'],['products','المنتجات'],['orders','الطلبات'],['customers','العملاء'],['reviews','التقييمات'],['promotions','العروض','owner'],['coupons','الكوبونات'],['loyalty','الولاء'],['fees','رسوم الشحن'],['content','المحتوى'],['reports','التقارير'],['settings','الإعدادات'],['audit','سجل العمليات','owner'],['users','المستخدمون','owner']];
 
 async function api(path, method, body) {
   const r = await fetch('/api/admin/' + path, {
@@ -82,6 +82,12 @@ async function login() {
   else { const m = $('#lmsg'); m.className = 'msg err'; m.textContent = d.error === 'locked' ? 'محاولات كثيرة، استنى ربع ساعة' : 'بيانات الدخول غلط'; }
 }
 $('#logoutBtn').onclick = async () => { await api('logout', 'POST', {}); showLogin(); };
+async function addPromo() {
+  const m = $('#pmsg');
+  const r = await api('promotions', 'POST', { name_ar: $('#pname').value, kind: $('#pkind').value, value: $('#pval').value, min_subtotal_egp: $('#pmin').value, starts_at: $('#pstart').value || null, ends_at: $('#pend').value || null, max_uses: $('#pmax').value || null });
+  if (r.ok) go('promotions'); else { m.className = 'msg err'; m.textContent = 'راجع البيانات: الاسم والقيمة مطلوبين'; }
+}
+async function togglePromo(id, active) { await api('promotions/' + id, 'PATCH', { active }); go('promotions'); }
 async function go(s) { SECTION = s; showApp(); await RENDER[s](); }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -139,9 +145,25 @@ const RENDER = {
     if (!reviews.length) h += 'مفيش تقييمات لسه.';
     for (const r of reviews) {
       h += '<div class="card"><b>' + esc(r.product) + '</b> — ' + '★'.repeat(r.rating) +
-        ' <span class="tag ' + r.status + '">' + r.status + '</span><p>' + esc(r.body) + '</p>' +
+        ' <span class="tag ' + r.status + '">' + ({ pending: 'في الانتظار', approved: 'موافَق عليه', rejected: 'مرفوض' }[r.status] || r.status) + '</span><p>' + esc(r.body) + '</p>' +
         (r.status === 'pending' ? '<button class="btn" onclick="modReview(\\'' + r.id + '\\',\\'approved\\')">موافقة</button> ' +
           '<button class="btn sec" onclick="modReview(\\'' + r.id + '\\',\\'rejected\\')">رفض</button>' : '') + '</div>';
+    }
+    $('#view').innerHTML = h + '</div>';
+  },
+
+  async promotions() {
+    const { promotions } = await api('promotions');
+    let h = '<div class="card"><h3>عرض جديد</h3><p><small>أي عرض بيتسجل متوقف. مفيش حاجة بتظهر للعملاء إلا لما تفعّله بنفسك.</small></p><div class="row"><input id="pname" placeholder="اسم العرض"><select id="pkind"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select><input id="pval" type="number" placeholder="القيمة"><input id="pmin" type="number" placeholder="أقل قيمة طلب (اختياري)"></div><div class="row"><label>يبدأ<input id="pstart" type="date"></label><label>ينتهي<input id="pend" type="date"></label><input id="pmax" type="number" placeholder="أقصى عدد استخدامات (اختياري)"><button class="btn" onclick="addPromo()">إضافة</button></div><div class="msg" id="pmsg"></div></div>';
+    h += '<div class="card"><h3>العروض (' + promotions.length + ')</h3>';
+    if (!promotions.length) h += 'مفيش عروض لسه.';
+    else {
+      h += '<table><tr><th>الاسم</th><th>النوع</th><th>القيمة</th><th>الفترة</th><th>الاستخدام</th><th>الحالة</th><th></th></tr>';
+      for (const p of promotions) {
+        const d = x => x ? new Date(x).toLocaleDateString('ar-EG') : '—';
+        h += '<tr><td>' + esc(p.name_ar) + '</td><td>' + (p.kind === 'percent' ? 'نسبة' : 'ثابت') + '</td><td>' + p.value + '</td><td><small>' + d(p.starts_at) + ' → ' + d(p.ends_at) + '</small></td><td>' + p.used_count + (p.max_uses ? '/' + p.max_uses : '') + '</td><td>' + (p.active ? 'شغال' : 'موقوف') + '</td><td><button class="btn sec" onclick="togglePromo(\\'' + p.id + '\\',' + !p.active + ')">' + (p.active ? 'إيقاف' : 'تفعيل') + '</button></td></tr>';
+      }
+      h += '</table>';
     }
     $('#view').innerHTML = h + '</div>';
   },

@@ -67,3 +67,24 @@ export function applySteps(old, steps) {
   for (const s of steps || []) v = adjustPrice(v, s);
   return v;
 }
+
+// Price groups the owner can target. "bottles" = the catalog perfume bottles (30/55/110 ml, in the DB).
+// The other groups are formula prices computed on the storefront; the samples below are real base values
+// from the storefront formulas (used only for the admin preview).
+export const PRICE_GROUPS = {
+  all: { label: 'كل الأقسام' },
+  bottles: { label: 'زجاجات العطور (30 / 55 / 110 مل)', db: true },
+  tester: { label: 'التستر (3.5 / 5 / 10 مل)', sample: [['نجمة الليل - تستر 5 مل', 25], ['نجمة الليل - تستر 10 مل', 55], ['عروس المدينة - تستر 10 مل', 60]] },
+  spray: { label: 'بخ فريد 20 مل', sample: [['نجمة الليل', 90], ['عروس المدينة', 95], ['وردة فانيليا', 100]] },
+  card: { label: 'كارت فريد 20 مل', sample: [['نجمة الليل', 165], ['عروس المدينة', 195], ['وردة فانيليا', 210]] },
+  tola: { label: 'زيت خام (تولة)', sample: [['مسك بودر - تولة 3.5 مل', 75], ['مسك بودر - تولة 10 مل', 175], ['مسك رمان - تولة 15 مل', 315]] },
+  body: { label: 'زيت الجسم', sample: [['زيت جسم 50 مل', 150], ['زيت جسم 100 مل', 250]] },
+};
+export function normSteps(steps) {
+  const out = [];
+  for (const s of Array.isArray(steps) ? steps : []) {
+    if (Number.isInteger(s)) out.push({ c: 'all', p: s });
+    else if (s && Number.isInteger(s.p) && PRICE_GROUPS[s.c]) out.push({ c: s.c, p: s.p });
+  }
+  return out;
+}

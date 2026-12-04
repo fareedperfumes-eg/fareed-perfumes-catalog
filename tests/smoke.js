@@ -65,15 +65,15 @@ ok('unified perfume size list (tester + bottles, white-pen 20ml card removed by 
    html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
    && html.includes("if((z[0]=='k20'||z[0]=='s20'||z[0]=='t35'||z[0]=='t5')&&!k)return"));
 ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17 / فخم 5.83·7.5) + oil at concentration, K-gated',
-   html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5)}')
+   html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5,\'tester\')}')
    && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+4.17)*2.5)===25 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+4.17)*2.5)===35 && c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+5.83)*2.5)===30 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+7.5)*2.5)===40;})());
 ok('tester فخم tier: فيال فاخر option for 3.5/5/10, 10ml from real square-vial cost 13.33 (160/dozen) via his formula, never below his fixed price',
-   ['id="ottier"','id="ottierw"','عادي (غطا أسود)','>فخم<','فيال فاخر مربع','فيال مضلع فاخر','ottier.onchange=upPer','function tsP10f(k){return c5o((10*0.3*0.9*k/1000+10*0.7*0.13+13.33)*2.5)}','Math.max(tsP10f(KMAP[i]),lp)'].every(x=>html.includes(x))
+   ['id="ottier"','id="ottierw"','عادي (غطا أسود)','>فخم<','فيال فاخر مربع','فيال مضلع فاخر','ottier.onchange=upPer','function tsP10f(k){return c5o((10*0.3*0.9*k/1000+10*0.7*0.13+13.33)*2.5,\'tester\')}','Math.max(tsP10f(KMAP[i]),lp)'].every(x=>html.includes(x))
    && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((10*0.3*0.9*5750/1000+10*0.7*0.13+13.33)*2.5)===75;})());
 ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula)',
    ["['مسك بودر',5750]","['مسك رمان',7475]","['مسك فراولة',2950]","['مسك جورجينا',3600]","['مسك متسلق',6625]",
     "['تولة فخمة 12 جم',12,29.17]","['تولة 3.5 مل',3.5,8]","['تولة 10 مل',10,11.67]","['تولة 15 مل',15,12]",
-    'function c5o(x){var v=Math.ceil(x/5)*5;return typeof PADJ===\'function\'?PADJ(v):v}','*2.5','20*0.3*0.9*k/1000+14*0.13+17.5'].every(x=>html.includes(x)));
+    'function c5o(x,c){var v=Math.ceil(x/5)*5;return typeof PADJ===\'function\'?PADJ(v,c):v}','*2.5','20*0.3*0.9*k/1000+14*0.13+17.5'].every(x=>html.includes(x)));
 ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/لاريم/فريزيا lists (44)',
    ["['مسك روز',11250]","['مسك طهارة',6450]","['مسك بطيخ',2850]","['مسك الكعبة',2450]","['مسك الطواف',2300]",
     "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
@@ -180,7 +180,7 @@ ok('card from-price strike-aware', html.includes("class=\"pfrom\">'+pfrom(i)"));
 ok('card selected price strike-aware', html.includes("pb.innerHTML=pfd(it,s.s,s.t)"));
 ok('modal price strike-aware', html.includes("getElementById('omb').innerHTML=(function(){var b=pdisc(it,os,ot)"));
 ok('feed reader accepts base prices (pb)', html.includes('if(x.pb){') && html.includes('it.pb[z]=b2'));
-ok('feed reader clears stale pb when feed has none', html.includes('else if(it.pb)delete it.pb'));
+ok('feed reader clears stale pb when feed has none', html.includes('else if(it.pb&&!it._pa)delete it.pb'));
 ok('discount chip + strikethrough styles', html.includes('.oldp{') && html.includes('.dsc{'));
 
 // v12.9: storefront reviews + analytics wiring (fareed-store-api)

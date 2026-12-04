@@ -33,7 +33,7 @@ ok('every production product still present with identical prices', (()=>{
 function grab(re,src){const m=src.match(re);if(!m)throw new Error('extract failed '+re);return m[0];}
 const block=[
   grab(/var TOILS=\[[\s\S]*?\];var TBOT=\[[\s\S]*?\];var KMAP=\{[\s\S]*?\};/,html),
-  grab(/function c5o\(x\)\{[^}]*\}/,html),
+  grab(/function c5o\(x,c\)\{[^}]*\}/,html),
   grab(/function tP\(i,j\)\{[^}]*\}/,html),
   grab(/function kP\(k\)\{[^}]*\}/,html),
   grab(/function sP\(k\)\{[^}]*\}/,html),

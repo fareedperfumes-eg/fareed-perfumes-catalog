@@ -5,7 +5,7 @@
 import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
 import { syncFeed, searchSupplyOils } from './feed.js';
-import { planBulkPrice, pctToHundredths, adjustPrice } from './pricing.js';
+import { planBulkPrice, pctToHundredths, adjustPrice, PRICE_GROUPS, normSteps } from './pricing.js';
 
 const CORS_ORIGINS = new Set([
   'https://fareedperfumes-eg.github.io',
@@ -180,7 +180,7 @@ const handler = {
         // public: the store-wide percent steps the owner applied (integers, hundredths of a percent) and a revision.
         // The storefront applies them to its own base prices; nothing else from settings is exposed.
         const ps = await setting(sql, 'price_steps', {});
-        const steps = Array.isArray(ps.steps) ? ps.steps.filter(n => Number.isInteger(n)) : [];
+        const steps = normSteps(ps.steps);
         return json({ steps, rev: Number(ps.rev) || 0 }, 200, { 'Cache-Control': 'no-store' });
       }
 
@@ -527,64 +527,78 @@ const handler = {
           if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const ps = await setting(sql, 'price_steps', {});
           const un = await setting(sql, 'price_undo', {});
-          return json({ steps: ps.steps || [], rev: ps.rev || 0, log: (ps.log || []).slice(-20), can_undo: Array.isArray(un.stack) && un.stack.length > 0 }, 200, {}, request);
+          const groups = Object.keys(PRICE_GROUPS).map(k => ({ key: k, label: PRICE_GROUPS[k].label }));
+          return json({ steps: normSteps(ps.steps), rev: ps.rev || 0, log: (ps.log || []).slice(-20), can_undo: Array.isArray(un.stack) && un.stack.length > 0, groups }, 200, {}, request);
         }
         if (sub === 'products/price-adjust' && request.method === 'POST') {
           if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const b = await request.json();
           const P = pctToHundredths(b.pct);
-          if (P === null) return json({ error: 'bad_percent' }, 400, {}, request);
-          const rows = await sql`
-            SELECT pp.product_id, pp.size_ml, pp.tier, pp.price_egp, p.name_ar
-            FROM product_prices pp JOIN products p ON p.id = pp.product_id
-            WHERE p.deleted_at IS NULL AND pp.price_egp > 0
-            ORDER BY p.slug, pp.size_ml, pp.tier`;
-          const plan = rows.map(r => ({ ...r, nw: adjustPrice(r.price_egp, P) })).filter(r => r.nw !== r.price_egp);
-          const products = new Set(plan.map(r => String(r.product_id))).size;
+          if (P === null || P === 0) return json({ error: 'bad_percent' }, 400, {}, request);
+          const cat = String(b.cat || 'all');
+          if (!PRICE_GROUPS[cat]) return json({ error: 'bad_category' }, 400, {}, request);
+          const touchesDb = cat === 'all' || cat === 'bottles';
+          let rows = [], plan = [], products = 0;
+          if (touchesDb) {
+            rows = await sql`
+              SELECT pp.product_id, pp.size_ml, pp.tier, pp.price_egp, p.name_ar
+              FROM product_prices pp JOIN products p ON p.id = pp.product_id
+              WHERE p.deleted_at IS NULL AND pp.price_egp > 0
+              ORDER BY p.slug, pp.size_ml, pp.tier`;
+            plan = rows.map(r => ({ ...r, nw: adjustPrice(r.price_egp, P) })).filter(r => r.nw !== r.price_egp);
+            products = new Set(plan.map(r => String(r.product_id))).size;
+          }
+          const fkeys = cat === 'all' ? Object.keys(PRICE_GROUPS).filter(k => PRICE_GROUPS[k].sample) : (PRICE_GROUPS[cat].sample ? [cat] : []);
           if (b.confirm !== true) {
             const seen = new Set(), sample = [];
-            for (const r of plan) { if (seen.has(r.product_id)) continue; seen.add(r.product_id); sample.push({ name: r.name_ar, size_ml: r.size_ml, tier: r.tier, old: r.price_egp, new: r.nw }); if (sample.length >= 8) break; }
-            return json({ dry_run: true, pct: P / 100, products, prices: plan.length, sample }, 200, {}, request);
+            for (const r of plan) { if (seen.has(r.product_id)) continue; seen.add(r.product_id); sample.push({ group: PRICE_GROUPS.bottles.label, name: r.name_ar + ' ' + r.size_ml + ' مل (' + (r.tier === 'lux' ? 'فخم' : 'عادي') + ')', old: r.price_egp, new: r.nw }); if (sample.length >= 6) break; }
+            for (const k of fkeys) for (const [nm, old] of PRICE_GROUPS[k].sample.slice(0, cat === 'all' ? 1 : 3)) sample.push({ group: PRICE_GROUPS[k].label, name: nm, old, new: adjustPrice(old, P) });
+            return json({ dry_run: true, pct: P / 100, cat, cat_label: PRICE_GROUPS[cat].label, products, prices: plan.length, formula_groups: fkeys.map(k => PRICE_GROUPS[k].label), sample }, 200, {}, request);
           }
-          if (b.expect_prices !== plan.length || b.expect_products !== products) return json({ error: 'preview_changed', prices: plan.length, products }, 409, {}, request);
-          if (!plan.length) return json({ error: 'nothing_to_change' }, 400, {}, request);
+          if (touchesDb && (b.expect_prices !== plan.length || b.expect_products !== products)) return json({ error: 'preview_changed', prices: plan.length, products }, 409, {}, request);
+          if (touchesDb && !plan.length && !fkeys.length) return json({ error: 'nothing_to_change' }, 400, {}, request);
           const ps = await setting(sql, 'price_steps', {});
-          const steps = Array.isArray(ps.steps) ? ps.steps : [];
+          const steps = normSteps(ps.steps);
           if (steps.length >= 50) return json({ error: 'too_many_steps' }, 400, {}, request);
           const un = await setting(sql, 'price_undo', {});
           const stack = (Array.isArray(un.stack) ? un.stack : []).slice(-4);
-          stack.push({ rev: (ps.rev || 0) + 1, at: new Date().toISOString(), rows: rows.map(r => [r.product_id, r.size_ml, r.tier, r.price_egp]) });
+          stack.push({ rev: (ps.rev || 0) + 1, at: new Date().toISOString(), rows: touchesDb ? rows.map(r => [r.product_id, r.size_ml, r.tier, r.price_egp]) : [] });
           await sql`INSERT INTO store_settings (key, value, updated_at) VALUES ('price_undo', ${{ stack }}, now())
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
-          await sql`UPDATE product_prices pp
-                    SET price_egp = GREATEST(5, CEIL(pp.price_egp * ${10000 + P}::numeric / 50000) * 5)::int
-                    FROM products p
-                    WHERE p.id = pp.product_id AND p.deleted_at IS NULL AND pp.price_egp > 0`;
+          if (touchesDb) {
+            await sql`UPDATE product_prices pp
+                      SET price_egp = GREATEST(5, CEIL(pp.price_egp * ${10000 + P}::numeric / 50000) * 5)::int
+                      FROM products p
+                      WHERE p.id = pp.product_id AND p.deleted_at IS NULL AND pp.price_egp > 0`;
+          }
           const log = (Array.isArray(ps.log) ? ps.log : []).slice(-49);
-          log.push({ pct: P / 100, at: new Date().toISOString(), by: sess.email || uid, products, prices: plan.length, action: 'apply' });
-          const next = { steps: steps.concat([P]), rev: (ps.rev || 0) + 1, log };
+          log.push({ pct: P / 100, cat, at: new Date().toISOString(), by: sess.email || uid, products, prices: plan.length, action: 'apply' });
+          const next = { steps: steps.concat([{ c: cat, p: P }]), rev: (ps.rev || 0) + 1, log };
           await sql`INSERT INTO store_settings (key, value, updated_at) VALUES ('price_steps', ${next}, now())
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
-          await audit(sql, uid, 'price_adjust', { pct: P / 100, products, prices: plan.length, rev: next.rev }, request);
-          return json({ ok: true, pct: P / 100, products, prices: plan.length, rev: next.rev }, 200, {}, request);
+          await audit(sql, uid, 'price_adjust', { pct: P / 100, cat, products, prices: plan.length, rev: next.rev }, request);
+          return json({ ok: true, pct: P / 100, cat, products, prices: plan.length, rev: next.rev }, 200, {}, request);
         }
         if (sub === 'products/price-adjust/undo' && request.method === 'POST') {
           if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const b = await request.json();
           if (b.confirm !== true) return json({ error: 'confirm_required' }, 400, {}, request);
           const ps = await setting(sql, 'price_steps', {});
-          const steps = Array.isArray(ps.steps) ? ps.steps : [];
+          const steps = normSteps(ps.steps);
           const un = await setting(sql, 'price_undo', {});
           const stack = Array.isArray(un.stack) ? un.stack : [];
           if (!steps.length || !stack.length) return json({ error: 'nothing_to_undo' }, 400, {}, request);
           const snap = stack[stack.length - 1];
           if (snap.rev !== ps.rev) return json({ error: 'snapshot_mismatch' }, 409, {}, request);
-          const data = JSON.stringify(snap.rows.map(r => ({ pid: r[0], sz: r[1], tr: r[2], pr: r[3] })));
-          await sql`UPDATE product_prices pp SET price_egp = r.pr
-                    FROM jsonb_to_recordset((${data}::text)::jsonb) AS r(pid uuid, sz int, tr text, pr int)
-                    WHERE pp.product_id = r.pid AND pp.size_ml = r.sz AND pp.tier = r.tr`;
+          if (snap.rows.length) {
+            const data = JSON.stringify(snap.rows.map(r => ({ pid: r[0], sz: r[1], tr: r[2], pr: r[3] })));
+            await sql`UPDATE product_prices pp SET price_egp = r.pr
+                      FROM jsonb_to_recordset((${data}::text)::jsonb) AS r(pid uuid, sz int, tr text, pr int)
+                      WHERE pp.product_id = r.pid AND pp.size_ml = r.sz AND pp.tier = r.tr`;
+          }
+          const last = steps[steps.length - 1];
           const log = (Array.isArray(ps.log) ? ps.log : []).slice(-49);
-          log.push({ pct: steps[steps.length - 1] / 100, at: new Date().toISOString(), by: sess.email || uid, action: 'undo' });
+          log.push({ pct: last.p / 100, cat: last.c, at: new Date().toISOString(), by: sess.email || uid, action: 'undo' });
           const next = { steps: steps.slice(0, -1), rev: (ps.rev || 0) + 1, log };
           await sql`INSERT INTO store_settings (key, value, updated_at) VALUES ('price_steps', ${next}, now())
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
@@ -593,7 +607,7 @@ const handler = {
           if (rest.length) rest[rest.length - 1].rev = next.rev;
           await sql`INSERT INTO store_settings (key, value, updated_at) VALUES ('price_undo', ${{ stack: rest }}, now())
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
-          await audit(sql, uid, 'price_adjust_undo', { undone_pct: steps[steps.length - 1] / 100, rev: next.rev }, request);
+          await audit(sql, uid, 'price_adjust_undo', { undone_pct: last.p / 100, cat: last.c, rev: next.rev }, request);
           return json({ ok: true, steps: next.steps, rev: next.rev }, 200, {}, request);
         }
 

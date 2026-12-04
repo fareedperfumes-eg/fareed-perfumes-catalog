@@ -535,7 +535,7 @@ const handler = {
           const P = pctToHundredths(b.pct);
           if (P === null) return json({ error: 'bad_percent' }, 400, {}, request);
           const rows = await sql`
-            SELECT pp.product_id, pp.size_ml, pp.tier, pp.price_egp, pp.range_max_egp, p.name_ar
+            SELECT pp.product_id, pp.size_ml, pp.tier, pp.price_egp, p.name_ar
             FROM product_prices pp JOIN products p ON p.id = pp.product_id
             WHERE p.deleted_at IS NULL AND pp.price_egp > 0
             ORDER BY p.slug, pp.size_ml, pp.tier`;
@@ -553,13 +553,11 @@ const handler = {
           if (steps.length >= 50) return json({ error: 'too_many_steps' }, 400, {}, request);
           const un = await setting(sql, 'price_undo', {});
           const stack = (Array.isArray(un.stack) ? un.stack : []).slice(-4);
-          stack.push({ rev: (ps.rev || 0) + 1, at: new Date().toISOString(), rows: rows.map(r => [r.product_id, r.size_ml, r.tier, r.price_egp, r.range_max_egp]) });
+          stack.push({ rev: (ps.rev || 0) + 1, at: new Date().toISOString(), rows: rows.map(r => [r.product_id, r.size_ml, r.tier, r.price_egp]) });
           await sql`INSERT INTO store_settings (key, value, updated_at) VALUES ('price_undo', ${{ stack }}, now())
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
           await sql`UPDATE product_prices pp
-                    SET price_egp = GREATEST(5, CEIL(pp.price_egp * ${10000 + P}::numeric / 50000) * 5)::int,
-                        range_max_egp = CASE WHEN pp.range_max_egp IS NULL THEN NULL
-                          ELSE GREATEST(GREATEST(5, CEIL(pp.price_egp * ${10000 + P}::numeric / 50000) * 5), CEIL(pp.range_max_egp * ${10000 + P}::numeric / 50000) * 5)::int END
+                    SET price_egp = GREATEST(5, CEIL(pp.price_egp * ${10000 + P}::numeric / 50000) * 5)::int
                     FROM products p
                     WHERE p.id = pp.product_id AND p.deleted_at IS NULL AND pp.price_egp > 0`;
           const log = (Array.isArray(ps.log) ? ps.log : []).slice(-49);
@@ -581,9 +579,9 @@ const handler = {
           if (!steps.length || !stack.length) return json({ error: 'nothing_to_undo' }, 400, {}, request);
           const snap = stack[stack.length - 1];
           if (snap.rev !== ps.rev) return json({ error: 'snapshot_mismatch' }, 409, {}, request);
-          const data = JSON.stringify(snap.rows.map(r => ({ pid: r[0], sz: r[1], tr: r[2], pr: r[3], rg: r[4] })));
-          await sql`UPDATE product_prices pp SET price_egp = r.pr, range_max_egp = r.rg
-                    FROM jsonb_to_recordset(${data}::jsonb) AS r(pid uuid, sz int, tr text, pr int, rg int)
+          const data = JSON.stringify(snap.rows.map(r => ({ pid: r[0], sz: r[1], tr: r[2], pr: r[3] })));
+          await sql`UPDATE product_prices pp SET price_egp = r.pr
+                    FROM jsonb_to_recordset((${data}::text)::jsonb) AS r(pid uuid, sz int, tr text, pr int)
                     WHERE pp.product_id = r.pid AND pp.size_ml = r.sz AND pp.tier = r.tr`;
           const log = (Array.isArray(ps.log) ? ps.log : []).slice(-49);
           log.push({ pct: steps[steps.length - 1] / 100, at: new Date().toISOString(), by: sess.email || uid, action: 'undo' });

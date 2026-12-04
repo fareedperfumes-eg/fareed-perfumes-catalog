@@ -21,8 +21,9 @@ window.PADJ=function(n){n=+n;if(!(n>0))return n;for(var i=0;i<S.length;i++)n=Mat
 window.PADJ_D=function(D){if(!S.length)return 0;D.forEach(function(it){Object.keys(it.p||{}).forEach(function(z){it.p[z]=it.p[z].map(function(v){return String(v).replace(/\d+/g,function(m){return window.PADJ(+m)})})})});return 0};
 try{fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/store/price-steps',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(!j||!Array.isArray(j.steps))return;var st=j.steps.filter(Number.isInteger),rv=+j.rev||0;
- if(rv===R&&JSON.stringify(st)===JSON.stringify(S))return;
+ var same=JSON.stringify(st)===JSON.stringify(S);if(same&&rv===R)return;
  localStorage.setItem('fp_padj',JSON.stringify({steps:st,rev:rv}));
+ if(same)return;
  var k='fp_padj_rl';if(sessionStorage.getItem(k)===String(rv))return;sessionStorage.setItem(k,String(rv));location.reload()}).catch(function(){})}catch(e){}})();</script>
 <script>try{var L=localStorage.getItem('fp_lang');if(L==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
 <link rel="preload" as="image" href="assets/img/b62acaa8dc.webp" fetchpriority="high"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">

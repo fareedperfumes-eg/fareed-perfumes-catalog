@@ -21,6 +21,7 @@ page = '''<!doctype html>
 <title>قصتنا | فريد للعطور</title>
 <meta name="description" content="فريد بيت عطور من الزقازيق: عطور مركزة 30%%، زجاج محفور عليه اسم فريد، وتوصيل لكل المحافظات.">
 <link rel="canonical" href="%(b)sstory.html">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="قصتنا | فريد للعطور"><meta property="og:image" content="%(b)s%(img)s"><meta property="og:url" content="%(b)sstory.html">
 <script type="application/ld+json">%(ld)s</script>
 <style>body{margin:0;background:#0d0b06;color:#F4EFE6;font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;line-height:1.95}main{max-width:680px;margin:0 auto;padding:20px 18px 48px}

@@ -38,3 +38,10 @@ Every publish is a commit on main and the branch fareed-3-tone, plus a zip in th
 
 ## Order
 0 audit (this file) · 1 backup and data protection (done per push) · 2 design tokens and motion (existing, reduced-motion honored) · 3 home and navigation · 4 catalog and product page · 5 finder · 6 cart and checkout review · 7 promotions (staged) · 8 accounts and reviews (staged) · 9 admin additions (staged) · 10 SEO, accessibility, analytics · 11 regression and deploy.
+
+## Staged backend (NOT deployed, NOT applied to any database)
+- `worker/src/pricing.js`: pure helpers (bulk price plan, promotion eligibility and discount). Tests: `node tests/pricing.test.js` (17 pass).
+- `worker/src/index.js`: new owner-only `POST /api/admin/products/bulk-price` (percent or fixed, round up to 5, optional gender/family/product filter). Default is a dry run that returns a count and a sample. It writes only when the body has `confirm:true`, and logs to the audit log. It changes `product_prices` in the database only; the static site prices come from the catalog snapshot, so the site does not change until a snapshot is regenerated.
+- `worker/migrations/005_promotions.sql`: `promotions` table, created inactive by default. Not wired into orders yet: server-side promotion pricing in `/api/orders` is the next step and needs review.
+- Already live in the worker before this work: server-validated coupons (dates, min subtotal, max uses), review moderation, loyalty rules, shipping fees, customers, reports, audit log.
+Deploy order (morning, by the owner or with review): run migration 005, `wrangler deploy`, test the dry run from the admin, then decide whether to wire promotions into `/api/orders`.

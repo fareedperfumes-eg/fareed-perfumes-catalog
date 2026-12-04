@@ -5,6 +5,7 @@
 import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
 import { syncFeed, searchSupplyOils } from './feed.js';
+import { planBulkPrice } from './pricing.js';
 
 const CORS_ORIGINS = new Set([
   'https://fareedperfumes-eg.github.io',
@@ -471,6 +472,28 @@ export default {
           await sql`UPDATE products SET active = false, deleted_at = now() WHERE id = ${id}`;
           await audit(sql, uid, 'product_archive', { id }, request);
           return json({ ok: true });
+        }
+
+        // bulk price update (owner only). Default is a dry run: nothing is written without confirm:true.
+        if (sub === 'products/bulk-price' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner only' }, 403, {}, request);
+          const b = await request.json();
+          const rows = await sql`
+            SELECT pp.product_id AS id_pp, pp.product_id, pp.size_ml, pp.tier, pp.price_egp, p.gender, p.family
+            FROM product_prices pp JOIN products p ON p.id = pp.product_id
+            WHERE p.active = true AND p.deleted_at IS NULL`;
+          const pick = rows.filter(r =>
+            (!b.gender || r.gender === b.gender) && (!b.family || r.family === b.family) &&
+            (!Array.isArray(b.product_ids) || !b.product_ids.length || b.product_ids.includes(String(r.product_id))))
+            .map(r => ({ id: r.product_id + ':' + r.size_ml + ':' + r.tier, product_id: r.product_id, size_ml: r.size_ml, tier: r.tier, price_egp: r.price_egp }));
+          const plan = planBulkPrice(pick, { mode: b.mode, amount: b.amount });
+          if (!plan.ok) return json({ error: plan.error }, 400, {}, request);
+          if (b.confirm !== true) return json({ dry_run: true, count: plan.changes.length, sample: plan.changes.slice(0, 20) }, 200, {}, request);
+          for (const c of plan.changes) {
+            await sql`UPDATE product_prices SET price_egp = ${c.new} WHERE product_id = ${c.product_id} AND size_ml = ${c.size_ml} AND tier = ${c.tier}`;
+          }
+          await audit(sql, uid, 'bulk_price_update', { mode: b.mode, amount: b.amount, count: plan.changes.length, before: plan.changes.slice(0, 200).map(c => [c.product_id, c.size_ml, c.tier, c.old]) }, request);
+          return json({ ok: true, applied: plan.changes.length }, 200, {}, request);
         }
 
         // orders

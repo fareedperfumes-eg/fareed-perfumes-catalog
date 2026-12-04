@@ -1,0 +1,27 @@
+// node tests/pricing.test.js — pure-function tests for the staged admin price and promotion helpers.
+import { planBulkPrice, promoApplies, promoDiscount, roundUp5 } from '../worker/src/pricing.js';
+let pass = 0, fail = 0;
+const ok = (n, c) => { if (c) pass++; else { fail++; console.log('FAIL', n); } };
+ok('roundUp5', roundUp5(101) === 105 && roundUp5(100) === 100);
+const rows = [{ id: 1, price_egp: 100 }, { id: 2, price_egp: 130 }, { id: 3, price_egp: 0 }];
+let r = planBulkPrice(rows, { mode: 'percent', amount: 10 });
+ok('pct +10', r.ok && r.changes.length === 2 && r.changes[0].new === 110 && r.changes[1].new === 145);
+r = planBulkPrice(rows, { mode: 'fixed', amount: -10 });
+ok('fixed -10', r.ok && r.changes[0].new === 90 && r.changes[1].new === 120);
+ok('skips unpriced', !r.changes.some(c => c.id === 3));
+ok('rejects zero', !planBulkPrice(rows, { mode: 'percent', amount: 0 }).ok);
+ok('rejects huge', !planBulkPrice(rows, { mode: 'percent', amount: 1000 }).ok);
+ok('rejects bad mode', !planBulkPrice(rows, { mode: 'x', amount: 5 }).ok);
+ok('floor 5', planBulkPrice([{ id: 1, price_egp: 10 }], { mode: 'fixed', amount: -9 }).changes[0].new === 5);
+const p = { active: true, kind: 'percent', value: 10, min_subtotal_egp: 200, max_uses: 2 };
+ok('inactive never applies', !promoApplies({ ...p, active: false }, { subtotal: 500 }));
+ok('applies', promoApplies(p, { subtotal: 500, usedCount: 1 }));
+ok('min subtotal', !promoApplies(p, { subtotal: 100 }));
+ok('usage limit', !promoApplies(p, { subtotal: 500, usedCount: 2 }));
+ok('not started', !promoApplies({ ...p, starts_at: '2999-01-01' }, { subtotal: 500 }));
+ok('ended', !promoApplies({ ...p, ends_at: '2000-01-01' }, { subtotal: 500 }));
+ok('product rule', !promoApplies({ ...p, product_ids: ['a'] }, { subtotal: 500, productIds: ['b'] }) && promoApplies({ ...p, product_ids: ['a'] }, { subtotal: 500, productIds: ['a'] }));
+ok('discount pct', promoDiscount(p, 300) === 30);
+ok('discount capped', promoDiscount({ kind: 'fixed', value: 999 }, 300) === 300);
+console.log(`pricing: ${pass} pass, ${fail} fail`);
+process.exit(fail ? 1 : 0);

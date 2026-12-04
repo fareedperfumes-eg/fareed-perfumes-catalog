@@ -1728,7 +1728,7 @@ try{
 <script>(function(){var h=document.getElementById("hbg");if(!h||h.children.length<2)return;var k=0,n=h.children.length,hd=document.getElementById("home"),t;
 var c=document.createElement("div");c.className="hctl";var ds=[],cn=null;
 function go(i){h.children[k].classList.remove("on");if(ds.length){ds[k].classList.remove("on");ds[k].removeAttribute("aria-current")}k=(i+n)%n;h.children[k].classList.add("on");if(ds.length){ds[k].classList.add("on");ds[k].setAttribute("aria-current","true")}if(cn)cn.textContent=(k+1)+" / "+n}
-function rs(){clearInterval(t);t=setInterval(function(){go(k+1)},7000)}
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,HP=false;function rs(){clearInterval(t);if(RM)return;t=setInterval(function(){if(!HP&&!document.hidden)go(k+1)},7000)}hd.addEventListener("mouseenter",function(){HP=true});hd.addEventListener("mouseleave",function(){HP=false});hd.addEventListener("focusin",function(){HP=true});hd.addEventListener("focusout",function(){HP=false});
 function mk(cl,tx,lb,d){var b=document.createElement("button");b.type="button";b.className=cl;b.textContent=tx;b.setAttribute("aria-label",lb);b.onclick=function(){go(k+d);rs()};return b}
 if(n<=8){for(var i=0;i<n;i++){(function(i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","صورة "+(i+1));b.innerHTML="<i></i>";b.onclick=function(){go(i);rs()};ds.push(b);c.appendChild(b)})(i)}
 ds[0].classList.add("on");ds[0].setAttribute("aria-current","true")}

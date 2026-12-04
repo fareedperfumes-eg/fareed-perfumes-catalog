@@ -80,11 +80,11 @@ ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/
     "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['مارشيملو',5000]","['اكسيريوس',5000]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
    && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===134);
 ok('COD requires shipping-fee deposit (his 53356940): order on WhatsApp first, exact fee + reference confirmed there, THEN transfer via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm, never asks to pay an unknown amount',
-   ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','باقي المبلغ تدفعه كاش عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على','متحوّلش قبل ما توصلك قيمة الشحن المؤكدة','رقم مرجع لطلبك','الأول ابعت طلبك على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
+   ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','ويُدفع باقي المبلغ نقدًا عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على','لا تحوّل قبل أن تصلك قيمة الشحن المؤكدة','رقم مرجعي لطلبك','أرسل طلبك أولًا على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
    && !/visa|فيزا|paymob|باي موب/i.test(html));
 ok('manual wallet payments: InstaPay (his verbatim link/handle/QR) + Vodafone Cash 01064690927 + COD, never auto-confirm, no card UI',
    ['ipn.eg/S/salaheldin00/instapay/6n2LJU','salaheldin00@instapay','assets/img/instapay-qr.webp','01064690927',
-    'كاش عند الاستلام','data-pm="instapay"','data-pm="vcash"','data-pm="cod"','id="payd"','التأكيد بيتم يدويًا بعد مراجعة التحويل'].every(x=>html.includes(x))
+    'كاش عند الاستلام','data-pm="instapay"','data-pm="vcash"','data-pm="cod"','id="payd"','يتم التأكيد يدويًا بعد مراجعة التحويل'].every(x=>html.includes(x))
    && fs.existsSync('assets/img/instapay-qr.webp')
    && !/visa|فيزا|paymob|باي موب/i.test(html)
    && !html.includes('01064690927')===false && html.indexOf('01064690927')>0
@@ -99,7 +99,7 @@ ok('no price-TBD / ask-WhatsApp labels left in oils flows', !html.includes('ال
 ok('priced custom cart lines (unit price stored, rendered, totalled, range-aware)',
    html.includes('function addCm(cn,img,pr,rg)') && html.includes('if(l.m)return l.pr|0')
    && html.includes('{m:1,cn:cn,img:img,pr:pr,rg:rg|0,q:1}') && html.includes('return l.m?l.rg:'));
-ok('oils EN translations for new order UI', ["'اختار الزيت'","'اختار التولة'","'اختار العطر'","'اختار الحجم'","'برفيوم'","'زيت خام'","'لون البخاخ'","'السعر:'","'يبدأ من:'"].every(k=>html.includes(k)));
+ok('oils EN translations for new order UI', ["'اختر الزيت'","'اختر التولة'","'اختر العطر'","'اختر الحجم'","'برفيوم'","'زيت خام'","'لون البخاخ'","'السعر:'","'يبدأ من:'"].every(k=>html.includes(k)));
 ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يتعبّى بالعطر اللي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
 const b6=['b623c38dee','b62acaa8dc','b640c5b0a7','b69d36d6e5','b6a8afca78','b6a9c2e662','b6ccb5ef1e','b6e7dfde90','b6ed910014'];
 ok('all 9 batch-6 oils photos referenced + on disk', b6.every(x=>html.includes('assets/img/'+x+'.webp') && fs.existsSync(path.join(root,'assets/img',x+'.webp'))));
@@ -133,7 +133,7 @@ ok('modal shows family line', html.includes("<b>العائلة:</b> '+(FL[it.f]"
 ok('modal quantity stepper', html.includes('id="qm"')&&html.includes('id="qp"')&&html.includes('id="qv"'));
 ok('addC accepts quantity and shape', html.includes('function addC(i,s,t,q,h)'));
 ok('similar products block', html.includes('id="simr"')&&html.includes('عطور مشابهة من نفس العائلة'));
-ok('empty state suggests clearing filters', html.includes('مفيش نتائج مطابقة. جرّب تمسح بعض الفلاتر.'));
+ok('empty state suggests clearing filters', html.includes('لا توجد نتائج مطابقة. جرّب مسح بعض الفلاتر.'));
 
 // v12.4a: batch 4a (coupons + Fareed AI)
 ok('coupon engine present', html.includes('var COUPONS=[]')&&html.includes('function cpFind')&&html.includes('function cpOff'));
@@ -190,7 +190,7 @@ ok('slug map built from live catalog by Arabic name', html.includes("NM[p.name_a
 ok('all 5 analytics kinds wired', ['visit','product_view','add_to_cart','search','cart_abandon'].every(k=>html.includes("'"+k+"'")));
 ok('analytics beacon prefers sendBeacon', html.includes('navigator.sendBeacon'));
 ok('reviews GET+POST hit per-product endpoint', html.includes("'/api/products/'+encodeURIComponent(slug)+'/reviews'"));
-ok('review submit requires a star rating', html.includes('اختار عدد النجوم الأول'));
+ok('review submit requires a star rating', html.includes('اختر عدد النجوم الأول'));
 ok('review success message says moderation', html.includes('هيظهر بعد المراجعة'));
 ok('cart_abandon suppressed after WhatsApp order send', html.includes("id==='rsend'||id==='omwa'"));
 ok('no secrets in storefront overlay', !/password|token|secret/i.test(html.split('v12.9: storefront reviews')[1]||''));

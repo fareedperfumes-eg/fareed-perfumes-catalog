@@ -65,7 +65,7 @@ ok('cart total = unit x qty incl. shape surcharge + custom lines', tot===expect,
 // ---- 4. WhatsApp order path ----
 ok('WhatsApp order line is the verified store number', v2.ph==='201121025926' && html.includes('function wa(t){return"https://wa.me/"+PH'));
 ok('order message carries ref, items, total, payment method', html.includes("t+='رقم الطلب: '+ref+'\\n'") && html.includes('الإجمالي: ') && html.includes('طريقة الدفع: '));
-ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('متحوّلش قبل ما توصلك قيمة الشحن المؤكدة') && fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee'));
+ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('لا تحوّل قبل أن تصلك قيمة الشحن المؤكدة') && fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee'));
 
 // ---- 5. admin/auth/roles live-shape checks (worker) ----
 const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');

@@ -23,12 +23,31 @@ P = [
   'تتم الطلبات عبر واتساب وتخضع لسياسة خصوصية واتساب.',
   'إذا وافقت من اللافتة، نستخدم إحصائيات زيارات مجهولة من Cloudflare Web Analytics دون ملفات تعريف ارتباط ودون تتبع لأي شخص. وإذا رفضت فلا يُحمَّل أي إحصاء خارجي، ويمكنك تغيير رأيك بمسح بيانات الموقع من المتصفح.',
   'الموقع مستضاف على GitHub Pages.'])]
+EN = {
+ 'shipping': ('Shipping and delivery', [
+  'We deliver to every governorate in Egypt via Egypt Post, and your order arrives within 3 working days, God willing.',
+  'Shipping fees vary by governorate (shipping via Egypt Post). We confirm them with you on WhatsApp before you confirm the order, so there are no surprises.']),
+ 'payment': ('Payment policy', [
+  'Orders are placed on WhatsApp at 01121025926. Send your order from the cart and we will contact you to confirm it.',
+  'Available payment methods: cash on delivery, Vodafone Cash, or InstaPay.',
+  'Cash on delivery requires a down payment of 50% of the order value.',
+  'We reply daily from 10 AM to 11 PM.',
+  'The website itself does not receive any payments.']),
+ 'returns': ('Exchange and returns', [
+  'There are no exchanges or returns.',
+  'Please review your order carefully before confirming. If you have any question about a perfume, message us on WhatsApp before ordering.']),
+ 'privacy': ('Privacy policy', [
+  'This website does not create accounts and does not collect personal data on any server.',
+  'Your cart, favourites, preferences and the shipping details you type are stored on your device only, and you can clear them from the cart.',
+  "Orders are placed on WhatsApp and are subject to WhatsApp's privacy policy.",
+  'If you agree in the banner, we use anonymous visit statistics from Cloudflare Web Analytics, with no cookies and no tracking of any person. If you decline, no external statistics are loaded, and you can change your mind by clearing the site data in your browser.',
+  'The website is hosted on GitHub Pages.'])}
 e = lambda s: H.escape(s, quote=True)
 os.makedirs(os.path.join(root, 'policies'), exist_ok=True)
 nav = ''.join('<a href="%s.html"%s>%s</a>' % (k, '%s', t) for k, t, _ in P)
 for k, t, ps in P:
-    links = ''.join('<a href="%s.html"%s>%s</a>' % (k2, ' aria-current="page"' if k2 == k else '', t2) for k2, t2, _ in P)
-    body = ''.join('<p>%s</p>' % e(x) for x in ps)
+    links = ''.join('<a href="%s.html"%s data-en="%s">%s</a>' % (k2, ' aria-current="page"' if k2 == k else '', e(EN[k2][0]), t2) for k2, t2, _ in P)
+    body = ''.join('<p data-en="%s">%s</p>' % (e(EN[k][1][i]), e(x)) for i, x in enumerate(ps))
     d = ps[0]
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'WebPage', 'name': t + ' | فريد للعطور', 'url': BASE + 'policies/%s.html' % k, 'inLanguage': 'ar'}, ensure_ascii=False)
     page = '''<!doctype html>
@@ -42,10 +61,10 @@ for k, t, ps in P:
 h1{font-size:28px;font-weight:700;margin:18px 0 10px;color:#E8D5A3}p{margin:12px 0;font-size:18px;font-weight:500;color:#F7F2E8}a{color:#C9A96A}a:focus-visible{outline:2px solid #C9A96A;outline-offset:3px}
 nav{display:flex;flex-wrap:wrap;gap:10px 18px;margin:26px 0;padding-top:16px;border-top:1px solid rgba(201,169,106,.25)}nav a[aria-current]{color:#F4EFE6;font-weight:700;text-decoration:none}
 .btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none}</style></head>
-<body><main><p><a href="../">&rarr; فريد للعطور</a></p><h1>%(t)s</h1>%(body)s
-<a class="btn" href="https://wa.me/201121025926">اسأل على واتساب</a>
-<nav aria-label="السياسات">%(links)s</nav></main></body></html>
-''' % dict(t=e(t), d=e(d), u=BASE + 'policies/%s.html' % k, b=BASE, ld=ld.replace('</', '<\\/'), body=body, links=links)
+<body><main><p><a href="../" data-en="&larr; Fareed Perfumes">&rarr; فريد للعطور</a></p><h1 data-en="%(ten)s">%(t)s</h1>%(body)s
+<a class="btn" href="https://wa.me/201121025926" data-en="Ask on WhatsApp">اسأل على واتساب</a>
+<nav aria-label="السياسات" data-enl="Policies">%(links)s</nav></main><script>try{if(localStorage.getItem("fp_lang")==="en"){var h=document.documentElement;h.lang="en";h.dir="ltr";[].forEach.call(document.querySelectorAll("[data-en]"),function(e){e.textContent=e.getAttribute("data-en")});var n=document.querySelector("nav");if(n)n.setAttribute("aria-label",n.getAttribute("data-enl"));document.title="%(ten)s | Fareed Perfumes"}}catch(e){}</script></body></html>
+''' % dict(t=e(t), ten=e(EN[k][0]), d=e(d), u=BASE + 'policies/%s.html' % k, b=BASE, ld=ld.replace('</', '<\\/'), body=body, links=links)
     open(os.path.join(root, 'policies', k + '.html'), 'w', encoding='utf8').write(page)
 sm = open(os.path.join(root, 'sitemap.xml'), encoding='utf8').read()
 sm = re.sub(r'\s*<url>\s*<loc>[^<]*/policies/[a-z]+\.html</loc>.*?</url>', '', sm, flags=re.S)

@@ -56,7 +56,7 @@ img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1p
 <body><main><p><a class="l" href="../">&rarr; فريد للعطور</a></p>
 <img class="h" src="../%(im)s" alt="%(t)s"><h1>%(t)s</h1>%(rows)s%(price)s
 <a class="btn a" href="../#p=%(n)d">افتح في المتجر واطلب</a><a class="btn w" href="%(wa)s">اسأل على واتساب</a>
-<h2>عطور من نفس العائلة</h2><div class="rel">%(rel)s</div></main></body></html>
+<h2>عطور من نفس العائلة</h2><div class="rel">%(rel)s</div></main><script>try{if(localStorage.getItem("fp_lang")==="en")location.replace("../#p=%(n)d")}catch(e){}</script></body></html>
 ''' % dict(t=e(it['n']), d=e(desc), u=BASE + 'p/%d.html' % n, img=e(img), ld=json.dumps(ldj, ensure_ascii=False).replace('</', '<\\/'), im=e(it['im']), rows=rows, price=price, n=n, wa=e(wa), rel=relh)
     open(os.path.join(outdir, '%d.html' % n), 'w', encoding='utf8').write(page)
     urls.append(BASE + 'p/%d.html' % n)

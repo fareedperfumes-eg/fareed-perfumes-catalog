@@ -61,8 +61,8 @@ ok('order section leads the shop: #oils right after hero, before #why',
 ok('order panes: برفيوم (fragrance->size->tier) + زيت خام (oil->tola) with live price',
    ['id="oper"','id="opsz"','id="otier"','id="oclr"','id="oilo"','id="obot"','id="prt1"','id="prt2"'].every(x=>html.includes(x))
    && (html.match(/class="btn oadd"/g)||[]).length===2 && html.includes('var TOILS=') && html.includes('var TBOT=') && html.includes('var KMAP='));
-ok('unified perfume size list (tester/card + bottles) with K-gated 20ml options',
-   html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['k20','كارت 20 مل (قلم)']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
+ok('unified perfume size list (tester + bottles, white-pen 20ml card removed by owner) with K-gated 20ml options',
+   html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
    && html.includes("if((z[0]=='k20'||z[0]=='s20'||z[0]=='t35'||z[0]=='t5')&&!k)return"));
 ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17 / فخم 5.83·7.5) + oil at concentration, K-gated',
    html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5)}')
@@ -354,6 +354,12 @@ ok('M7 seo basics intact (description, canonical, og, robots, sitemap)', html.in
 ok('M7 skip-to-content link + focus style', html.includes('<a class="skiplink" href="#list">') && html.includes('.skiplink:focus{top:12px}'));
 ok('M7 all dialogs carry role+aria-modal+label', ['md','ck','fq','pol'].every(id=>html.includes('id="'+id+'" role="dialog" aria-modal="true" aria-label=')) && html.includes('id="shv" role="dialog"') && html.includes('id="qz" role="dialog"'));
 ok('M7 visible focus states + lang/dir + policies present', html.includes(':focus-visible{outline:2px solid var(--g2)') && html.includes('<html lang="ar" dir="rtl"') && html.includes('الشحن والتوصيل') && html.includes('الاستبدال والاسترجاع') && html.includes('الخصوصية'));
+
+// EN mode: zero Arabic letters in UI text/attributes (images excluded)
+{const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'en_audit.js')],{encoding:'utf8'});
+ ok('EN audit: no Arabic UI text in EN mode'+(/SKIP/.test(r.stdout)?' (skipped, no chrome)':''), r.status===0);}
+ok('policy pages carry EN text', ['shipping','payment','returns','privacy'].every(k=>fs.readFileSync(path.join(root,'policies',k+'.html'),'utf8').includes('data-en=')));
+ok('product pages redirect EN visitors to the store', fs.readFileSync(path.join(root,'p','0.html'),'utf8').includes('location.replace'));
 // M8: run functional acceptance suite as part of the gate
 {const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'acceptance.js')],{encoding:'utf8'});
  const lines=(r.stdout||'').trim().split('\n');

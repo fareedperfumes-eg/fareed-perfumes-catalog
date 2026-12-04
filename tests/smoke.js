@@ -191,7 +191,7 @@ ok('all 5 analytics kinds wired', ['visit','product_view','add_to_cart','search'
 ok('analytics beacon prefers sendBeacon', html.includes('navigator.sendBeacon'));
 ok('reviews GET+POST hit per-product endpoint', html.includes("'/api/products/'+encodeURIComponent(slug)+'/reviews'"));
 ok('review submit requires a star rating', html.includes('اختر عدد النجوم الأول'));
-ok('review success message says moderation', html.includes('هيظهر بعد المراجعة'));
+ok('review success message says moderation', html.includes('سيظهر تقييمك بعد المراجعة'));
 ok('cart_abandon suppressed after WhatsApp order send', html.includes("id==='rsend'||id==='omwa'"));
 ok('no secrets in storefront overlay', !/password|token|secret/i.test(html.split('v12.9: storefront reviews')[1]||''));
 

@@ -1377,8 +1377,8 @@ document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
   var lbl=up?'ارجع لأول الصفحة':'انزل لآخر الصفحة';
   sd.setAttribute('aria-label',lbl);sd.title=lbl;
   sd.classList.toggle('up',up)}
- sd.onclick=function(){if(sd.classList.contains('up')){window.scrollTo({top:0,behavior:'smooth'})}else{var f=document.querySelector('footer');if(f)f.scrollIntoView({behavior:'smooth'})}};
- window.addEventListener('scroll',sdUpd,{passive:true});sdUpd();
+ sd.onclick=function(){if(sd.classList.contains('up')){window.scrollTo({top:0,behavior:'smooth'})}else{window.scrollTo({top:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),behavior:'smooth'})}};
+ window.addEventListener('scroll',sdUpd,{passive:true});window.addEventListener('resize',sdUpd);sdUpd();
 function isEn(){try{return (typeof LANG!=='undefined'&&LANG=='en')||localStorage.getItem('fp_lang')==='en'||new URLSearchParams(location.search).get('lang')==='en'}catch(e){return false}}
 function keysOf(it){var ks=[nz(it.n)];if(it.o)ks.push(nz(it.o));return ks}
 function applyOos(){
@@ -2615,7 +2615,7 @@ html[data-theme="dark"] .nt span.uxdc{color:#c9b98a;border-color:#6b5f3f}
 
 .hrow,.simr,.uxrvl,.uxnfl,.owlist{scrollbar-width:none}.hrow::-webkit-scrollbar,.simr::-webkit-scrollbar,.uxrvl::-webkit-scrollbar,.uxnfl::-webkit-scrollbar{display:none;height:0}
 .card .fv,.ph .fv{bottom:auto!important;top:8px;left:8px}
-@media(max-width:700px){.sdwn{display:none!important}.snd{width:32px;height:32px;font-size:14px;opacity:.5}}
+@media(max-width:700px){.snd{width:32px;height:32px;font-size:14px;opacity:.5}}
 #uwq{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(201,169,106,.45);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit}
 
 /* order buttons: one height/radius, primary gold, secondary outline, WhatsApp quiet green */

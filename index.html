@@ -2548,6 +2548,23 @@ var c=document.getElementById("clr");if(c)c.addEventListener("click",function(){
 .uxT .ck{background:linear-gradient(135deg,#C9A96A,#E8D5A3);color:#1b1710;border:0}
 .uxT button:focus-visible{outline:2px solid #E8D5A3;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.uxT{transition:none}}
+/* modal must be a solid surface; text over the poster gets a scrim */
+html[data-theme="dark"] #md .sp{background:#0d0b07!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="light"] #md .sp{background:#fffdf8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#md{background:rgba(5,4,2,.82)}
+#mdb .pc::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,6,3,.92) 0,rgba(8,6,3,.78) 30%,rgba(8,6,3,0) 50%,rgba(8,6,3,.1) 60%,rgba(8,6,3,.88) 100%)}
+#mdb .pc>*{position:relative;z-index:1}
+html[data-theme="dark"] #mdb .p2cta{background:#0d0b07!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:759px){#mdb{padding-bottom:6px}}
+#mdb .pc .bt{background:#0d0b07!important}
+#mdb .pc .nt span{background:#17130b!important}
+@media(max-width:759px){#md .sp{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}}
+.rvw.uxe>.omh,.rvw.uxe>#rvs{display:none}
+.rvw.uxc .rvf{display:none}
+.uxrl{display:block;margin:6px auto 4px;background:none;border:0;color:var(--g,#C9A96A);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:0 8px}
+.rvw.uxe{margin-top:6px;padding-top:0;border-top:0}
+html[data-theme="dark"] #mdb .pcn h4{color:#E8D5A3}
+html[data-theme="dark"] #mdb .pcn .or{color:#cfc6ad}
 #oms button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;line-height:1.25}
 #oms button i{font-style:normal;font-size:10.5px;font-weight:600;opacity:.82}
 .uxd{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;border:1px dashed #b8a97e;color:#8a7a52;font-size:12px;font-weight:600;background:transparent;vertical-align:middle}
@@ -2746,6 +2763,23 @@ if(typeof render==='function'){
     return v;
   };
 }
+
+/* ---- reviews: heading only when there are approved reviews; form behind a quiet link; CTA bar stays last ---- */
+function revTidy(){
+  var mdb=$('#mdb');if(!mdb)return;var w=$('#rvw',mdb);
+  if(w){
+    var box=$('#rvs',w),has=!!(box&&box.children.length&&!box.querySelector('.rve'));
+    w.classList.toggle('uxe',!has);
+    if(!w.getAttribute('data-uxr')){
+      w.setAttribute('data-uxr','1');w.classList.add('uxc');
+      var l=d.createElement('button');l.type='button';l.className='uxrl';l.textContent=EN()?'Write your review':'اكتب تقييمك';
+      l.onclick=function(){w.classList.remove('uxc');l.style.display='none';var t=$('#rvst button',w);if(t)try{t.focus()}catch(e){}};
+      w.insertBefore(l,$('.rvf',w));
+    }
+  }
+  var cta=$('.p2cta',mdb);if(cta&&mdb.lastElementChild!==cta)mdb.appendChild(cta);
+}
+if(window.MutationObserver){var mdbE=$('#mdb');if(mdbE)new MutationObserver(function(){try{revTidy()}catch(e){}}).observe(mdbE,{childList:true,subtree:true})}
 setTimeout(function(){try{cardDoc();drawRV()}catch(e){}},0);
 }catch(err){}})();
 </script>

@@ -36,6 +36,8 @@ export function adminHtml() {
   .stat b { display:block; font-size:26px; color:var(--gold); }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
   h3 { margin:6px 0 12px; }
+  /* respect the OS reduce-motion setting (nothing animates today; this guards anything added later) */
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>

@@ -40,7 +40,7 @@ for n, it in enumerate(D):
     if it.get('pe'): rows += '<p><b>شخصيته:</b> %s</p>' % e(it['pe'])
     rows += '<p><b>العائلة:</b> %s</p><p><b>التركيز:</b> 30%%</p>' % e(FL.get(it['f'], ''))
     price = '<p class="pr">يبدأ من <b>%s</b> ج.م (حسب الحجم)</p>' % low if low and low > 0 else '<p class="pr"><b>السعر قريبًا</b></p>'
-    wa = 'https://wa.me/%s?text=%s' % (PH, __import__('urllib.parse').parse.quote('أهلاً فريد للعطور، عايز أسأل عن ' + it['n']))
+    wa = 'https://wa.me/%s?text=%s' % (PH, __import__('urllib.parse').parse.quote('أهلاً فريد للعطور، أود الاستفسار عن ' + it['n']))
     page = '''<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(t)s | فريد للعطور</title>

@@ -100,7 +100,7 @@ ok('priced custom cart lines (unit price stored, rendered, totalled, range-aware
    html.includes('function addCm(cn,img,pr,rg)') && html.includes('if(l.m)return l.pr|0')
    && html.includes('{m:1,cn:cn,img:img,pr:pr,rg:rg|0,q:1}') && html.includes('return l.m?l.rg:'));
 ok('oils EN translations for new order UI', ["'اختر الزيت'","'اختر التولة'","'اختر العطر'","'اختر الحجم'","'برفيوم'","'زيت خام'","'لون البخاخ'","'السعر:'","'يبدأ من:'"].every(k=>html.includes(k)));
-ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يتعبّى بالعطر اللي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
+ok('oils EN translations present', ["'المسك والتولات'","'كارت 20 مل'","'بخاخ 20 مل عملي بألوان مختلفة — يُعبَّأ بالعطر الذي تختاره، ينفع هدية وينفع للاستخدام اليومي.'"].every(k=>html.includes(k)));
 const b6=['b623c38dee','b62acaa8dc','b640c5b0a7','b69d36d6e5','b6a8afca78','b6a9c2e662','b6ccb5ef1e','b6e7dfde90','b6ed910014'];
 ok('all 9 batch-6 oils photos referenced + on disk', b6.every(x=>html.includes('assets/img/'+x+'.webp') && fs.existsSync(path.join(root,'assets/img',x+'.webp'))));
 ok('no best-sellers section (no real sales data)', !html.includes('الأكثر مبيع'));
@@ -149,7 +149,7 @@ ok('bot budget intent', html.includes("if(k=='bud')"));
 ok('bot recommend intent + famRec', html.includes('function famRec'));
 ok('bot family explainer', html.includes("if(k=='fam')"));
 ok('bot size guidance', html.includes("if(k=='sz')"));
-ok('bot coupon answer honest', html.includes('مفيش أكواد معلنة دلوقتي'));
+ok('bot coupon answer honest', html.includes('لا توجد أكواد معلنة حاليًا'));
 ok('bot family quick buttons', html.includes('data-fam'));
 
 // v12.5: accessibility (WCAG 2.2 AA)

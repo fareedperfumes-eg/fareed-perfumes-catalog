@@ -302,7 +302,7 @@ ok('hero editorial headline + EN support line (spec copy)', html.includes('ال�
 ok('no bestsellers section (no real data yet)', !html.includes('id="best"') && !html.includes('bestrow'));
 ok('gift-art section removed with no dangling anchor', !html.includes('id="gift"') && !html.includes('href="#gift"') && !html.includes('فن الإهداء'));
 ok('EN name map present, display only', html.includes('var ENN=') && html.includes('function enN('));
-ok('notes pyramid merged from source (39 high-confidence) and rendered in modal, AR only', html.includes('"pyr"') && html.includes('الهرم العطري') && html.includes("it.pyr&&!(function()"));
+ok('notes pyramid merged from source (39 high-confidence), rendered in modal AR+EN', html.includes('"pyr"') && html.includes('الهرم العطري') && html.includes('window.PYRE=') && html.includes('Fragrance pyramid:'));
 {const c=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
  ok('catalog.json carries pyramid data', c.products.filter(x=>x.pyr&&x.pyr.t&&x.pyr.h&&x.pyr.b).length===39);}
 ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بدأت «فريد» بفكرة بسيطة') && html.includes('تركيز 30%'));

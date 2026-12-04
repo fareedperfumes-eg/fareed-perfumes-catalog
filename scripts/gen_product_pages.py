@@ -35,6 +35,9 @@ for n, it in enumerate(D):
     rows = ''
     if it.get('o'): rows += '<p><b>مستوحى من:</b> %s</p>' % e(it['o'])
     rows += '<p><b>النفحات:</b> %s</p>' % (e(notes) if documented else 'قيد التوثيق')
+    pyr = it.get('pyr')
+    if pyr:
+        rows += '<p><b>الهرم العطري:</b><br>المقدمة: %s<br>القلب: %s<br>القاعدة: %s</p>' % (e(pyr['t']), e(pyr['h']), e(pyr['b']))
     if it.get('wh'): rows += '<p><b>تناسب:</b> %s</p>' % e(it['wh'])
     if it.get('wn'): rows += '<p><b>ترتديه:</b> %s</p>' % e(it['wn'])
     if it.get('pe'): rows += '<p><b>شخصيته:</b> %s</p>' % e(it['pe'])

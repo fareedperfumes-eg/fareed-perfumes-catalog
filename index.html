@@ -1327,6 +1327,7 @@ var _trObs=null,_trBusy=false;function watchTr(){try{if(!('MutationObserver' in 
   closeSheets();try{watchTr()}catch(e){}
   var b = document.getElementById('langt');
   if(b) b.textContent = (l === 'en') ? 'ع' : 'EN';
+  try{var av=document.querySelector('#bot .av');if(av)av.textContent=(l==='en')?'F':'ف';if(!window._T0)window._T0=document.title;document.title=(l==='en')?'Fareed Perfumes':window._T0}catch(e){}
 }
 /* ---------- theme toggle (dark default) ---------- */
 function setTheme(t){
@@ -2429,8 +2430,8 @@ var TYP=['استفسار عن عطر','استفسار عن التستر والأ
 a.innerHTML='<h2>اسألنا</h2><div class="hsub">اكتب سؤالك ونرد عليك على واتساب</div><form class="p3f" id="p3f" novalidate>'
 +'<div><label for="p3n">الاسم</label><input id="p3n" type="text" autocomplete="name" maxlength="60" aria-describedby="p3en" required><div class="fe" id="p3en" role="alert"></div></div>'
 +'<div><label for="p3p">رقم الهاتف</label><input id="p3p" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="14" aria-describedby="p3ep" required><div class="fe" id="p3ep" role="alert"></div></div>'
-+'<div><label for="p3g">المحافظة</label><select id="p3g" aria-describedby="p3eg" required><option value="">اختر المحافظة</option>'+((window.GV||[]).map(function(g){return '<option>'+g+'</option>'}).join(''))+'</select><div class="fe" id="p3eg" role="alert"></div></div>'
-+'<div><label for="p3t">نوع الاستفسار</label><select id="p3t" aria-describedby="p3et" required><option value="">اختر نوع الاستفسار</option>'+TYP.map(function(g){return '<option>'+g+'</option>'}).join('')+'</select><div class="fe" id="p3et" role="alert"></div></div>'
++'<div><label for="p3g">المحافظة</label><select id="p3g" aria-describedby="p3eg" required><option value="">اختر المحافظة</option>'+((window.GV||[]).map(function(g){return '<option value="'+g+'">'+g+'</option>'}).join(''))+'</select><div class="fe" id="p3eg" role="alert"></div></div>'
++'<div><label for="p3t">نوع الاستفسار</label><select id="p3t" aria-describedby="p3et" required><option value="">اختر نوع الاستفسار</option>'+TYP.map(function(g){return '<option value="'+g+'">'+g+'</option>'}).join('')+'</select><div class="fe" id="p3et" role="alert"></div></div>'
 +'<div><label for="p3q">التفاصيل</label><textarea id="p3q" maxlength="600" aria-describedby="p3eq" required></textarea><div class="fe" id="p3eq" role="alert"></div></div>'
 +'<div class="p3note">سيفتح واتساب برسالة جاهزة، وعليك الضغط على إرسال لتصلنا.</div><div class="err" id="p3e" role="status"></div><button type="submit" id="p3b">أرسل السؤال على واتساب</button><div class="p3ok" id="p3ok" hidden><svg viewBox="0 0 52 52" width="44" height="44" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#C9A96A" stroke-width="3"/><path d="M14 27l8 8 16-17" fill="none" stroke="#C9A96A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="p3ck"/></svg><span>جاهز: افتح واتساب واضغط إرسال</span></div></form>';
 cta.parentNode.insertBefore(a,cta);

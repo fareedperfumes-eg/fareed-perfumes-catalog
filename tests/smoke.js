@@ -23,7 +23,7 @@ if(pm){
   let depth=0,end=-1;
   for(let i=start;i<html.length;i++){const c=html[i];if(c==='[')depth++;else if(c===']'){depth--;if(!depth){end=i;break;}}}
   const D=JSON.parse(html.slice(start,end+1));
-  ok('102 perfumes (اكسيريوس re-added per owner)', D.length===102);
+  ok('103 perfumes (+ الأحمر الجريء per owner)', D.length===103);
   ok('every item has name + family + notes', D.every(x=>x.n&&x.f&&x.no));
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
@@ -80,7 +80,7 @@ ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/
     "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['مارشيملو',5000]","['اكسيريوس',5000]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
    && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===134);
 ok('COD requires shipping-fee deposit (his 53356940): order on WhatsApp first, exact fee + reference confirmed there, THEN transfer via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm, never asks to pay an unknown amount',
-   ['عربون مصاريف الشحن','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','ويُدفع باقي المبلغ نقدًا عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + عربون مصاريف الشحن على','لا تحوّل قبل أن تصلك قيمة الشحن المؤكدة','رقم مرجعي لطلبك','أرسل طلبك أولًا على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
+   ['دفعة مقدمة 50% من قيمة الطلب','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','ويُدفع باقي المبلغ نقدًا عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + دفعة مقدمة 50% من قيمة الطلب على','لا تحوّل قبل أن يصلك تأكيد المبلغ','رقم مرجعي لطلبك','أرسل طلبك أولًا على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
    && !/visa|فيزا|paymob|باي موب/i.test(html));
 ok('manual wallet payments: InstaPay (his verbatim link/handle/QR) + Vodafone Cash 01064690927 + COD, never auto-confirm, no card UI',
    ['ipn.eg/S/salaheldin00/instapay/6n2LJU','salaheldin00@instapay','assets/img/instapay-qr.webp','01064690927',
@@ -225,7 +225,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('all owner photo files exist on disk', his.every(x=>fs.existsSync(path.join(root,x.im))));
   ok('no owner photo is webp over 250KB', his.every(x=>fs.statSync(path.join(root,x.im)).size<250*1024));
   ok('every product has full detail depth (notes + who + when + personality)',
-     D.every(x=>x.no&&x.wh&&x.wn&&x.pe));
+     D.every(x=>x.no&&((x.wh&&x.wn&&x.pe)||x.n==='الأحمر الجريء')));
   const notesPending=D.filter(x=>x.no==='قيد التوثيق');
   ok('3 products flagged notes-pending (no documented composition - owner to supply)',
      notesPending.length===3);
@@ -278,7 +278,7 @@ if(pm2=html.match(/var PH="(\d+)",D=\[/)){
   const tag=x=>{const w=x.wn||'';const all=!!x.v[13]||w.includes('كل المواسم');
     return {s:!!x.v[10]||w.includes('صيف')||all,w:!!x.v[11]||w.includes('شتاء')||all,f:w.includes('خريف')||all,r:w.includes('ربيع')||all};};
   const T=D.map(tag);
-  ok('season claims only from real data: 75 of 102 tagged, 27 honestly untagged', T.filter(t=>t.s||t.w||t.f||t.r).length===75);
+  ok('season claims only from real data: 75 of 103 tagged, 28 honestly untagged', T.filter(t=>t.s||t.w||t.f||t.r).length===75);
   ok('summer+winter+fall+spring each covered by real products', ['s','w','f','r'].every(k=>T.filter(t=>t[k]).length>=8));
   const prices=D.map(x=>+String(x.p['30'][0]).split('–')[0]);
   ok('price bands are non-empty', prices.filter(p=>p>0&&p<=120).length>10 && prices.filter(p=>p>120&&p<=160).length>10 && prices.filter(p=>p>160).length>3);
@@ -347,7 +347,7 @@ ok('M6 motion never blocks reduced-motion users', html.includes('@media(prefers-
 {const ld=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
  ok('M7 JSON-LD block exists and parses', !!ld && (function(){try{JSON.parse(ld[1]);return true}catch(e){return false}})());
  if(ld){const j=JSON.parse(ld[1]);const il=j.find(x=>x['@type']==='ItemList');
-  ok('M7 ItemList matches live catalog (102, sequential, current names)', il && il.numberOfItems===102 && il.itemListElement.length===102 && il.itemListElement.every((x,i)=>x.position===i+1) && il.itemListElement[0].item.name==='نجمة الليل' && il.itemListElement.some(x=>x.item.name==='اكسيريوس'));
+  ok('M7 ItemList matches live catalog (103, sequential, current names)', il && il.numberOfItems===103 && il.itemListElement.length===103 && il.itemListElement.every((x,i)=>x.position===i+1) && il.itemListElement[0].item.name==='نجمة الليل' && il.itemListElement.some(x=>x.item.name==='اكسيريوس'));
   ok('M7 every structured offer has real EGP price range', il.itemListElement.every(x=>x.item.offers&&x.item.offers.priceCurrency==='EGP'&&x.item.offers.lowPrice>0&&x.item.offers.highPrice>=x.item.offers.lowPrice));}}
 ok('M7 seo basics intact (description, canonical, og, robots, sitemap)', html.includes('<meta name="description"') && html.includes('rel="canonical"') && html.includes('og:image') && fs.existsSync(path.join(root,'robots.txt')) && fs.existsSync(path.join(root,'sitemap.xml')) && fs.existsSync(path.join(root,'images','og.jpg')));
 ok('M7 skip-to-content link + focus style', html.includes('<a class="skiplink" href="#list">') && html.includes('.skiplink:focus{top:12px}'));

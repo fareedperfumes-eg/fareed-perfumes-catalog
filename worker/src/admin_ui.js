@@ -86,7 +86,7 @@ async function go(s) { SECTION = s; showApp(); await RENDER[s](); }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 const STATUS = { new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتحضر', shipped: 'اتشحن', delivered: 'اتسلم', cancelled: 'ملغي' };
-const PM = { full_transfer: 'تحويل كامل', deposit: 'عربون الشحن', cod: 'عند الاستلام', paymob: 'فيزا' };
+const PM = { full_transfer: 'تحويل كامل', deposit: 'دفعة مقدمة', cod: 'عند الاستلام', paymob: 'فيزا' };
 
 const RENDER = {
   async dash() {

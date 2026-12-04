@@ -46,7 +46,7 @@ eval(block);
 
 ok('tP: مسك بودر 5750 تولة 3.5 = 75ج (owner-verified math)', tP(0,0)===75, 'got '+tP(0,0));
 ok('tP: مسك رمان 7475 تولة 3.5 = 90ج (M12 on-screen value)', tP(1,0)===90, 'got '+tP(1,0));
-ok('tP: تولة فخمة 12 جم مسك بودر = 250ج', tP(0,3)===250, 'got '+tP(0,3));
+ok('tP: تولة فخمة 12 جم مسك بودر = 250ج', tP(0,4)===250, 'got '+tP(0,4));
 ok('kP: كارت 20 مل لزيت 5850 = 320ج', kP(5850)===320, 'got '+kP(5850));
 ok('sP: بخ 20 مل deterministic', sP(5850)===kP(0)*0+sP(5850) && sP(5850)%5===0 && sP(5850)>0, 'got '+sP(5850));
 ok('tsP10f > tsP regular (فيال فاخر مربع أغلى)', tsP10f(5850)>tsP(10,5850,false));
@@ -65,7 +65,7 @@ ok('cart total = unit x qty incl. shape surcharge + custom lines', tot===expect,
 // ---- 4. WhatsApp order path ----
 ok('WhatsApp order line is the verified store number', v2.ph==='201121025926' && html.includes('function wa(t){return"https://wa.me/"+PH'));
 ok('order message carries ref, items, total, payment method', html.includes("t+='رقم الطلب: '+ref+'\\n'") && html.includes('الإجمالي: ') && html.includes('طريقة الدفع: '));
-ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('لا تحوّل قبل أن تصلك قيمة الشحن المؤكدة') && fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee'));
+ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('لا تحوّل قبل أن يصلك تأكيد المبلغ') && fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee'));
 
 // ---- 5. admin/auth/roles live-shape checks (worker) ----
 const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');

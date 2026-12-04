@@ -23,8 +23,8 @@ ok('order_no is server-generated F-YYYY-NNNN', core.includes("order_no_seq") && 
 // Seed output shape
 const prodInserts=(seed.match(/insert into products \(/g)||[]).length;
 const priceInserts=(seed.match(/insert into product_prices \(/g)||[]).length;
-ok('seed has 102 product upserts', prodInserts===102);
-ok('seed has 612 price upserts (102 x 3 sizes x 2 tiers)', priceInserts===612);
+ok('seed has 103 product upserts', prodInserts===103);
+ok('seed has 618 price upserts (103 x 3 sizes x 2 tiers)', priceInserts===618);
 ok('seed has 4 shape upserts with surcharges from SHP', (seed.match(/insert into shapes/g)||[]).length===4 && seed.includes('{"50":10,"100":18}'));
 ok('seed uses real gender codes m/w/u (not the m32/w32/u30 bug)', !seed.includes('m32') && /values \('p1', 0, '[^']+', '[^']+', '[mwu]',/.test(seed));
 ok('seed uses data size keys 30/50/100 only', !/values \(\(select id from products where slug='p\d+'\), (?!30|50|100)\d+/.test(seed.replace(/, (30|50|100),/g,', X,')));
@@ -32,11 +32,11 @@ ok('seed is idempotent (upserts by natural keys)', seed.includes('on conflict (s
 ok('seed sets whatsapp_number from code PH', seed.includes("'whatsapp_number', '\"201121025926\"'"));
 ok('seed keeps feature flags orders_enabled=false, paymob_enabled=false', seed.includes('"orders_enabled":false') && seed.includes('"paymob_enabled":false'));
 ok('seed wrapped in a transaction', seed.includes('begin;') && seed.trim().endsWith('commit;'));
-ok('scent vectors are 14-dim arrays', (seed.match(/'\{(\d+,){13}\d+\}'::smallint\[\]/g)||[]).length===102);
+ok('scent vectors are 14-dim arrays', (seed.match(/'\{(\d+,){13}\d+\}'::smallint\[\]/g)||[]).length===103);
 
 // Snapshot
 const snap=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
-ok('catalog.json: 102 products, source=repo', snap.source==='repo' && snap.products.length===102);
+ok('catalog.json: 102 products, source=repo', snap.source==='repo' && snap.products.length===103);
 ok('catalog.json whatsapp matches code PH', snap.whatsapp==='201121025926');
 ok('catalog.json every product has slug + 14-dim v + 3x2 prices', snap.products.every(p=>/^p\d+$/.test(p.slug)&&p.v.length===14&&['30','50','100'].every(s=>Array.isArray(p.p[s])&&p.p[s].length===2)));
 

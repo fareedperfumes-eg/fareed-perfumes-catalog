@@ -309,6 +309,10 @@ ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)
 ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
 {const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
  ok('worker bestsellers endpoint ranks real behavior only', w.includes("path === '/api/bestsellers'") && w.includes("o.status != 'cancelled'") && w.includes("kind IN ('add_to_cart', 'product_view')"));}
+{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8'),a=fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8');
+ ok('worker product_create is owner-only with server validation (slug, six prices, dup 409) and audit', w.includes("if (!isOwner(sess)) return json({ error: 'owner only' }, 403, {}, request);") && w.includes("slug_taken") && w.includes("need_six_prices") && w.includes("audit(sql, uid, 'product_create'"));
+ ok('admin UI: owner-only add-product form + password cleared after login', a.includes("if (ROLE === 'owner')") && a.includes('id="np_name"') && a.includes('window.addProduct') && a.includes("lp.value = '';"));
+}
 // FAREED 2.0 M4: search highlighting, empty states, trust chips, floating-button safe areas
 ok('M4 search highlighting helper + gold mark style', html.includes('function hl(t,q)') && html.includes('<mark>$1</mark>') && html.includes('.nm mark'));
 ok('M4 highlighting applied in results and suggestions', html.includes("hl(it.n,q)") && html.includes("hl(it.o,q)"));

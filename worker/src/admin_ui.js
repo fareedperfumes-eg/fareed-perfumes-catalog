@@ -67,7 +67,7 @@ async function api(path, method, body) {
   return r.json();
 }
 
-function showLogin() { $('#login').style.display = 'block'; $('#app').style.display = 'none'; $('#logoutBtn').style.display = 'none'; }
+function showLogin() { const lp = $('#lpass'); if (lp) lp.value = ''; $('#login').style.display = 'block'; $('#app').style.display = 'none'; $('#logoutBtn').style.display = 'none'; }
 let ROLE = 'staff';
 function showApp() {
   $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#logoutBtn').style.display = 'inline-block';
@@ -78,7 +78,7 @@ async function login() {
   const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: $('#lemail').value.trim(), password: $('#lpass').value }) });
   const d = await r.json();
-  if (d.ok) { ROLE = d.role || 'staff'; if (!SECTIONS.some(x => x[0] === SECTION && (!x[2] || x[2] === ROLE))) SECTION = 'dash'; showApp(); go(SECTION); }
+  if (d.ok) { const lp = $('#lpass'); if (lp) { lp.value = ''; lp.setAttribute('autocomplete', 'off'); } ROLE = d.role || 'staff'; if (!SECTIONS.some(x => x[0] === SECTION && (!x[2] || x[2] === ROLE))) SECTION = 'dash'; showApp(); go(SECTION); }
   else { const m = $('#lmsg'); m.className = 'msg err'; m.textContent = d.error === 'locked' ? 'محاولات كثيرة، استنى ربع ساعة' : 'بيانات الدخول غلط'; }
 }
 $('#logoutBtn').onclick = async () => { await api('logout', 'POST', {}); showLogin(); };
@@ -110,7 +110,21 @@ const RENDER = {
 
   async products() {
     const { products } = await api('products');
-    let h = '<div class="card"><h3>المنتجات (' + products.length + ')</h3><table><tr><th>الاسم</th><th>الأسعار</th><th>الحالة</th><th></th></tr>';
+    let h = '';
+    if (ROLE === 'owner') {
+      const sizes = [30, 55, 110];
+      h += '<div class="card"><h3>إضافة منتج جديد</h3>' +
+        '<p>الاسم: <input id="np_name" placeholder="مثال: ليلة سوداء"></p>' +
+        '<p>السلاج (حروف إنجليزية صغيرة وشرطات): <input id="np_slug" placeholder="black-night" dir="ltr"></p>' +
+        '<p>الوصف/النفحات: <textarea id="np_notes" placeholder="عود، عنبر، فانيليا"></textarea></p>' +
+        '<p><label>النوع: <select id="np_gender"><option value="w">حريمي</option><option value="m">رجالي</option><option value="u">يونيسكس</option></select></label> ' +
+        '<label>العائلة: <select id="np_family"><option value="oud">عودي وشرقي</option><option value="rose">زهري وحلو</option><option value="fresh">منعش</option><option value="amber">عنبري دافئ</option><option value="green">أخضر</option></select></label></p>' +
+        '<p><label><input type="checkbox" id="np_active" style="width:auto" checked> مفعل على الموقع</label></p>' +
+        '<div class="card" style="background:#faf8f3"><h4>الأسعار (جنيه)</h4>' +
+        sizes.map((sz, i) => '<div class="row"><span>' + sz + ' مل</span><input type="number" min="1" id="np_lux' + i + '" placeholder="فاخر"><input type="number" min="1" id="np_reg' + i + '" placeholder="عادي"></div>').join('') + '</div>' +
+        '<button class="btn" onclick="addProduct()">إضافة المنتج</button><div class="msg" id="npmsg"></div></div>';
+    }
+    h += '<div class="card"><h3>المنتجات (' + products.length + ')</h3><table><tr><th>الاسم</th><th>الأسعار</th><th>الحالة</th><th></th></tr>';
     for (const p of products) {
       const prices = (p.prices || []).filter(x => x.size_ml).map(x => x.size_ml + 'مل ' + x.tier + ': ' + x.price_egp).join('، ');
       h += '<tr><td>' + esc(p.name_ar) + '<br><small>' + esc(p.slug) + '</small></td><td><small>' + esc(prices) + '</small></td>' +
@@ -408,6 +422,22 @@ window.editProduct = async (id) => {
       '<div class="row"><span>' + x.size_ml + ' مل (' + x.tier + ')</span><input type="number" id="ep_p' + i + '" value="' + x.price_egp + '"></div>').join('') +
     '<br><button class="btn" onclick="saveProduct(\\'' + id + '\\')">حفظ</button> <button class="btn sec" onclick="go(\\'products\\')">رجوع</button><div class="msg" id="epmsg"></div></div>';
   window._editPrices = prices;
+};
+window.addProduct = async () => {
+  const m = $('#npmsg');
+  const sizes = [30, 55, 110];
+  const prices = [];
+  for (let i = 0; i < sizes.length; i++) {
+    const lux = Number($('#np_lux' + i).value), reg = Number($('#np_reg' + i).value);
+    if (!lux || !reg || lux <= 0 || reg <= 0) { m.className = 'msg err'; m.textContent = 'اكتب الأسعار الستة كلها (أرقام أكبر من صفر)'; return; }
+    prices.push({ size_ml: sizes[i], tier: 'lux', price_egp: lux }, { size_ml: sizes[i], tier: 'reg', price_egp: reg });
+  }
+  const body = { name_ar: $('#np_name').value.trim(), slug: $('#np_slug').value.trim(), notes_ar: $('#np_notes').value.trim() || null,
+    gender: $('#np_gender').value, family: $('#np_family').value, active: $('#np_active').checked, prices };
+  if (!body.name_ar || !body.slug) { m.className = 'msg err'; m.textContent = 'الاسم والسلاج مطلوبين'; return; }
+  const r = await api('products', 'POST', body);
+  if (r.ok) { m.className = 'msg ok'; m.textContent = 'اتضاف'; go('products'); }
+  else { m.className = 'msg err'; m.textContent = r.error === 'slug_taken' ? 'السلاج ده مستخدم قبل كده' : r.error === 'owner only' ? 'للمالك بس' : 'راجع البيانات: ' + (r.error || ''); }
 };
 window.saveProduct = async (id) => {
   const prices = window._editPrices.map((x, i) => ({ size_ml: x.size_ml, tier: x.tier, price_egp: Number($('#ep_p' + i).value) || x.price_egp }));

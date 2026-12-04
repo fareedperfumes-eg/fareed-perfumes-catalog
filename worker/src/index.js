@@ -429,18 +429,38 @@ export default {
           return json({ products: rows });
         }
         if (sub === 'products' && request.method === 'POST') {
+          // owner only: creating products changes the live catalog
+          if (!isOwner(sess)) return json({ error: 'owner only' }, 403, {}, request);
           const b = await request.json();
+          // server-side validation: slug format + uniqueness, required name, exactly the six size/tier prices
+          const slug = String(b.slug || '').trim().toLowerCase();
+          if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) return json({ error: 'bad_slug' }, 400, {}, request);
+          const nameAr = String(b.name_ar || '').trim();
+          if (!nameAr || nameAr.length > 120) return json({ error: 'bad_name' }, 400, {}, request);
+          if (b.gender != null && !['w', 'm', 'u'].includes(b.gender)) return json({ error: 'bad_gender' }, 400, {}, request);
+          if (b.family != null && !['oud', 'rose', 'fresh', 'amber', 'green'].includes(b.family)) return json({ error: 'bad_family' }, 400, {}, request);
+          const dup = await sql`SELECT 1 FROM products WHERE slug = ${slug} LIMIT 1`;
+          if (dup.length) return json({ error: 'slug_taken' }, 409, {}, request);
+          const sizes = [30, 55, 110], tiers = ['lux', 'reg'];
+          const seen = new Set();
+          for (const pr of (b.prices || [])) {
+            const sz = Number(pr.size_ml), tier = String(pr.tier), price = Number(pr.price_egp);
+            if (!sizes.includes(sz) || !tiers.includes(tier) || !Number.isFinite(price) || price <= 0 || price > 100000)
+              return json({ error: 'bad_price' }, 400, {}, request);
+            seen.add(sz + ':' + tier);
+          }
+          if (seen.size !== 6) return json({ error: 'need_six_prices' }, 400, {}, request);
           const r = await sql`
             INSERT INTO products (slug, name_ar, name_en, inspired_by, gender, family, notes_ar, image, active)
-            VALUES (${String(b.slug)}, ${String(b.name_ar)}, ${b.name_en || null}, ${b.inspired_by || null},
+            VALUES (${slug}, ${nameAr}, ${b.name_en || null}, ${b.inspired_by || null},
                     ${b.gender || null}, ${b.family || null}, ${b.notes_ar || null}, ${b.image || null}, ${b.active !== false})
             RETURNING id`;
-          for (const pr of (b.prices || [])) {
+          for (const pr of b.prices) {
             await sql`INSERT INTO product_prices (product_id, size_ml, tier, price_egp)
                       VALUES (${r[0].id}, ${Number(pr.size_ml)}, ${String(pr.tier)}, ${Number(pr.price_egp)})
                       ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET price_egp = EXCLUDED.price_egp`;
           }
-          await audit(sql, uid, 'product_create', { slug: b.slug }, request);
+          await audit(sql, uid, 'product_create', { slug }, request);
           return json({ ok: true, id: r[0].id });
         }
         if (sub.startsWith('products/') && request.method === 'PATCH') {

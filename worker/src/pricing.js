@@ -44,3 +44,26 @@ export function promoDiscount(p, subtotal) {
   else if (p.kind === 'fixed') d = Number(p.value);
   return Math.max(0, Math.min(d, s));
 }
+
+// ---- Store-wide percent adjustment (owner only, see /api/admin/products/price-adjust) ----
+// A step is stored as integer hundredths of a percent (10% = 1000, -5.5% = -550), so there is no float drift.
+// New price = old * (1 + pct/100), rounded UP to the next 5 EGP, never below 5. Rows priced 0 are never touched.
+// The storefront (index.html, PADJ) and the SQL UPDATE in the worker implement exactly this arithmetic.
+export function pctToHundredths(pct) {
+  const n = Number(pct);
+  if (!Number.isFinite(n) || n === 0) return null;
+  const h = Math.round(n * 100);
+  if (Math.abs(n * 100 - h) > 1e-6) return null; // at most 2 decimals
+  if (h < -9000 || h > 30000) return null;       // -90% .. +300%
+  return h;
+}
+export function adjustPrice(old, hundredths) {
+  const o = Number(old);
+  if (!(o > 0)) return o;
+  return Math.max(5, Math.ceil((o * (10000 + hundredths)) / 50000) * 5);
+}
+export function applySteps(old, steps) {
+  let v = Number(old);
+  for (const s of steps || []) v = adjustPrice(v, s);
+  return v;
+}

@@ -115,7 +115,12 @@ const RENDER = {
     let h = '';
     if (ROLE === 'owner') {
       const sizes = [30, 55, 110];
-      h += '<div class="card"><h3>إضافة منتج جديد</h3>' +
+      h += '<div class="card" id="padj"><h3>تعديل كل الأسعار بنسبة مئوية</h3>' +
+        '<p style="color:#777;font-size:13px">بتزوّد أو تقلّل أسعار كل المنتجات مرة واحدة. الناتج بيتقرّب لأعلى لأقرب 5 جنيه. تشوف المعاينة الأول ولازم تأكّد قبل التطبيق، وتقدر ترجّع آخر تعديل.</p>' +
+        '<p>النسبة %: <input type="number" id="pa_pct" step="0.01" min="-90" max="300" placeholder="مثال: 10 للزيادة أو -5 للتخفيض" style="max-width:260px"> ' +
+        '<button class="btn" onclick="paPreview()">معاينة</button></p>' +
+        '<div id="pa_prev"></div><div id="pa_state" style="font-size:13px;color:#555"></div></div>' +
+        '<div class="card"><h3>إضافة منتج جديد</h3>' +
         '<p>الاسم: <input id="np_name" placeholder="مثال: ليلة سوداء"></p>' +
         '<p>السلاج (حروف إنجليزية صغيرة وشرطات): <input id="np_slug" placeholder="black-night" dir="ltr"></p>' +
         '<p>الوصف/النفحات: <textarea id="np_notes" placeholder="عود، عنبر، فانيليا"></textarea></p>' +
@@ -135,6 +140,7 @@ const RENDER = {
     }
     $('#view').innerHTML = h + '</table></div>';
     window._products = products;
+    if (ROLE === 'owner' && window.paState) window.paState();
   },
 
   async orders() {
@@ -403,6 +409,42 @@ window.resetAnalytics = async () => {
   const r = await api('analytics/reset', 'POST');
   alert('اتمسحت ' + (r.deleted != null ? r.deleted : '') + ' حدث إحصائي.');
   RENDER.dash();
+};
+
+window.paState = async () => {
+  const el = $('#pa_state'); if (!el) return;
+  const r = await api('products/price-adjust');
+  const steps = (r.steps || []).map(n => (n / 100) + '%').join(' ثم ');
+  el.innerHTML = (steps ? 'التعديلات المطبّقة على الأسعار الأساسية بالترتيب: <b>' + esc(steps) + '</b>' : 'مفيش تعديل مطبّق حاليا. الأسعار هي الأسعار الأساسية.') +
+    (r.can_undo ? ' <button class="btn danger" onclick="paUndo()">رجّع آخر تعديل</button>' : '');
+};
+window.paPreview = async () => {
+  const pct = Number($('#pa_pct').value);
+  const box = $('#pa_prev');
+  if (!pct) { box.innerHTML = '<div class="msg">اكتب نسبة غير صفر.</div>'; return; }
+  const r = await api('products/price-adjust', 'POST', { pct });
+  if (r.error) { box.innerHTML = '<div class="msg">النسبة غير مقبولة (من -90 إلى 300، وحد أقصى خانتين عشريتين).</div>'; return; }
+  window._paPrev = { pct, prices: r.prices, products: r.products };
+  box.innerHTML = '<div class="card" style="background:#faf8f3"><b>معاينة: ' + (r.pct > 0 ? '+' : '') + r.pct + '%</b><br>' +
+    'هيتغيّر <b>' + r.prices + '</b> سعر في <b>' + r.products + '</b> منتج. لسه مفيش حاجة اتغيّرت.' +
+    '<table><tr><th>المنتج</th><th>الحجم</th><th>قبل</th><th>بعد</th></tr>' +
+    (r.sample || []).map(x => '<tr><td>' + esc(x.name) + '</td><td>' + x.size_ml + ' (' + (x.tier === 'lux' ? 'فخم' : 'عادي') + ')</td><td>' + x.old + '</td><td>' + x.new + '</td></tr>').join('') +
+    '</table><p><button class="btn" onclick="paApply()">أؤكد التطبيق على كل المنتجات</button></p></div>';
+};
+window.paApply = async () => {
+  const pv = window._paPrev; if (!pv) return;
+  if (!confirm('هتغيّر ' + pv.prices + ' سعر في ' + pv.products + ' منتج بنسبة ' + pv.pct + '%. السلة ورسالة الواتساب هيستخدموا الأسعار الجديدة. متأكد؟')) return;
+  const r = await api('products/price-adjust', 'POST', { pct: pv.pct, confirm: true, expect_prices: pv.prices, expect_products: pv.products });
+  if (r.error) { alert(r.error === 'preview_changed' ? 'الأسعار اتغيّرت من وقت المعاينة. اعمل معاينة جديدة.' : 'ماتطبّقش: ' + r.error); return; }
+  alert('اتطبّق: ' + r.prices + ' سعر في ' + r.products + ' منتج.');
+  RENDER.products();
+};
+window.paUndo = async () => {
+  if (!confirm('هترجّع آخر تعديل على الأسعار لحالته قبل التطبيق. متأكد؟')) return;
+  const r = await api('products/price-adjust/undo', 'POST', { confirm: true });
+  if (r.error) { alert('ماينفعش التراجع: ' + r.error); return; }
+  alert('اتراجع آخر تعديل.');
+  RENDER.products();
 };
 
 window.addCoupon = async () => {

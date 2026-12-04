@@ -23,5 +23,12 @@ ok('ended', !promoApplies({ ...p, ends_at: '2000-01-01' }, { subtotal: 500 }));
 ok('product rule', !promoApplies({ ...p, product_ids: ['a'] }, { subtotal: 500, productIds: ['b'] }) && promoApplies({ ...p, product_ids: ['a'] }, { subtotal: 500, productIds: ['a'] }));
 ok('discount pct', promoDiscount(p, 300) === 30);
 ok('discount capped', promoDiscount({ kind: 'fixed', value: 999 }, 300) === 300);
+// ---- store-wide percent steps (admin "تعديل كل الأسعار") ----
+import { pctToHundredths, adjustPrice, applySteps } from '../worker/src/pricing.js';
+ok('pct parse', pctToHundredths(10) === 1000 && pctToHundredths(-5.5) === -550 && pctToHundredths(0) === null && pctToHundredths(2.555) === null && pctToHundredths(301) === null && pctToHundredths(-91) === null);
+ok('+10% rounds up to 5', adjustPrice(100, 1000) === 110 && adjustPrice(130, 1000) === 145 && adjustPrice(101, 1000) === 115);
+ok('-10% rounds up to 5', adjustPrice(100, -1000) === 90 && adjustPrice(101, -1000) === 95);
+ok('floor 5 and zero untouched', adjustPrice(10, -9000) === 5 && adjustPrice(0, 1000) === 0);
+ok('steps compose in order', applySteps(100, [1000, -500]) === 105 && applySteps(100, []) === 100);
 console.log(`pricing: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

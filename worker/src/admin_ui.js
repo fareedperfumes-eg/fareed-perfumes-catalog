@@ -90,7 +90,7 @@ async function addPromo() {
 async function togglePromo(id, active) { await api('promotions/' + id, 'PATCH', { active }); go('promotions'); }
 async function go(s) { SECTION = s; showApp(); await RENDER[s](); }
 
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const STATUS = { new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتحضر', shipped: 'اتشحن', delivered: 'اتسلم', cancelled: 'ملغي' };
 const PM = { full_transfer: 'تحويل كامل', deposit: 'دفعة مقدمة', cod: 'عند الاستلام', paymob: 'فيزا' };
 

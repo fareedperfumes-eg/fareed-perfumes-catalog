@@ -68,7 +68,7 @@ async function setting(sql, key, fallback) {
   return rows[0] ? rows[0].value : fallback;
 }
 
-export default {
+const handler = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsFor(request) });
@@ -380,7 +380,9 @@ export default {
           SELECT count(*)::int AS n FROM admin_audit_log
           WHERE action = 'login_failed' AND ip = ${ip} AND created_at > now() - interval '15 minutes'`;
         if (fails[0].n >= 10) return json({ error: 'locked' }, 429);
-        const { email, password } = await request.json();
+        let lb = {};
+        try { lb = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
+        const { email, password } = lb || {};
         const rows = await sql`
           SELECT id, email, role FROM admin_users
           WHERE email = ${String(email || '')} AND password_hash = crypt(${String(password || '')}, password_hash)`;
@@ -395,7 +397,7 @@ export default {
                   VALUES (${hash}, ${u.id}, ${ip}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '12 hours')`;
         await audit(sql, u.id, 'login', {}, request);
         return json({ ok: true, email: u.email, role: u.role }, 200, {
-          'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200`,
+          'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`,
         });
       }
 
@@ -413,7 +415,7 @@ export default {
         if (sub === 'logout' && request.method === 'POST') {
           const token = getCookie(request, 'fs_admin');
           await sql`DELETE FROM admin_sessions WHERE token_hash = ${await sha256hex(token)}`;
-          return json({ ok: true }, 200, { 'Set-Cookie': 'fs_admin=; Path=/; HttpOnly; Secure; Max-Age=0' });
+          return json({ ok: true }, 200, { 'Set-Cookie': 'fs_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
         }
         if (sub === 'me') return json({ email: sess.email, role: sess.role });
 
@@ -857,7 +859,8 @@ export default {
 
       return json({ error: 'not_found' }, 404);
     } catch (err) {
-      return json({ error: 'internal', detail: String(err && err.message || err) }, 500);
+      console.error('internal', String(err && err.message || err));
+      return json({ error: 'internal' }, 500);
     } finally {
       await sql.end({ timeout: 5 });
     }
@@ -871,4 +874,24 @@ export default {
       return r.text();
     }));
   },
+};
+
+// Security headers on every response (API + admin). The admin page also gets a CSP and anti-framing.
+export default {
+  async fetch(request, env, ctx) {
+    const res = await handler.fetch(request, env, ctx);
+    const h = new Headers(res.headers);
+    h.set('X-Content-Type-Options', 'nosniff');
+    h.set('Referrer-Policy', 'no-referrer');
+    h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (new URL(request.url).pathname === '/admin') {
+      h.set('X-Frame-Options', 'DENY');
+      h.set('Cache-Control', 'no-store');
+      h.set('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://wa.me; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+    }
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  },
+  scheduled: handler.scheduled,
 };

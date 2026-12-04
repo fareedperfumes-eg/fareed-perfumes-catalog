@@ -19,7 +19,7 @@ A single-file storefront: `index.html` holds markup, CSS and JS (474 KB, no buil
 
 - Live store: everything baked into `index.html` (works offline after first load).
 - `https://fareedperfumes-eg.github.io/fc-app/catalog-prices.json` — the owner's daily price feed (different repo, untouched).
-- `catalog-update.json` on this repo's Pages site is intentionally 404: a dormant feed that activates only from the owner's real app export. Never seed it with fake data.
+- `catalog-update.json` on this repo's Pages site is an empty object `{}` (inert, so the console has no 404): a dormant feed that activates only from the owner's real app export. Never seed it with fake data.
 
 ## Boundaries (hard)
 

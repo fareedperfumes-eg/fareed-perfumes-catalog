@@ -249,7 +249,7 @@ ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v1
   ok('pill buttons use rich gradient style, not flat white',
      html.includes('linear-gradient(180deg,#fffdf6,#f5edd8)')&&html.includes('linear-gradient(180deg,#f9efd2,#eddaa9)')&&!html.includes('.sz button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--ln);background:#fff'));
   ok('dark theme covers format + size pills', html.includes('html[data-theme="dark"] .sz button,html[data-theme="dark"] .fmt button'));
-  ok('unpriced products render price-soon state', html.includes('السعر قريبًا')&&html.includes('function soonT('));
+  ok('unpriced products render price-soon state', html.includes('اسأل عن السعر')&&!html.includes('السعر قريبًا')&&html.includes('function soonT('));
   ok('unpriced add-to-cart is blocked', html.includes('if(!(lo(D[i].p[s][t])>0)){soonT();return}'));
   ok('unpriced modal swaps order box for WhatsApp ask', html.includes('اسأل عن السعر على واتساب'));
   ok('order message: greeting + one line per item with brand name and original in parentheses, shape and total',
@@ -299,8 +299,9 @@ ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'wor
 // FAREED 2.0 M3: homepage editorial (announcement, hero headline, real-data bestsellers, brand story)
 ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='توصيل لكل المحافظات في خلال ٣ أيام"));
 ok('hero editorial headline + EN support line (spec copy)', html.includes('العطر ليس مجرد رائحة... إنه حضور.') && html.includes('A Fragrance. A Signature. A Presence.'));
-ok('bestsellers section hidden by default, driven by real data', html.includes('id="best" hidden') && html.includes("api/bestsellers") && html.includes('bestrow'));
-ok('bestsellers only from worker real-data endpoint (no fabricated ranking)', html.includes('NM2[D[i].n]===b.slug'));
+ok('no bestsellers section (no real data yet)', !html.includes('id="best"') && !html.includes('bestrow'));
+ok('gift-art section removed with no dangling anchor', !html.includes('id="gift"') && !html.includes('href="#gift"') && !html.includes('فن الإهداء'));
+ok('EN name map present, display only', html.includes('var ENN=') && html.includes('function enN('));
 ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بدأت «فريد» بفكرة بسيطة') && html.includes('تركيز 30%'));
 ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
 {const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');

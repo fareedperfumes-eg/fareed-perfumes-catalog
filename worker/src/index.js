@@ -13,7 +13,7 @@ const CORS_ORIGINS = new Set([
 ]);
 const CORS = {
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Calc-Code',
 };
 function corsFor(request) {
   const o = request.headers.get('Origin');
@@ -81,12 +81,28 @@ const handler = {
       if (path === '/api/health') return json({ ok: true, ts: Date.now() });
 
       // supplier price feed for the calculator (scraped daily by cron, stored in KV).
-      // public data: the same prices are published on the supplier's own website.
-      // TEMPORARY one-time setup routes — removed immediately after seeding
+      // OWNER DATA (sourcing costs): needs an admin session or the calculator code in X-Calc-Code. Never cached publicly.
+      if ((path === '/api/feed/suppliers' || path === '/api/supplies/oils' || path === '/api/feed/suppliers/meta') && request.method === 'GET') {
+        const fip = request.headers.get('CF-Connecting-IP') || '';
+        let fok = !!(await getSession(sql, request));
+        if (!fok) {
+          const code = request.headers.get('X-Calc-Code') || '';
+          const ffails = await sql`
+            SELECT count(*)::int AS n FROM admin_audit_log
+            WHERE action = 'calc_code_failed' AND ip = ${fip} AND created_at > now() - interval '15 minutes'`;
+          if (ffails[0].n >= 5) return json({ error: 'locked' }, 429, { 'Cache-Control': 'no-store' }, request);
+          const fver = JSON.parse((await env.FEED_KV.get('calc:verifier')) || 'null');
+          fok = !!(code && code.length <= 128 && fver && (await pbkdf2hex(code, fver.salt)) === fver.hash);
+          if (!fok) {
+            await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip) VALUES (${null}, 'calc_code_failed', ${{ via: 'feed' }}, ${fip})`;
+            return json({ error: 'unauthorized' }, 401, { 'Cache-Control': 'no-store' }, request);
+          }
+        }
+      }
       if (path === '/api/feed/suppliers' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
-        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'public, max-age=300' } });
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'private, no-store' } });
       }
       if (path === '/api/supplies/oils' && request.method === 'GET') {
         const q = (url.searchParams.get('q') || '').trim();
@@ -95,13 +111,13 @@ const handler = {
         const raw = await env.FEED_KV.get('feed:suppliers');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
         const rows = searchSupplyOils(JSON.parse(raw), q, limit);
-        return json({ ok: true, q, rows }, 200, { 'Cache-Control': 'public, max-age=120' }, request);
+        return json({ ok: true, q, rows }, 200, { 'Cache-Control': 'private, no-store' }, request);
       }
 
       if (path === '/api/feed/suppliers/meta' && request.method === 'GET') {
         const raw = await env.FEED_KV.get('feed:suppliers:meta');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
-        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'public, max-age=300' } });
+        return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'private, no-store' } });
       }
 
       if (path === '/admin') {
@@ -466,6 +482,7 @@ const handler = {
           return json({ ok: true, id: r[0].id });
         }
         if (sub.startsWith('products/') && request.method === 'PATCH') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const id = sub.split('/')[1];
           const b = await request.json();
           await sql`
@@ -490,6 +507,7 @@ const handler = {
           return json({ ok: true });
         }
         if (sub.startsWith('products/') && request.method === 'DELETE') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const id = sub.split('/')[1];
           await sql`UPDATE products SET active = false, deleted_at = now() WHERE id = ${id}`;
           await audit(sql, uid, 'product_archive', { id }, request);
@@ -566,6 +584,7 @@ const handler = {
           return json({ coupons: rows });
         }
         if (sub === 'coupons' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const b = await request.json();
           await sql`INSERT INTO coupons (code, kind, value, min_subtotal_egp, starts_at, ends_at, max_uses, active)
                     VALUES (${String(b.code).trim()}, ${String(b.kind)}, ${Number(b.value)},
@@ -575,6 +594,7 @@ const handler = {
           return json({ ok: true });
         }
         if (sub.startsWith('coupons/') && request.method === 'PATCH') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const id = sub.split('/')[1];
           const b = await request.json();
           await sql`UPDATE coupons SET active = COALESCE(${b.active ?? null}, active),
@@ -617,6 +637,7 @@ const handler = {
           return json({ rules: rows });
         }
         if (sub === 'loyalty-rules' && request.method === 'POST') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const b = await request.json();
           if (!(Number(b.min_orders) >= 1) || !(Number(b.value) > 0) || !['percent','fixed'].includes(String(b.kind))) return json({ error: 'bad_rule' }, 400);
           const r = await sql`INSERT INTO loyalty_rules (min_orders, kind, value, note)
@@ -626,6 +647,7 @@ const handler = {
           return json({ ok: true, id: r[0].id });
         }
         if (sub.startsWith('loyalty-rules/') && request.method === 'PATCH') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const id = sub.split('/')[1];
           const b = await request.json();
           const cur = await sql`SELECT * FROM loyalty_rules WHERE id = ${id}`;
@@ -641,6 +663,7 @@ const handler = {
           return json({ ok: true });
         }
         if (sub.startsWith('loyalty-rules/') && request.method === 'DELETE') {
+          if (!isOwner(sess)) return json({ error: 'owner_only' }, 403, {}, request);
           const id = sub.split('/')[1];
           await sql`DELETE FROM loyalty_rules WHERE id = ${id}`;
           await audit(sql, uid, 'loyalty_rule_delete', { id }, request);

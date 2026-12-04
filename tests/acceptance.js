@@ -44,8 +44,8 @@ const block=[
 ].join('\n');
 eval(block);
 
-ok('tP: مسك بودر 5750 بلية 3.5 = 75ج (owner-verified math)', tP(0,0)===75, 'got '+tP(0,0));
-ok('tP: مسك رمان 7475 بلية 3.5 = 90ج (M12 on-screen value)', tP(1,0)===90, 'got '+tP(1,0));
+ok('tP: مسك بودر 5750 تولة 3.5 = 75ج (owner-verified math)', tP(0,0)===75, 'got '+tP(0,0));
+ok('tP: مسك رمان 7475 تولة 3.5 = 90ج (M12 on-screen value)', tP(1,0)===90, 'got '+tP(1,0));
 ok('tP: تولة فخمة 12 جم مسك بودر = 250ج', tP(0,3)===250, 'got '+tP(0,3));
 ok('kP: كارت 20 مل لزيت 5850 = 320ج', kP(5850)===320, 'got '+kP(5850));
 ok('sP: بخ 20 مل deterministic', sP(5850)===kP(0)*0+sP(5850) && sP(5850)%5===0 && sP(5850)>0, 'got '+sP(5850));
@@ -57,7 +57,7 @@ ok('pricing always rounds UP to 5 (c5o)', [tP(5,1),kP(3000),sP(3100),tsP(3.5,338
 const cartBlock=grab(/function lp\(l\)\{[^}]*\}/,html)+'\n'+grab(/function shAdd\(l\)\{[^}]*\}/,html)+'\n'+grab(/var SHP=\{[^}]*\}/,html);
 eval(cartBlock);
 const D=v2.D;
-const C=[{i:0,s:'30',t:0,q:2,h:0},{i:0,s:'50',t:1,q:1,h:2},{m:1,cn:'مسك بودر · بلية 3.5 مل',pr:75,q:3}];
+const C=[{i:0,s:'30',t:0,q:2,h:0},{i:0,s:'50',t:1,q:1,h:2},{m:1,cn:'مسك بودر · تولة 3.5 مل',pr:75,q:3}];
 const tot=C.reduce((a,l)=>a+lp(l)*l.q,0);
 const expect=lo(D[0].p['30'][0])*2+(lo(D[0].p['50'][1])+SHP['50'])*1+75*3;
 ok('cart total = unit x qty incl. shape surcharge + custom lines', tot===expect, tot+' vs '+expect);

@@ -112,7 +112,7 @@ ok('old slideshow disabled safely', html.includes('if(!hero||hero.hidden)return'
 // v12.2 named UI fixes
 ok('scroll arrow flips to scroll-up near bottom', html.includes("sd.classList.toggle('up',up)") && html.includes("window.scrollTo({top:0"));
 ok('controls live in the sticky nav (one home)', html.includes("getElementById('nic')") && !html.includes('<div class="hd">'));
-ok('compact lang label', html.includes("(l === 'en') ? 'ع' : 'EN'"));
+ok('compact lang label', html.includes("(l === 'en') ? 'AR' : 'EN'"));
 ok('no duplicate controls in drawer', !html.includes('id="dlang"') && !html.includes('id="dtheme"'));
 
 

@@ -59,7 +59,13 @@ img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1p
 <body><main><p><a class="l" href="../">&rarr; فريد للعطور</a></p>
 <img class="h" src="../%(im)s" alt="%(t)s"><h1>%(t)s</h1>%(rows)s%(price)s
 <a class="btn a" href="../#p=%(n)d">افتح في المتجر واطلب</a><a class="btn w" href="%(wa)s">اسأل على واتساب</a>
-<h2>عطور من نفس العائلة</h2><div class="rel">%(rel)s</div></main><script>try{if(localStorage.getItem("fp_lang")==="en")location.replace("../#p=%(n)d")}catch(e){}</script></body></html>
+<h2>عطور من نفس العائلة</h2><div class="rel">%(rel)s</div></main><script>try{if(localStorage.getItem("fp_lang")==="en")location.replace("../#p=%(n)d")}catch(e){}</script><script>(function(){try{var B=document.querySelector(".pr b");var L=document.querySelector('script[type="application/ld+json"]');if(!B)return;var low=+B.textContent,J=null,hi=0;if(L){J=JSON.parse(L.textContent);hi=J.offers&&J.offers.highPrice}
+function nm(a){var o=[];(Array.isArray(a)?a:[]).forEach(function(x){if(Number.isInteger(x))o.push({c:"all",p:x});else if(x&&Number.isInteger(x.p)&&typeof x.c==="string")o.push({c:x.c,p:x.p})});return o}
+function ap(n,S,up){for(var i=0;i<S.length;i++){var s=S[i];if((s.c==="all"||s.c==="bottles")&&(!up||s.p>=0))n=Math.max(5,Math.ceil(n*(10000+s.p)/50000)*5)}return n}
+function run(S){var f=ap(low,S,0),r=ap(low,S,1),o=document.getElementById("pst");if(o)o.remove();B.textContent=f;if(f<r){var s=document.createElement("s");s.id="pst";s.style.cssText="opacity:.6;margin-inline-end:6px";s.textContent=r;B.parentNode.insertBefore(s,B)}
+if(J&&J.offers){J.offers.lowPrice=f;if(hi)J.offers.highPrice=ap(hi,S,0);L.textContent=JSON.stringify(J)}}
+var c=JSON.parse(localStorage.getItem("fp_padj")||"{}");run(nm(c.steps));
+fetch("https://fareed-store-api.engsalaheldinahmed.workers.dev/api/store/price-steps",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&Array.isArray(j.steps)){run(nm(j.steps));localStorage.setItem("fp_padj",JSON.stringify({steps:nm(j.steps),rev:+j.rev||0}))}}).catch(function(){})}catch(e){}})();</script></body></html>
 ''' % dict(t=e(it['n']), d=e(desc), u=BASE + 'p/%d.html' % n, img=e(img), ld=json.dumps(ldj, ensure_ascii=False).replace('</', '<\\/'), im=e(it['im']), rows=rows, price=price, n=n, wa=e(wa), rel=relh)
     open(os.path.join(outdir, '%d.html' % n), 'w', encoding='utf8').write(page)
     urls.append(BASE + 'p/%d.html' % n)

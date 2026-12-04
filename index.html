@@ -22,6 +22,8 @@ function ap(n,c,up){n=+n;if(!(n>0))return n;for(var i=0;i<S.length;i++){var s=S[
 window.PADJ=function(n,c){return ap(n,c||'bottles',0)};
 window.PADJR=function(n,c){return ap(n,c||'bottles',1)};
 window.PADJ_D=function(D){if(!S.length)return 0;D.forEach(function(it){it._pa=1;Object.keys(it.p||{}).forEach(function(z){var pb=[],hit=0;it.p[z]=it.p[z].map(function(v){var f=0,r=0;var o=String(v).replace(/\d+/g,function(m){f=ap(+m,'bottles',0);r=ap(+m,'bottles',1);return f});pb.push(f<r?r:0);if(f<r)hit=1;return o});if(hit){it.pb=it.pb||{};it.pb[z]=pb}})});return 0};
+function ldfix(){if(!S.length)return;try{[].forEach.call(document.querySelectorAll('script[type="application/ld+json"]'),function(e){var j=JSON.parse(e.textContent),ch=0;(function w(o){if(Array.isArray(o))return o.forEach(w);if(o&&typeof o==='object'){var f=o.offers;if(f&&f.lowPrice!=null&&!o._x){f.lowPrice=ap(f.lowPrice,'bottles',0);if(f.highPrice!=null)f.highPrice=ap(f.highPrice,'bottles',0);ch=1}Object.keys(o).forEach(function(q){w(o[q])})}})(j);if(ch)e.textContent=JSON.stringify(j)})}catch(x){}}
+document.addEventListener('DOMContentLoaded',ldfix);
 try{fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/store/price-steps',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(!j||!Array.isArray(j.steps))return;var st=nm(j.steps),rv=+j.rev||0;
  var same=JSON.stringify(st)===JSON.stringify(S);if(same&&rv===R)return;

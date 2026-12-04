@@ -168,7 +168,7 @@ ok('policies sheet exists', html.includes('id="pol"') && html.includes('id="polb
 ok('policies: no returns/exchanges (his exact policy)', html.includes('لا يوجد استبدال ولا استرجاع'));
 ok('policies: payment via WhatsApp only (current reality)', html.includes('يتم الطلب عبر واتساب على الرقم'));
 ok('policies: privacy truthful - data on device only', html.includes('على جهازك فقط'));
-ok('policies: shipping 3 days + fees by governorate', html.includes('3 أيام إن شاء الله') && html.includes('حسب المحافظة'));
+ok('policies: shipping 3 days + fees by governorate', html.includes('3 أيام عمل إن شاء الله') && html.includes('حسب المحافظة'));
 ok('policies: footer links wired to sections', html.includes('data-pol="0"') && html.includes('data-pol="3"') && html.includes('openPol(+a.getAttribute'));
 ok('policies: Esc closes pol sheet', html.includes("['md','ck','fq','pol']"));
 ok('policies: free-ship threshold stays dynamic', html.includes("x.b.replace('{FS}',FREE_SHIP)"));
@@ -297,7 +297,7 @@ ok('migration 004 widens channel constraint', fs.readFileSync(path.join(root,'wo
 ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
 
 // FAREED 2.0 M3: homepage editorial (announcement, hero headline, real-data bestsellers, brand story)
-ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='توصيل لكل المحافظات في خلال 3 أيام"));
+ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='توصيل لكل المحافظات في خلال 3 أيام عمل"));
 ok('hero editorial headline + EN support line (spec copy)', html.includes('العطر ليس مجرد رائحة... إنه حضور.') && html.includes('A Fragrance. A Signature. A Presence.'));
 ok('no bestsellers section (no real data yet)', !html.includes('id="best"') && !html.includes('bestrow'));
 ok('gift-art section removed with no dangling anchor', !html.includes('id="gift"') && !html.includes('href="#gift"') && !html.includes('فن الإهداء'));

@@ -51,7 +51,7 @@ for k, t, ps in P:
     d = ps[0]
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'WebPage', 'name': t + ' | فريد للعطور', 'url': BASE + 'policies/%s.html' % k, 'inLanguage': 'ar'}, ensure_ascii=False)
     page = '''<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="../favicon.png">
 <title>%(t)s | فريد للعطور</title>
 <meta name="description" content="%(d)s">
 <link rel="canonical" href="%(u)s"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">

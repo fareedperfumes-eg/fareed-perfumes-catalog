@@ -45,7 +45,7 @@ for n, it in enumerate(D):
     price = '<p class="pr">يبدأ من <b>%s</b> ج.م (حسب الحجم)</p>' % low if low and low > 0 else '<p class="pr"><b>السعر قريبًا</b></p>'
     wa = 'https://wa.me/%s?text=%s' % (PH, __import__('urllib.parse').parse.quote('أهلاً فريد للعطور، أود الاستفسار عن ' + it['n']))
     page = '''<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="../favicon.png">
 <title>%(t)s | فريد للعطور</title>
 <meta name="description" content="%(d)s">
 <link rel="canonical" href="%(u)s">

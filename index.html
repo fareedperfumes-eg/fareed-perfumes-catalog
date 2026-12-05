@@ -1577,7 +1577,7 @@ if(typeof _openM9==='function'){
     _openM9(i);
     try{track('product_view',slugOf(i))}catch(e){}
     try{buildRev(i)}catch(e){}
-    try{if(LANG==='en'&&typeof tr==='function')tr(document.getElementById('mdb'))}catch(e){}
+    try{if((document.documentElement.lang==='en'||(typeof LANG!=='undefined'&&LANG==='en'))&&typeof tr==='function')tr(document.getElementById('mdb'))}catch(e){}
   };
 }
 function buildRev(i){
@@ -1592,7 +1592,7 @@ function buildRev(i){
     '<button type="button" data-n="4" aria-label="4 نجوم">★</button>'+
     '<button type="button" data-n="5" aria-label="5 نجوم">★</button>'+
     '</div><textarea id="rvtx" rows="3" maxlength="2000" placeholder="قول رأيك في العطر…"></textarea>'+
-    '<button class="btn" id="rvgo">إرسال التقييم</button><div class="rvmsg" id="rvmsg"></div></div>';
+    '<button class="btn" id="rvgo">'+(document.documentElement.lang==='en'?'Send review':'إرسال التقييم')+'</button><div class="rvmsg" id="rvmsg"></div></div>';
   m.appendChild(w);
   var rt=0;
   w.querySelector('#rvst').addEventListener('click',function(e){

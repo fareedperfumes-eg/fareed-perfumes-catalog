@@ -546,4 +546,24 @@
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/journal/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/journal/how-to-choose-your-scent.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/journal/make-your-perfume-last-longer.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/journal/perfume-concentration-explained.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

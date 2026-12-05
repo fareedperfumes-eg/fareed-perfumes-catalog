@@ -134,10 +134,12 @@ const RENDER = {
         sizes.map((sz, i) => '<div class="row"><span>' + sz + ' مل</span><input type="number" min="1" id="np_lux' + i + '" placeholder="فاخر"><input type="number" min="1" id="np_reg' + i + '" placeholder="عادي"></div>').join('') + '</div>' +
         '<button class="btn" onclick="addProduct()">إضافة المنتج</button><div class="msg" id="npmsg"></div></div>';
     }
-    h += '<div class="card"><h3>المنتجات (' + products.length + ')</h3><table><tr><th>الاسم</th><th>الأسعار</th><th>الحالة</th><th></th></tr>';
+    h += '<div class="card"><h3>المنتجات (' + products.length + ')</h3><table><tr><th>الكود</th><th>الاسم</th><th>الأسعار</th><th>الكمية</th><th>الحالة</th><th></th></tr>';
     for (const p of products) {
       const prices = (p.prices || []).filter(x => x.size_ml).map(x => x.size_ml + 'مل ' + x.tier + ': ' + x.price_egp).join('، ');
-      h += '<tr><td>' + esc(p.name_ar) + '<br><small>' + esc(p.slug) + '</small></td><td><small>' + esc(prices) + '</small></td>' +
+      const stockTxt = (p.stock || []).map(x => x.size_ml + 'مل ' + x.tier + ': ' + x.on_hand).join('، ');
+      h += '<tr><td><b dir="ltr">' + esc(p.sku || '—') + '</b></td><td>' + esc(p.name_ar) + '<br><small>' + esc(p.slug) + '</small></td><td><small>' + esc(prices) + '</small></td>' +
+        '<td><small>' + (stockTxt ? esc(stockTxt) : '<span style="color:#999">فاضية</span>') + '</small></td>' +
         '<td>' + (p.active ? 'شغال' : 'موقوف') + '</td>' +
         '<td><button class="btn sec" onclick="editProduct(\\'' + p.id + '\\')">تعديل</button></td></tr>';
     }
@@ -469,13 +471,22 @@ window.editProduct = async (id) => {
   const p = window._products.find(x => x.id === id);
   if (!p) return;
   const prices = (p.prices || []).filter(x => x.size_ml);
+  const stockRows = p.stock || [];
+  const stockOf = (sz, tier) => { const r = stockRows.find(x => x.size_ml === sz && x.tier === tier); return r ? r.on_hand : ''; };
+  const sizes2 = [30, 55, 110];
   $('#view').innerHTML = '<div class="card"><h3>تعديل: ' + esc(p.name_ar) + '</h3>' +
+    '<p>الكود (SKU): <input id="ep_sku" dir="ltr" value="' + esc(p.sku || '') + '" placeholder="FP-001"></p>' +
     '<p>الاسم: <input id="ep_name" value="' + esc(p.name_ar) + '"></p>' +
     '<p>الوصف/النوتات: <textarea id="ep_notes">' + esc(p.notes_ar || '') + '</textarea></p>' +
     '<p><label><input type="checkbox" id="ep_active" style="width:auto" ' + (p.active ? 'checked' : '') + '> مفعل على الموقع</label></p>' +
     '<h3>الأسعار</h3>' + prices.map((x, i) =>
       '<div class="row"><span>' + x.size_ml + ' مل (' + x.tier + ')</span><input type="number" id="ep_p' + i + '" value="' + x.price_egp + '"></div>').join('') +
+    '<h3>الكمية</h3><p style="color:#777;font-size:13px">سيب الخانة فاضية لو مش عايز تسجّل كمية. المتجر مش بيعرض مخزون غير للأرقام اللي بتكتبها هنا بنفسك.</p>' +
+    sizes2.map(sz => '<div class="row"><span>' + sz + ' مل</span>' +
+      '<input type="number" min="0" id="ep_s_lux' + sz + '" placeholder="فاخر" value="' + stockOf(sz, 'lux') + '">' +
+      '<input type="number" min="0" id="ep_s_reg' + sz + '" placeholder="عادي" value="' + stockOf(sz, 'reg') + '"></div>').join('') +
     '<br><button class="btn" onclick="saveProduct(\\'' + id + '\\')">حفظ</button> <button class="btn sec" onclick="go(\\'products\\')">رجوع</button><div class="msg" id="epmsg"></div></div>';
+  window._editSizes = sizes2;
   window._editPrices = prices;
 };
 window.addProduct = async () => {
@@ -496,10 +507,20 @@ window.addProduct = async () => {
 };
 window.saveProduct = async (id) => {
   const prices = window._editPrices.map((x, i) => ({ size_ml: x.size_ml, tier: x.tier, price_egp: Number($('#ep_p' + i).value) || x.price_egp }));
-  await api('products/' + id, 'PATCH', { name_ar: $('#ep_name').value, notes_ar: $('#ep_notes').value, active: $('#ep_active').checked, prices });
-  const m = $('#epmsg'); m.className = 'msg ok'; m.textContent = 'اتحفظ';
+  const stock = [];
+  for (const sz of (window._editSizes || [30, 55, 110])) {
+    for (const tier of ['lux', 'reg']) {
+      const el = $('#ep_s_' + tier + sz);
+      if (!el) continue;
+      const v = el.value.trim();
+      if (v !== '') stock.push({ size_ml: sz, tier, on_hand: Number(v) });
+    }
+  }
+  const r = await api('products/' + id, 'PATCH', { sku: $('#ep_sku').value.trim() || undefined, name_ar: $('#ep_name').value, notes_ar: $('#ep_notes').value, active: $('#ep_active').checked, prices, stock });
+  const m = $('#epmsg');
+  if (r && r.ok === false) { m.className = 'msg err'; m.textContent = r.error === 'sku_taken' ? 'الكود ده مستخدم لمنتج تاني' : r.error === 'bad_sku' ? 'الكود لازم يكون زي FP-001' : 'متحفظش: ' + (r.error || ''); return; }
+  m.className = 'msg ok'; m.textContent = 'اتحفظ';
 };
-
 window.custDetail = async (id) => {
   const d = await api('customers/' + id);
   const c = d.customer;
@@ -566,9 +587,9 @@ async function rawGet(p) { try { const r = await fetch('/api/admin/' + p); retur
     const d = await load();
     const orders = d.o.filter(o => nz([o.order_no, o.customer_name, o.customer_phone].join(' ')).indexOf(q) >= 0).slice(0, 6);
     const cust = d.c.filter(c => nz([c.name, c.phone, c.governorate].join(' ')).indexOf(q) >= 0).slice(0, 6);
-    const prods = d.p.filter(p => nz([p.name_ar, p.name_en, p.slug, p.inspired_by].join(' ')).indexOf(q) >= 0).slice(0, 6);
+    const prods = d.p.filter(p => nz([p.name_ar, p.name_en, p.slug, p.sku, p.inspired_by].join(' ')).indexOf(q) >= 0).slice(0, 6);
     const sec = (t, k, arr, f) => arr.length ? '<div style="padding:6px 12px;background:#f7f5f0;font-size:12px;color:#777">' + t + '</div>' + arr.map(x => '<div data-go="' + k + '" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px">' + f(x) + '</div>').join('') : '';
-    const h = sec('الطلبات', 'orders', orders, o => esc(o.order_no) + ' · ' + esc(o.customer_name) + ' · ' + o.total_egp + ' ج') + sec('العملاء', 'customers', cust, c => esc(c.name) + ' · ' + esc(c.phone)) + sec('المنتجات', 'products', prods, p => esc(p.name_ar) + ' · ' + esc(p.slug));
+    const h = sec('الطلبات', 'orders', orders, o => esc(o.order_no) + ' · ' + esc(o.customer_name) + ' · ' + o.total_egp + ' ج') + sec('العملاء', 'customers', cust, c => esc(c.name) + ' · ' + esc(c.phone)) + sec('المنتجات', 'products', prods, p => esc(p.name_ar) + ' · ' + esc(p.sku || '') + ' · ' + esc(p.slug));
     box.innerHTML = h || '<div style="padding:12px;font-size:14px">مفيش نتائج</div>'; box.style.display = 'block';
     [].forEach.call(box.querySelectorAll('[data-go]'), e => { e.onclick = () => { box.style.display = 'none'; go(e.getAttribute('data-go')); }; });
   }

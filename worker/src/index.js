@@ -446,12 +446,18 @@ const handler = {
         // products
         if (sub === 'products' && request.method === 'GET') {
           const rows = await sql`
-            SELECT p.id, p.slug, p.name_ar, p.name_en, p.inspired_by, p.gender, p.family,
+            SELECT p.id, p.slug, p.sku, p.name_ar, p.name_en, p.inspired_by, p.gender, p.family,
                    p.notes_ar, p.image, p.active,
                    json_agg(json_build_object('size_ml', pp.size_ml, 'tier', pp.tier, 'price_egp', pp.price_egp)
                             ORDER BY pp.size_ml, pp.tier) AS prices
             FROM products p LEFT JOIN product_prices pp ON pp.product_id = p.id
-            GROUP BY p.id ORDER BY p.slug`;
+            GROUP BY p.id ORDER BY p.sku NULLS LAST, p.slug`;
+          // stock: empty rows until the owner enters real numbers; the storefront hides stock it does not have
+          let inv = [];
+          try { inv = await sql`SELECT product_id, size_ml, tier, on_hand FROM inventory`; } catch (e) { inv = []; }
+          const byId = {};
+          for (const r of inv) { (byId[r.product_id] = byId[r.product_id] || []).push({ size_ml: r.size_ml, tier: r.tier, on_hand: r.on_hand }); }
+          for (const r of rows) r.stock = byId[r.id] || [];
           return json({ products: rows });
         }
         if (sub === 'products' && request.method === 'POST') {
@@ -486,6 +492,11 @@ const handler = {
                       VALUES (${r[0].id}, ${Number(pr.size_ml)}, ${String(pr.tier)}, ${Number(pr.price_egp)})
                       ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET price_egp = EXCLUDED.price_egp`;
           }
+          try {
+            const nx = await sql`SELECT COALESCE(MAX(NULLIF(regexp_replace(COALESCE(sku,''), '\\D', '', 'g'), '')::int), 0) + 1 AS n FROM products`;
+            const sku = 'FP-' + String(nx[0].n).padStart(3, '0');
+            await sql`UPDATE products SET sku = ${sku} WHERE id = ${r[0].id}`;
+          } catch (e) { /* sku column not migrated yet: product still created */ }
           await audit(sql, uid, 'product_create', { slug }, request);
           return json({ ok: true, id: r[0].id });
         }
@@ -509,6 +520,23 @@ const handler = {
               await sql`INSERT INTO product_prices (product_id, size_ml, tier, price_egp)
                         VALUES (${id}, ${Number(pr.size_ml)}, ${String(pr.tier)}, ${Number(pr.price_egp)})
                         ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET price_egp = EXCLUDED.price_egp`;
+            }
+          }
+          if (b.sku != null) {
+            const sku = String(b.sku).trim().toUpperCase();
+            if (!/^FP-[0-9]{3,4}$/.test(sku)) return json({ error: 'bad_sku' }, 400, {}, request);
+            const dup = await sql`SELECT 1 FROM products WHERE sku = ${sku} AND id <> ${id} LIMIT 1`;
+            if (dup.length) return json({ error: 'sku_taken' }, 409, {}, request);
+            await sql`UPDATE products SET sku = ${sku}, updated_at = now() WHERE id = ${id}`;
+          }
+          if (Array.isArray(b.stock)) {
+            for (const st of b.stock) {
+              const sz = Number(st.size_ml), tier = String(st.tier), n = Number(st.on_hand);
+              if (![30, 55, 110].includes(sz) || !['lux', 'reg'].includes(tier)) continue;
+              if (st.on_hand === null || st.on_hand === '' || !Number.isFinite(n) || n < 0) continue;
+              await sql`INSERT INTO inventory (product_id, size_ml, tier, on_hand, updated_at)
+                        VALUES (${id}, ${sz}, ${tier}, ${Math.round(n)}, now())
+                        ON CONFLICT (product_id, size_ml, tier) DO UPDATE SET on_hand = EXCLUDED.on_hand, updated_at = now()`;
             }
           }
           await audit(sql, uid, 'product_update', { id, fields: Object.keys(b) }, request);

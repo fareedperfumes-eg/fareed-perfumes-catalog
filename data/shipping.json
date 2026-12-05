@@ -1,0 +1,170 @@
+{
+  "currency": "EGP",
+  "updated": null,
+  "note_ar": "مصاريف الشحن تُحدّدها إدارة المتجر لكل محافظة، وتُؤكَّد معك على واتساب قبل تأكيد الطلب.",
+  "note_en": "Shipping fees are set per governorate by the store and confirmed with you on WhatsApp before the order is confirmed.",
+  "governorates": [
+    {
+      "name_ar": "القاهرة",
+      "name_en": "Cairo",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الجيزة",
+      "name_en": "Giza",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الإسكندرية",
+      "name_en": "Alexandria",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "القليوبية",
+      "name_en": "Qalyubia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الشرقية",
+      "name_en": "Sharqia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الدقهلية",
+      "name_en": "Dakahlia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الغربية",
+      "name_en": "Gharbia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "المنوفية",
+      "name_en": "Monufia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "البحيرة",
+      "name_en": "Beheira",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "كفر الشيخ",
+      "name_en": "Kafr El Sheikh",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "دمياط",
+      "name_en": "Damietta",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "بورسعيد",
+      "name_en": "Port Said",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الإسماعيلية",
+      "name_en": "Ismailia",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "السويس",
+      "name_en": "Suez",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "شمال سيناء",
+      "name_en": "North Sinai",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "جنوب سيناء",
+      "name_en": "South Sinai",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الفيوم",
+      "name_en": "Fayoum",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "بني سويف",
+      "name_en": "Beni Suef",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "المنيا",
+      "name_en": "Minya",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "أسيوط",
+      "name_en": "Asyut",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "سوهاج",
+      "name_en": "Sohag",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "قنا",
+      "name_en": "Qena",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الأقصر",
+      "name_en": "Luxor",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "أسوان",
+      "name_en": "Aswan",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "البحر الأحمر",
+      "name_en": "Red Sea",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "الوادي الجديد",
+      "name_en": "New Valley",
+      "fee": null,
+      "eta_days": null
+    },
+    {
+      "name_ar": "مطروح",
+      "name_en": "Matrouh",
+      "fee": null,
+      "eta_days": null
+    }
+  ]
+}

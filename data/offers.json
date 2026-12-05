@@ -1,0 +1,20 @@
+{
+  "free_shipping": {
+    "enabled": false,
+    "threshold": null
+  },
+  "gift_wrap": {
+    "enabled": false,
+    "price": null,
+    "options": []
+  },
+  "bundles": {
+    "enabled": false,
+    "items": []
+  },
+  "meters": {
+    "enabled": false,
+    "source": "product metadata only; values must exist on each product"
+  },
+  "note": "كل القيم الرقمية فاضية عن قصد. الموقع يخفي أي بند قيمته غير محددة. لا تُكتب أي أرقام إلا من صاحب المتجر."
+}

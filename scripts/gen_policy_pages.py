@@ -43,11 +43,29 @@ EN = {
   'If you agree in the banner, we use anonymous visit statistics from Cloudflare Web Analytics, with no cookies and no tracking of any person. If you decline, no external statistics are loaded, and you can change your mind by clearing the site data in your browser.',
   'The website is hosted on GitHub Pages.'])}
 e = lambda s: H.escape(s, quote=True)
+SHIP = json.load(open(os.path.join(root, 'data', 'shipping.json'), encoding='utf8'))
+def ship_table():
+    rows = ''
+    for g in SHIP['governorates']:
+        fee = g.get('fee')
+        eta = g.get('eta_days')
+        fee_txt = ('%s ج.م' % fee) if isinstance(fee, (int, float)) else 'يُؤكَّد على واتساب'
+        eta_txt = ('%s أيام عمل' % eta) if isinstance(eta, (int, float)) else '3 أيام عمل'
+        fee_en = ('EGP %s' % fee) if isinstance(fee, (int, float)) else 'Confirmed on WhatsApp'
+        eta_en = ('%s working days' % eta) if isinstance(eta, (int, float)) else '3 working days'
+        rows += '<tr><td>%s</td><td data-en="%s">%s</td><td data-en="%s">%s</td></tr>' % (
+            H.escape(g['name_ar'], quote=True), fee_en, fee_txt, eta_en, eta_txt)
+    return ('<div class="shipt"><table><caption>مصاريف الشحن حسب المحافظة</caption>'
+            '<thead><tr><th>المحافظة</th><th>مصاريف الشحن</th><th>مدة التوصيل</th></tr></thead>'
+            '<tbody>%s</tbody></table><p class="shn" data-en="%s">%s</p></div>') % (
+            rows, H.escape(SHIP['note_en'], quote=True), H.escape(SHIP['note_ar'], quote=True))
+
 os.makedirs(os.path.join(root, 'policies'), exist_ok=True)
 nav = ''.join('<a href="%s.html"%s>%s</a>' % (k, '%s', t) for k, t, _ in P)
 for k, t, ps in P:
     links = ''.join('<a href="%s.html"%s data-en="%s">%s</a>' % (k2, ' aria-current="page"' if k2 == k else '', e(EN[k2][0]), t2) for k2, t2, _ in P)
     body = ''.join('<p data-en="%s">%s</p>' % (e(EN[k][1][i]), e(x)) for i, x in enumerate(ps))
+    if k == 'shipping': body += ship_table()
     d = ps[0]
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'WebPage', 'name': t + ' | فريد للعطور', 'url': BASE + 'policies/%s.html' % k, 'inLanguage': 'ar'}, ensure_ascii=False)
     page = '''<!doctype html>
@@ -60,7 +78,8 @@ for k, t, ps in P:
 <style>body{margin:0;background:#0d0b06;color:#F4EFE6;font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif;line-height:2;-webkit-text-size-adjust:100%%}main{max-width:680px;margin:0 auto;padding:20px 18px 48px}
 h1{font-size:28px;font-weight:700;margin:18px 0 10px;color:#E8D5A3}p{margin:12px 0;font-size:18px;font-weight:500;color:#F7F2E8}a{color:#C9A96A}a:focus-visible{outline:2px solid #C9A96A;outline-offset:3px}
 nav{display:flex;flex-wrap:wrap;gap:10px 18px;margin:26px 0;padding-top:16px;border-top:1px solid rgba(201,169,106,.25)}nav a[aria-current]{color:#F4EFE6;font-weight:700;text-decoration:none}
-.btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none}</style></head>
+.btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none}
+.shipt{margin:22px 0 8px;overflow-x:auto}.shipt table{width:100%%;border-collapse:collapse;font-size:15px}.shipt caption{text-align:right;color:#E8D5A3;font-weight:700;padding-bottom:8px}.shipt th,.shipt td{padding:8px 10px;border-bottom:1px solid rgba(201,169,106,.22);text-align:right;white-space:nowrap}.shipt th{color:#C9A96A;font-weight:600}.shn{font-size:14px;color:#c9bfa6}</style></head>
 <body><main><p><a href="../" data-en="&larr; Fareed Perfumes">&rarr; فريد للعطور</a></p><h1 data-en="%(ten)s">%(t)s</h1>%(body)s
 <a class="btn" href="https://wa.me/201121025926" data-en="Ask on WhatsApp">اسأل على واتساب</a>
 <nav aria-label="السياسات" data-enl="Policies">%(links)s</nav></main><script>try{if(localStorage.getItem("fp_lang")==="en"){var h=document.documentElement;h.lang="en";h.dir="ltr";[].forEach.call(document.querySelectorAll("[data-en]"),function(e){e.textContent=e.getAttribute("data-en")});var n=document.querySelector("nav");if(n)n.setAttribute("aria-label",n.getAttribute("data-enl"));document.title="%(ten)s | Fareed Perfumes"}}catch(e){}</script></body></html>

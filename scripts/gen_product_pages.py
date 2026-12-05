@@ -30,6 +30,11 @@ for n, it in enumerate(D):
            'brand': {'@type': 'Brand', 'name': 'فريد للعطور | Fareed Perfumes'}, 'url': BASE + 'p/%d.html' % n}
     if low and high and low > 0:
         ldj['offers'] = {'@type': 'AggregateOffer', 'priceCurrency': 'EGP', 'lowPrice': low, 'highPrice': high, 'availability': 'https://schema.org/InStock'}
+    bcj = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'فريد للعطور', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': it['n'], 'item': BASE + 'p/%d.html' % n}]}
+    orgj = {'@context': 'https://schema.org', '@type': 'Organization', 'name': 'فريد للعطور | Fareed Perfumes',
+            'url': BASE, 'logo': BASE + 'favicon.png', 'telephone': '+' + PH}
     rel = [m for m, x in enumerate(D) if x['f'] == it['f'] and m != n][:4]
     relh = ''.join('<a href="%d.html"><img loading="lazy" src="../%s" alt="%s"><span>%s</span></a>' % (m, e(D[m]['im']), e(D[m]['n']), e(D[m]['n'])) for m in rel)
     rows = ''
@@ -51,6 +56,8 @@ for n, it in enumerate(D):
 <link rel="canonical" href="%(u)s">
 <meta property="og:type" content="product"><meta property="og:title" content="%(t)s | فريد للعطور"><meta property="og:description" content="%(d)s"><meta property="og:image" content="%(img)s"><meta property="og:url" content="%(u)s">
 <script type="application/ld+json">%(ld)s</script>
+<script type="application/ld+json">%(bc)s</script>
+<script type="application/ld+json">%(org)s</script>
 <style>body{margin:0;background:#0d0b06;color:#F4EFE6;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}main{max-width:640px;margin:0 auto;padding:16px}
 img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1px solid rgba(212,175,55,.25)}h1{font-size:26px;margin:14px 0 4px}p{margin:6px 0}b{color:#E8D5A3}
 .pr{font-size:17px;margin:14px 0}.pr b{font-size:24px}.btn{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;text-decoration:none;margin:8px 0;font-size:16px}
@@ -66,7 +73,7 @@ function run(S){var f=ap(low,S,0),r=ap(low,S,1),o=document.getElementById("pst")
 if(J&&J.offers){J.offers.lowPrice=f;if(hi)J.offers.highPrice=ap(hi,S,0);L.textContent=JSON.stringify(J)}}
 var c=JSON.parse(localStorage.getItem("fp_padj")||"{}");run(nm(c.steps));
 fetch("https://fareed-store-api.engsalaheldinahmed.workers.dev/api/store/price-steps",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&Array.isArray(j.steps)){run(nm(j.steps));localStorage.setItem("fp_padj",JSON.stringify({steps:nm(j.steps),rev:+j.rev||0}))}}).catch(function(){})}catch(e){}})();</script></body></html>
-''' % dict(t=e(it['n']), d=e(desc), u=BASE + 'p/%d.html' % n, img=e(img), ld=json.dumps(ldj, ensure_ascii=False).replace('</', '<\\/'), im=e(it['im']), rows=rows, price=price, n=n, wa=e(wa), rel=relh)
+''' % dict(t=e(it['n']), d=e(desc), u=BASE + 'p/%d.html' % n, img=e(img), ld=json.dumps(ldj, ensure_ascii=False).replace('</', '<\\/'), bc=json.dumps(bcj, ensure_ascii=False).replace('</', '<\\/'), org=json.dumps(orgj, ensure_ascii=False).replace('</', '<\\/'), im=e(it['im']), rows=rows, price=price, n=n, wa=e(wa), rel=relh)
     open(os.path.join(outdir, '%d.html' % n), 'w', encoding='utf8').write(page)
     urls.append(BASE + 'p/%d.html' % n)
 sm = open(os.path.join(root, 'sitemap.xml'), encoding='utf8').read()

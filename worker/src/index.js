@@ -214,13 +214,18 @@ const handler = {
       }
 
       if (path === '/api/loyalty/lookup' && request.method === 'GET') {
-        const phone = String(url.searchParams.get('phone') || '').trim();
-        if (phone.length < 8) return json({ known: false, delivered_count: 0, discount: null });
-        const c = await sql`SELECT id FROM customers WHERE phone = ${phone}`;
-        if (!c[0]) return json({ known: false, delivered_count: 0, discount: null });
-        const cnt = await sql`SELECT count(*)::int AS n FROM orders WHERE customer_id = ${c[0].id} AND status = 'delivered'`;
-        const rule = await sql`SELECT min_orders, kind, value FROM loyalty_rules WHERE active = true AND min_orders <= ${cnt[0].n} ORDER BY min_orders DESC LIMIT 1`;
-        return json({ known: true, delivered_count: cnt[0].n, discount: rule[0] || null });
+        // No customer data leaves this endpoint any more. It used to answer "is this phone a
+        // customer, and how many delivered orders do they have", which let anyone enumerate
+        // phone numbers and profile customers. The response is now constant for every phone
+        // (same shape, size and timing: no database read at all), and the real loyalty discount
+        // is still computed server-side inside POST /api/orders.
+        const lip = request.headers.get('CF-Connecting-IP') || '';
+        const lhits = await sql`
+          SELECT count(*)::int AS n FROM admin_audit_log
+          WHERE action = 'loyalty_lookup' AND ip = ${lip} AND created_at > now() - interval '1 minute'`;
+        if (lhits[0].n >= 10) return json({ ok: false, error: 'rate_limited' }, 429, { 'Cache-Control': 'no-store' }, request);
+        await sql`INSERT INTO admin_audit_log (user_id, action, detail, ip) VALUES (${null}, 'loyalty_lookup', ${{}}, ${lip})`;
+        return json({ ok: true }, 200, { 'Cache-Control': 'no-store' }, request);
       }
 
       if (path === '/api/orders' && request.method === 'POST') {
@@ -289,13 +294,16 @@ const handler = {
         const total = subtotal - discount - loyaltyDiscount + deliveryEgp;
         const orderNo = 'F' + Date.now().toString(36).toUpperCase();
 
-        const cust = await sql`
+        // Never overwrite a saved customer profile from this public, anonymous endpoint: the order
+        // row below already carries exactly what was typed on this form, and the admin order view
+        // reads those columns. A saved customers row is only changed by the customer themselves.
+        const insCust = await sql`
           INSERT INTO customers (phone, name, governorate, city, address)
           VALUES (${String(body.phone || '')}, ${String(body.name || '')}, ${String(body.governorate || '')},
                   ${String(body.city || '')}, ${String(body.address || '')})
-          ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, governorate = EXCLUDED.governorate,
-            city = EXCLUDED.city, address = EXCLUDED.address
+          ON CONFLICT (phone) DO NOTHING
           RETURNING id`;
+        const cust = insCust.length ? insCust : await sql`SELECT id FROM customers WHERE phone = ${String(body.phone || '')}`;
         const channel = ['site', 'whatsapp'].includes(String(body.channel || '')) ? String(body.channel) : 'site';
         const ins = (ch) => sql`
           INSERT INTO orders (order_no, customer_id, channel, subtotal_egp, discount_egp, loyalty_discount_egp, loyalty_rule_id, delivery_egp, total_egp,

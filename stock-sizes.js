@@ -52,9 +52,13 @@
     });
   }
 
+  var decorating = false;
   function decorate(i) {
+    if (decorating) return;
     var oms = document.getElementById('oms');
     if (!oms) return;
+    decorating = true;
+    try {
     [].forEach.call(oms.children, function (b) {
       var key = b.dataset.v;
       if (!key) return;
@@ -77,20 +81,20 @@
         note.textContent = en() ? 'Last pieces' : 'آخر قطعة';
       } else if (note) note.remove();
     });
+    } finally { decorating = false; }
   }
 
   function hookModal() {
-    var md = document.getElementById('md');
-    if (!md || md.getAttribute('data-stock-hook')) return;
-    md.setAttribute('data-stock-hook', '1');
-    new MutationObserver(function () {
-      if (md.className.indexOf('open') < 0) return;
-      var oms = document.getElementById('oms');
-      if (!oms) return;
-      for (var i = 0; i < D.length; i++) {
-        if (nz(D[i].n) === nz(document.querySelector('#mdb h3 span') ? document.querySelector('#mdb h3 span').textContent : '')) { decorate(i); return; }
-      }
-    }).observe(md, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (window.__stockHook) return;
+    window.__stockHook = 1;
+    var _o = window.openM;
+    if (typeof _o === 'function') {
+      window.openM = function (i) {
+        var r = _o.apply(this, arguments);
+        try { decorate(i); } catch (e) { }
+        return r;
+      };
+    }
   }
 
   /* منع الإضافة لمقاس صفره */

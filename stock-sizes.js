@@ -106,16 +106,28 @@
     };
   }
 
-  fetch('catalog-update.json?t=' + Date.now(), { cache: 'no-store' })
+  var API = 'https://fareed-store-api.engsalaheldinahmed.workers.dev';
+
+  function apply(j) {
+    if (!j || !j.sizes) return false;
+    SIZES = {};
+    Object.keys(j.sizes).forEach(function (n) { SIZES[nz(n)] = j.sizes[n]; });
+    paintCards();
+    hookModal();
+    var _r = window.render;
+    if (typeof _r === 'function') window.render = function () { _r.apply(this, arguments); paintCards(); };
+    return true;
+  }
+
+  function fromFile() {
+    return fetch('catalog-update.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(apply);
+  }
+
+  /* المخزون الحيّ من اللوحة أولًا؛ لو الـAPI وقع أو رجّع فاضي، الملف الثابت كخطة بديلة */
+  fetch(API + '/api/stock', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      if (!j || !j.sizes) return;
-      SIZES = {};
-      Object.keys(j.sizes).forEach(function (n) { SIZES[nz(n)] = j.sizes[n]; });
-      paintCards();
-      hookModal();
-      var _r = window.render;
-      if (typeof _r === 'function') window.render = function () { _r.apply(this, arguments); paintCards(); };
-    })
-    .catch(function () { });
+    .then(function (j) { if (!apply(j)) return fromFile(); })
+    .catch(function () { return fromFile(); });
 })();

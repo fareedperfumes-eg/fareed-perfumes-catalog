@@ -164,6 +164,28 @@ const handler = {
         return json({ updated: new Date().toISOString(), count: products.length, products });
       }
 
+      if (path === '/api/stock' && request.method === 'GET') {
+        // public: on-hand per size from the panel's inventory table, keyed by Arabic product name.
+        // rule: an empty cell = size not tracked (never written); 0 = out of stock; >0 = available.
+        // when a size has both tiers tracked, the larger count wins (a size is available if any tier has it).
+        let inv = [];
+        try {
+          inv = await sql`SELECT p.name_ar, i.size_ml, i.on_hand
+                          FROM inventory i JOIN products p ON p.id = i.product_id
+                          WHERE p.active = true AND i.size_ml IN (30,55,110)`;
+        } catch (e) { inv = []; }
+        const sizes = {};
+        for (const r of inv) {
+          if (r.on_hand === null || r.on_hand === '') continue;
+          const n = Number(r.on_hand);
+          if (!Number.isFinite(n)) continue;
+          const m = sizes[r.name_ar] = sizes[r.name_ar] || {};
+          const k = String(r.size_ml);
+          m[k] = (m[k] === undefined) ? n : Math.max(m[k], n);
+        }
+        return json({ updated: new Date().toISOString(), count: Object.keys(sizes).length, sizes }, 200, { 'Cache-Control': 'no-store' });
+      }
+
       if (path === '/api/shipping-fees' && request.method === 'GET') {
         const fees = await sql`SELECT governorate_ar, fee_egp FROM shipping_fees WHERE active = true ORDER BY governorate_ar`;
         return json({ fees });

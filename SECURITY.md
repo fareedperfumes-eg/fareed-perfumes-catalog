@@ -1,6 +1,12 @@
 # SECURITY — Fareed Perfumes Catalog
 
-Last updated: 2026-12-02
+Last updated: 2026-12-07
+
+## Anti-framing on the static store (2026-12-07)
+
+GitHub Pages cannot send HTTP response headers, and `frame-ancestors` is ignored in `<meta>`, so the storefront carries an in-page guard instead: if the page is loaded inside a frame it tries to break out to its own URL, and if the browser blocks that it hides its content entirely. A framed copy therefore cannot be clickjacked.
+
+This is a mitigation, not a header. A header-level guarantee (`X-Frame-Options: DENY` / `Content-Security-Policy: frame-ancestors 'none'`) needs a host that can send headers, such as the Cloudflare Worker deployment of this repo.
 
 ## Current state (static stage)
 

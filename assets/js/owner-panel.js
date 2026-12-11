@@ -2,8 +2,13 @@
 (function(){
 var ov=document.getElementById('ownov'),fr=document.getElementById('ownfr'),ob=document.getElementById('ownbtn');
 var ftr=document.querySelector('footer');if(ftr)ftr.appendChild(ob);
-document.getElementById('ownbtn').onclick=function(){if(!fr.src)fr.src='calc/';ov.classList.add('on')};
+var CALC='calc/?v=20261211a';
+document.getElementById('ownbtn').onclick=function(){if(!fr.getAttribute('src'))fr.src=CALC;ov.classList.add('on')};
 document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
+var lk=document.getElementById('ownlk');
+if(lk){var lbl=isEn()?'Owner code':'اكتب الكود من جديد';lk.setAttribute('aria-label',lbl);lk.title=lbl;}
+if(lk)lk.onclick=function(){try{localStorage.removeItem('fc_unlock');localStorage.removeItem('fc_owner');localStorage.removeItem('fc_owner_until');localStorage.removeItem('fcw3')}catch(e){}
+  fr.src=CALC+'&r='+Date.now();};
  [].forEach.call(document.querySelectorAll('#sctabs button'),function(b){b.onclick=function(){
   [].forEach.call(document.querySelectorAll('#sctabs button'),function(x){x.classList.remove('on')});b.classList.add('on');
   [].forEach.call(document.querySelectorAll('.scpane'),function(p){p.classList.remove('on')});

@@ -83,7 +83,9 @@ var mac=new Uint8Array(await S.sign('HMAC',mk,nc)),out=new Uint8Array(16+ct.leng
 async function bitsFor(c,salt){var km=await S.importKey('raw',E.encode(c),'PBKDF2',false,['deriveBits']);return new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:300000},km,512))}
 async function srvWrap(){try{var ac=new AbortController(),t=setTimeout(function(){ac.abort()},4000);var r=await fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/calc/wrap',{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!r.ok)return null;var j=await r.json();return j.wrap?b64d(j.wrap):null}catch(e){return null}}
 async function tryWrap(w,c){var salt=w.slice(0,16),wb=w.slice(16);var bits=await bitsFor(c,salt);return await dec(bits,wb)}
-function openApp(K){fx('payload.bin?v=e9e4f4da04').then(function(p){return dec(K,p)}).then(function(h){say('تمام — بفتح الحاسبة','ok');var c=document.getElementById('card');c.classList.add('done');setTimeout(function(){document.open();document.write(new TextDecoder().decode(h));document.close();setTimeout(ownerLayer,250)},420)}).catch(function(){say('مفتحش. افتح النت مرة واحدة وجرب تاني.','err');var g=document.getElementById('g');g.disabled=false;g.classList.remove('busy')})}
+function rememberUnlock(K){try{localStorage.setItem('fc_unlock',JSON.stringify({k:b64e(K),e:Date.now()+604800000}))}catch(e){}}
+function savedUnlock(){try{var j=JSON.parse(localStorage.getItem('fc_unlock')||'null');if(!j||!j.k||!j.e||j.e<Date.now()){localStorage.removeItem('fc_unlock');return null}return b64d(j.k)}catch(e){return null}}
+function openApp(K,silent){fx('payload.bin?v=e9e4f4da04').then(function(p){return dec(K,p)}).then(function(h){rememberUnlock(K);say('تمام — بفتح الحاسبة','ok');var c=document.getElementById('card');c.classList.add('done');setTimeout(function(){document.open();document.write(new TextDecoder().decode(h));document.close();setTimeout(ownerLayer,250)},420)}).catch(function(){if(silent){try{localStorage.removeItem('fc_unlock')}catch(e){}var t=document.getElementById('t');if(t)t.textContent='اكتب الكود علشان تفتح';var g=document.getElementById('g');if(g){g.disabled=false;g.classList.remove('busy')}say('','');return}say('مفتحش. افتح النت مرة واحدة وجرب تاني.','err');var g=document.getElementById('g');g.disabled=false;g.classList.remove('busy')})}
 function askNew(K){document.getElementById('t').textContent='كود الاسترجاع صح ✓ دلوقتي اكتب كود جديد ليك';say('','');var f=document.getElementById('f');f.innerHTML='<input id="n1" type="password" autocomplete="new-password" placeholder="الكود الجديد"><input id="n2" type="password" autocomplete="new-password" placeholder="تأكيد الكود الجديد"><button id="g">حفظ وفتح</button>';
 f.onsubmit=async function(e){e.preventDefault();var a=document.getElementById('n1').value,b=document.getElementById('n2').value;
 if(a.length<4){say('الكود لازم 4 حروف/أرقام على الأقل','err');return}
@@ -142,57 +144,22 @@ function ownerLayer(){
    +'@media (prefers-reduced-motion:reduce){#ow,#ow *,#hero .h11:after{animation:none!important;transition:none!important}}';
   var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
 
-  function build(){
-    if(document.getElementById('ow'))return;
-    var d=document.createElement('div'); d.id='ow';
-    d.innerHTML='<div class="c" role="dialog" aria-modal="true" aria-label="منطقة المالك">'
-      +'<button class="x" aria-label="إغلاق">×</button>'
-      +'<div class="ey">منطقة المالك</div><h3>لوحة التحكم</h3>'
-      +'<p>اكتب الكود علشان تفتح لوحة التحكم</p>'
-      +'<div class="fl"><input id="owc" type="password" autocomplete="current-password" placeholder="الكود"></div>'
-      +'<button class="b" id="owg">فتح</button><div class="m" id="owm"></div></div>';
-    document.body.appendChild(d);
-    d.addEventListener('click',function(e){if(e.target===d)close()});
-    d.querySelector('.x').onclick=close;
-    d.querySelector('#owg').onclick=submit;
-    d.querySelector('#owc').addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
-    d.querySelector('#owc').addEventListener('input',function(){var m=document.getElementById('owm');if(m&&m.classList.contains('err')){m.className='m';m.textContent=''}var f=d.querySelector('.fl');if(f)f.classList.remove('bad')});
-  }
-  function saym(t,k){var m=document.getElementById('owm');if(!m)return;m.className='m'+(k?' '+k:'');m.textContent=t}
-  function open(){build();var d=document.getElementById('ow');d.classList.add('on');setTimeout(function(){var i=document.getElementById('owc');if(i)i.focus()},120)}
-  function close(){var d=document.getElementById('ow');if(d)d.classList.remove('on')}
-  // Self-contained crypto: the calculator overwrites some of the shell's globals
-  // (its own `E`, for one), so the overlay cannot borrow them.
-  function _ks(ek,n,len){var out=new Uint8Array(len),cnt=Math.ceil(len/32),B=1500,ps=[];
-    return (async function(){for(var s0=0;s0<cnt;s0+=B){ps=[];for(var j=s0;j<Math.min(cnt,s0+B);j++){var d=new Uint8Array(20);d.set(n);d[16]=j>>>24;d[17]=(j>>>16)&255;d[18]=(j>>>8)&255;d[19]=j&255;ps.push(crypto.subtle.sign('HMAC',ek,d))}
-      var rs=await Promise.all(ps);rs.forEach(function(r,q){var k=new Uint8Array(r),o=(s0+q)*32;for(var t=0;t<32&&o+t<len;t++)out[o+t]=k[t]})}return out})()}
-  async function _dec(key,b){var n=b.slice(0,16),ct=b.slice(16,b.length-32),mac=b.slice(b.length-32);
-    var mk=await crypto.subtle.importKey('raw',key.slice(32),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-    var ek=await crypto.subtle.importKey('raw',key.slice(0,32),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-    var nc=new Uint8Array(n.length+ct.length);nc.set(n);nc.set(ct,n.length);
-    var m=new Uint8Array(await crypto.subtle.sign('HMAC',mk,nc)),ok=m.length==32;for(var i=0;i<32;i++)if(m[i]!=mac[i])ok=false;if(!ok)throw new Error('bad');
-    var stream=await _ks(ek,n,ct.length),out=new Uint8Array(ct.length);for(var j=0;j<ct.length;j++)out[j]=ct[j]^stream[j];return out}
-  async function _bits(c,salt){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
-    return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:300000},km,512))}
-  async function _tryWrap(w,c){return await _dec(await _bits(c,w.slice(0,16)),w.slice(16))}
-  function _b64d(t){var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-  async function _bytes(u){var r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 1;return new Uint8Array(await r.arrayBuffer())}
-  async function _srvWrap(){try{var ac=new AbortController(),t=setTimeout(function(){ac.abort()},4000);
-    var r=await fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/calc/wrap',{cache:'no-store',signal:ac.signal});clearTimeout(t);
-    if(!r.ok)return null;var j=await r.json();return j.wrap?_b64d(j.wrap):null}catch(e){return null}}
-
-  async function submit(){
-    var g=document.getElementById('owg'),c=document.getElementById('owc').value;
-    if(!c)return; g.disabled=true; saym('بيتحقق من الكود...','');
-    var ticket=null;
-    try{
-      var r=await fetch(ADMIN+'/api/admin/calc-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});
-      if(r.ok){var j=await r.json();ticket=j.ticket||null}
-    }catch(e){}
-    if(!ticket){g.disabled=false;saym('الكود غلط','err');var d=document.getElementById('ow');var card=d.querySelector('.c');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');d.querySelector('.fl').classList.add('bad');return}
-    saym('تمام — بفتح لوحة التحكم','ok');
-    try{localStorage.setItem('fc_owner','1')}catch(e){}
-    setTimeout(function(){location.href=ADMIN+'/admin?t='+ticket},400);
+  // The dashboard opens in its own tab. The worker refuses to be framed, and a
+  // ticket must be redeemed first-party so the session cookie is set there.
+  function openDash(){
+    var c=String(window.__FC||'').trim(),w=null;
+    try{w=window.open('about:blank','_blank')}catch(e){w=null}
+    function land(u){
+      if(w&&!w.closed){try{w.location.href=u;return}catch(e){}}
+      try{window.open(u,'_blank');return}catch(e){}
+      try{window.top.location.href=u}catch(e){}
+    }
+    if(!c){land(ADMIN+'/admin');return}
+    if(w){try{w.document.write('<!doctype html><meta charset="utf-8"><title>لوحة التحكم</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0b06;color:#b9b19a;font-family:system-ui,sans-serif;font-size:15px">بفتح لوحة التحكم…</body>')}catch(e){}}
+    fetch(ADMIN+'/api/admin/calc-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(j){land(j&&j.ticket?ADMIN+'/admin?t='+j.ticket:ADMIN+'/admin')})
+      .catch(function(){land(ADMIN+'/admin')});
   }
 
   function wire(){
@@ -202,16 +169,14 @@ function ownerLayer(){
     h.setAttribute('role','button'); h.setAttribute('tabindex','0');
     var b=document.createElement('span'); b.className='owgo'; b.textContent='افتح لوحة التحكم ›';
     h.appendChild(b);
-    h.addEventListener('click',function(){
-      if(localStorage.getItem('fc_owner')==='1'){location.href=ADMIN+'/admin';return}
-      open();
-    });
+    h.addEventListener('click',openDash);
     h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}});
   }
   wire();
   var n=0,t=setInterval(function(){wire();if(++n>40)clearInterval(t)},500);
 }
 
+(function(){var K=savedUnlock();if(!K)return;var t=document.getElementById('t');if(t)t.textContent='بفتح الحاسبة...';var g=document.getElementById('g');if(g)g.disabled=true;openApp(K,true)})();
 document.getElementById('f').addEventListener('submit',go);
 function say(t,k){var m=document.getElementById('m');m.className='msg'+(k?' '+k:'');m.textContent=t}
 function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c').closest('.field');if(f){f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},1200)}}

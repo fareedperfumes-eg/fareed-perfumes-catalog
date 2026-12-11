@@ -23,3 +23,7 @@ GitHub Pages, source = `main` branch root of `fareedperfumes-eg/fareed-perfumes-
 ## Environments
 
 Only production exists. `dev` is a CI-tested staging branch, not a deployed site.
+
+> **worker source moved:** `fareed-store-api` lives in the private repo
+> `fareedperfumes-eg/fareed-perfumes-calculator` under `worker/`. It is not in this repo
+> because this repo is public and GitHub Pages publishes it.

@@ -50,7 +50,7 @@ var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forE
 var FMT=[{n:'برفيوم',d:'',im:''},{n:'زيت جسم',d:'زيت عطري بقاعدة بارافين',im:'assets/img/fmt/body-oil.webp',sz:[['50',150],['100',250]]},{n:'كريم جسم',soon:1,d:'بقوام فازلين',im:'assets/img/fmt/body-cream.webp'},{n:'مخمرية الفازلين',d:'',im:'assets/img/his/b4-8f826780.webp'},{n:'بخاخ فريد 20 مل',k:'spray',d:'بخاخ 20 مل بأربعة ألوان',im:'assets/img/b6a8afca78.webp'}];
 FMT.forEach(function(f){if(f.sz&&typeof PADJ==='function')f.sz.forEach(function(z){z[1]=PADJ(z[1],'body')})});
 function fmtW(i){var it=D[i],w=document.getElementById('omf'),x0=document.getElementById('omx0'),x1=document.getElementById('omx1');if(!w||!x0||!x1)return;w.innerHTML=FMT.map(function(f,k){return '<button type="button" data-k="'+k+'"'+(k?'':' class="on"')+'>'+f.n+''+'</button>'}).join('');w.onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=+b.dataset.k;[].forEach.call(w.children,function(x){x.className=x===b?'on':''});if(!k){x0.style.display='';x1.style.display='none';return}var f=FMT[k];if(f.k&&window.UD){var U0=window.UD,kg0=U0.KMAP?U0.KMAP[i]:0,pr0=kg0?(f.k==='card'?U0.kP(kg0):U0.sP(kg0)):0,cl0=['ذهبي','فضي','أحمر','موف'],ci0=0;var g='<div class="om"><div class="omh">'+f.n+'</div><div class="fmtp"><img src="'+f.im+'" alt="'+f.n+'" loading="lazy"><b>'+it.n+' · '+f.n+'</b><small>'+f.d+'</small></div>';if(pr0){if(f.k==='spray')g+='<div class="btl">اللون</div><div class="sz" id="omfc">'+cl0.map(function(c,j){return '<button type="button" data-v="'+j+'"'+(j?'':' class="on"')+'>'+c+'</button>'}).join('')+'</div>';g+='<div class="omp"><span>السعر</span><b>'+pr0+'</b> ج.م</div><button class="btn omadd" id="omfa">أضف إلى السلة</button><button class="btn omwa" id="omwf">اطلب على واتساب</button>'}else{g+='<div class="osn">اسأل عن السعر على واتساب وسنرد عليك فورًا</div><button class="btn omwa" id="omwf">اسأل عن السعر على واتساب</button>'}g+='</div>';x1.innerHTML=g;x0.style.display='none';x1.style.display='';var cw=document.getElementById('omfc');if(cw)cw.onclick=function(ev){var cb=ev.target.closest('button');if(!cb)return;ci0=+cb.dataset.v;[].forEach.call(cw.children,function(x){x.className=x===cb?'on':''})};var nm0=function(){return it.n+' · '+f.n+(f.k==='spray'?' · '+cl0[ci0]:'')};var fa=document.getElementById('omfa');if(fa)fa.onclick=function(){addCm(nm0(),f.im,pr0,0);fa.textContent='تمت الإضافة ✓';if(window.FPTR)FPTR(fa);setTimeout(function(){fa.textContent='أضف إلى السلة';if(window.FPTR)FPTR(fa)},1600)};document.getElementById('omwf').onclick=function(){window.open(wa(pr0?'أهلاً فريد للعطور، أود أن أطلب:\n'+nm0()+(it.o?' ('+it.o+')':'')+' · '+pr0+' ج':'أهلاً فريد للعطور، أود الاستفسار عن سعر: '+nm0()),'_blank')};if(window.FPTR)FPTR(x1);return}var h='<div class="om"><div class="omh">'+f.n+'</div><div class="fmtp">'+(f.im?'<img src="'+f.im+'" alt="'+f.n+'" loading="lazy">':'<div class="fmtn">'+f.n+'</div>')+'<b>'+it.n+' · '+f.n+'</b>'+(f.d?'<small>'+f.d+'</small>':'')+'</div>';if(f.sz){h+='<div class="sz" id="omfz">'+f.sz.map(function(z,j){return '<button type="button" data-v="'+j+'"'+(j?'':' class="on"')+'>'+z[0]+' مل</button>'}).join('')+'</div><div class="omp"><span>السعر</span><b id="omfp">'+f.sz[0][1]+'</b> ج.م</div><button class="btn omwa" id="omwf">اطلب على واتساب</button>'}else if(f.soon){h+='<div class="osn">اسأل عن توفر هذا المنتج وسعره على واتساب</div>'}else{h+='<div class="osn">اسأل عن السعر على واتساب وسنرد عليك فورًا</div><button class="btn omwa" id="omwf">اسأل عن السعر على واتساب</button>'}h+='</div>';x1.innerHTML=h;x0.style.display='none';x1.style.display='';var fsz=0,zw=document.getElementById('omfz');if(zw)zw.onclick=function(ev){var zb=ev.target.closest('button');if(!zb)return;fsz=+zb.dataset.v;[].forEach.call(zw.children,function(x){x.className=x===zb?'on':''});document.getElementById('omfp').textContent=f.sz[fsz][1]};document.getElementById('omwf').onclick=function(){window.open(wa(f.sz?'أهلاً فريد للعطور، أود أن أطلب:\n'+it.n+(it.o?' ('+it.o+')':'')+' · '+f.n+' · '+f.sz[fsz][0]+' مل · '+f.sz[fsz][1]+' ج':'أهلاً فريد للعطور، أود الاستفسار عن سعر: '+it.n+' · '+f.n),'_blank')}}}
-function openM(i){markRV(i);var it=D[i];var m=document.getElementById('mdb');m.innerHTML='<h3><span>'+it.n+'</span><button aria-label="إغلاق" id="mx"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h3>'+(it.gl?posterG(it):noteCard(it))+'<p><b>النفحات:</b> '+it.no+'</p>'+(function(){var en=false;try{en=(typeof LANG!=='undefined'&&LANG=='en')||localStorage.getItem('fp_lang')==='en'||new URLSearchParams(location.search).get('lang')==='en'}catch(e){}var pe=(typeof PYRE!=='undefined')&&PYRE['p'+(i+1)];if(en)return pe?'<p><b>Fragrance pyramid:</b><br>Top: '+pe.t+'<br>Heart: '+pe.h+'<br>Base: '+pe.b+'</p>':'';return it.pyr?'<p><b>الهرم العطري:</b><br>المقدمة: '+it.pyr.t+'<br>القلب: '+it.pyr.h+'<br>القاعدة: '+it.pyr.b+'</p>':''})()+(it.wh?'<p><b>تناسب:</b> '+ws(it.wh)+'</p>':'')+(it.wn?'<p><b>ترتديه:</b> '+it.wn+'</p>':'')+(it.pe?'<p><b>شخصيته:</b> '+it.pe+'</p>':'')+'<p><b>العائلة:</b> '+(FL[it.f]||'')+'</p><p><b>التركيز:</b> 30% <small>(عطر مركّز)</small></p>'+'<div class="fmt" id="omf"></div><div id="omx0">'+(+it.p['30'][0]>0?'<div class="om"><div class="omh">اطلب هذا العطر</div><div class="btl">1 — اختر الزجاجة</div><div class="btp2" id="omt"></div><div class="btl">2 — اختر الحجم</div><div class="sz" id="oms"></div><div id="omsh"></div><div class="omp"><span>السعر</span><b id="omb"></b> ج.م</div><div class="qty2"><span>الكمية</span><button type="button" id="qm" aria-label="أقل">−</button><b id="qv">1</b><button type="button" id="qp" aria-label="أكتر">+</button></div><button class="btn omo" id="omo">'+CI+' اطلب الآن</button><button class="btn omadd" id="omadd">'+CI+' أضف إلى السلة وتابع التسوق</button><button class="btn omwa" id="omwa">اطلب على واتساب</button></div>':'<div class="om"><div class="omh">اطلب هذا العطر</div><div class="osn">اسأل عن السعر على واتساب وسنرد عليك فورًا</div><button class="btn omwa" id="omwa">اسأل عن السعر على واتساب</button></div>')+'</div><div id="omx1" style="display:none"></div>'+'<button class="sh" id="shb">شارك العطر على واتساب</button><div class="sim" id="simw"><div class="omh">عطور مشابهة من نفس العائلة</div><div class="simr" id="simr"></div></div>';document.getElementById('shb').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('تعرّف على عطر '+it.n+' من فريد للعطور'),'_blank')};document.getElementById('md').className='sheet open';document.getElementById('mx').onclick=closeM;
+function openM(i){markRV(i);var it=D[i];var m=document.getElementById('mdb');m.innerHTML='<h3><span>'+(it.simple?it.t:it.n)+'</span><button aria-label="إغلاق" id="mx"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h3>'+(it.simple?'':(it.gl?posterG(it):noteCard(it)))+(it.simple?'':('<p><b>النفحات:</b> '+it.no+'</p>'))+(function(){var en=false;try{en=(typeof LANG!=='undefined'&&LANG=='en')||localStorage.getItem('fp_lang')==='en'||new URLSearchParams(location.search).get('lang')==='en'}catch(e){}var pe=(typeof PYRE!=='undefined')&&PYRE['p'+(i+1)];if(en)return pe?'<p><b>Fragrance pyramid:</b><br>Top: '+pe.t+'<br>Heart: '+pe.h+'<br>Base: '+pe.b+'</p>':'';return it.pyr?'<p><b>الهرم العطري:</b><br>المقدمة: '+it.pyr.t+'<br>القلب: '+it.pyr.h+'<br>القاعدة: '+it.pyr.b+'</p>':''})()+(it.wh?'<p><b>تناسب:</b> '+ws(it.wh)+'</p>':'')+(it.wn?'<p><b>ترتديه:</b> '+it.wn+'</p>':'')+(it.pe?'<p><b>شخصيته:</b> '+it.pe+'</p>':'')+'<p><b>العائلة:</b> '+(FL[it.f]||'')+'</p><p><b>التركيز:</b> 30% <small>(عطر مركّز)</small></p>'+'<div class="fmt" id="omf"></div><div id="omx0">'+(+it.p['30'][0]>0?'<div class="om"><div class="omh">اطلب هذا العطر</div><div class="btl">1 — اختر الزجاجة</div><div class="btp2" id="omt"></div><div class="btl">2 — اختر الحجم</div><div class="sz" id="oms"></div><div id="omsh"></div><div class="omp"><span>السعر</span><b id="omb"></b> ج.م</div><div class="qty2"><span>الكمية</span><button type="button" id="qm" aria-label="أقل">−</button><b id="qv">1</b><button type="button" id="qp" aria-label="أكتر">+</button></div><button class="btn omo" id="omo">'+CI+' اطلب الآن</button><button class="btn omadd" id="omadd">'+CI+' أضف إلى السلة وتابع التسوق</button><button class="btn omwa" id="omwa">اطلب على واتساب</button></div>':'<div class="om"><div class="omh">اطلب هذا العطر</div><div class="osn">اسأل عن السعر على واتساب وسنرد عليك فورًا</div><button class="btn omwa" id="omwa">اسأل عن السعر على واتساب</button></div>')+'</div><div id="omx1" style="display:none"></div>'+'<button class="sh" id="shb">شارك العطر على واتساب</button><div class="sim" id="simw"><div class="omh">عطور مشابهة من نفس العائلة</div><div class="simr" id="simr"></div></div>';document.getElementById('shb').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('تعرّف على عطر '+it.n+' من فريد للعطور'),'_blank')};document.getElementById('md').className='sheet open';document.getElementById('mx').onclick=closeM;
 var os='50',ot=0,oS=document.getElementById('oms'),oT=document.getElementById('omt');if(!oS){var owb=document.getElementById('omwa');if(owb)owb.onclick=function(){window.open(wa('أهلاً فريد للعطور، أود الاستفسار عن سعر: '+it.n),'_blank')}}function isENm(){try{return (typeof isEn==='function'&&isEn())||document.documentElement.lang==='en'}catch(e){return false}}
 function btlNm(v){return isENm()?(v?'Luxury bottle + box':'Clear bottle'):(v?'زجاجة فخمة + علبة':'زجاجة شفافة')}
 function ou(){[].forEach.call(oS.children,function(b){var on=b.dataset.v==os;b.className=on?'on':'';b.setAttribute('aria-pressed',on?'true':'false')});[].forEach.call(oT.children,function(t){var on=+t.dataset.v==+ot;t.className='btpc'+(on?' on':'');var sb=t.querySelector('.btps');if(sb){sb.className='btps'+(on?' on':'');sb.textContent=on?(isENm()?'\u2713 Selected':'\u2713 مختارة'):(isENm()?'Select':'اختار');sb.setAttribute('aria-pressed',on?'true':'false')}});ou2()}
@@ -73,12 +73,35 @@ window.__imgfade=(function(){var rm=matchMedia('(prefers-reduced-motion:reduce)'
 (function(){var last=0;async function chk(){var now=Date.now();if(now-last<6e5)return;last=now;try{var r=await fetch('v.json?cb='+now,{cache:'no-store'});if(!r.ok)return;var d=await r.json();if(d.v&&d.v!==SITE_V&&!document.querySelector('.vtoast.on')){var t=document.createElement('button');t.type='button';t.className='vtoast on';t.textContent=isEn()?'A new version is available - tap to refresh':'تتوفر نسخة جديدة من الموقع — اضغط للتحديث';t.onclick=function(){var u=location.pathname+'?v='+encodeURIComponent(d.v)+location.hash;location.href=u};document.body.appendChild(t)}}catch(e){}}document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setTimeout(chk,4000)})();
 (function(){var bar=document.querySelector('.bar');if(!bar)return;var st=false;addEventListener('scroll',function(){var v=scrollY>12;if(v!==st){st=v;bar.classList.toggle('scr',v)}},{passive:true})})();
 function render(){var q=Q_.value,L=document.getElementById('list');L.innerHTML='';var n=0;
-var idx=D.map(function(_,i){return i}).filter(function(i){var it=D[i];return(cur=='all'||it.g==cur)&&match(it,q)&&(!fse||it.se[fse])&&(!fpr||(function(){var lp=lo(it.p['30'][0]);return fpr=='a'?lp<=120:fpr=='b'?(lp>120&&lp<=160):lp>160})())&&(!ffa||it.f==ffa)&&(!ffv||(ffv=='r'?RV.indexOf(i)>=0:FV.indexOf(i)>=0))});
-if(sortv=='n')idx.sort(function(a,b){return b-a});else if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
+var idx=D.map(function(_,i){return i}).filter(function(i){var it=D[i];return(cur=='all'||it.g==cur)&&match(it,q)&&(!fse||it.se[fse])&&(!fpr||(function(){var lp=lo(it.p['30'][0]);return fpr=='a'?lp<=120:fpr=='b'?(lp>120&&lp<=160):lp>160})())&&(!ffa||it.f==ffa)&&(!ffv||(ffv=='r'?RV.indexOf(i)>=0:FV.indexOf(i)>=0))
+&&(!window.__fco||it.co0==window.__fco)
+&&(!window.__fsh||(it.coN||0)>1)
+&&(!window.__fle||arFirst(it.n)==window.__fle)
+&&(!window.__fpr2||(function(){var lp=lo(it.p['30'][0]),v=window.__fpr2;return v=='p1'?lp<150:v=='p2'?(lp>=150&&lp<=250):v=='p3'?(lp>250&&lp<=400):lp>400})())});
+if(sortv=='n')idx.sort(function(a,b){var x=arKey(D[a].n),y=arKey(D[b].n);return x<y?-1:x>y?1:0});else if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
 if(ffv=='r')idx.sort(function(a,b){return RV.indexOf(a)-RV.indexOf(b)});
-var _tot=idx.length,_lazy=(cur=='all'&&!q&&!fse&&!fpr&&!ffa&&!ffv&&sortv=='d'),_rest=0;if(_lazy){var _c={},_lim=2*(window.__pg||1);idx=idx.filter(function(i){var g=D[i].g;_c[g]=(_c[g]||0)+1;return _c[g]<=_lim});_rest=_tot-idx.length}
+var _tot=idx.length,_lazy=(cur=='all'&&!q&&!fse&&!fpr&&!ffa&&!ffv&&sortv=='d'),_rest=0;if(_lazy){var _c={},_pg=window.__pg||1;idx=idx.filter(function(i){var sm=!!D[i].simple,g=sm?'feed':'cur:'+D[i].g;_c[g]=(_c[g]||0)+1;var lim=sm?60*_pg:2*_pg;return _c[g]<=lim});_rest=_tot-idx.length}
 idx.forEach(function(i){var it=D[i];n++;
 var c=document.createElement('div');c.className='card rv';c.style.transitionDelay=Math.min(n,6)*40+'ms';
+if(it.simple){
+var _en=(function(){try{if(localStorage.getItem('fp_lang')==='en')return true}catch(e){};return (typeof isENm==='function'&&isENm())?true:false})();
+var _co=(it.co||[])[0]||'';
+var _coTx=_en?(_co.replace(/[^A-Za-z ]/g,'').trim()||_co):_co;
+var _big=(it.t||it.n);
+var _sub=(it.tsub||'');
+var _others=(it.co&&it.co.length>1)?(it.co.slice(1).map(function(x){return _en?(x.replace(/[^A-Za-z ]/g,'').trim()||x):x}).join(' · ')):'';
+var _pr=lo(it.p['30'][0]);
+c.innerHTML='<div style="padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;background:linear-gradient(160deg,#171520,#221d2b);border-radius:16px">'
+ +'<div><span style="display:inline-block;font-size:11px;color:#c8a24a;border:1px solid rgba(200,162,74,.45);border-radius:999px;padding:2px 9px">'+esc(_coTx)+'</span>'
+ +'<div style="margin-top:10px;font-size:17px;font-weight:700;color:#f2ecdd;line-height:1.35">'+esc(_big)+'</div>'
+ +(_sub?'<div style="font-size:12.5px;color:#a9a08a;margin-top:3px">'+esc(_sub)+'</div>':'')
+ +(_others?'<div style="font-size:11.5px;color:#7d7568;margin-top:6px">'+esc(_others)+'</div>':'')+'</div>'
+ +'<div style="margin-top:12px">'
+ +'<div style="font-size:14px;color:#f2ecdd;margin-bottom:8px">من <b>'+_pr+'</b> ج.م</div>'
+ +'<span class="go2" style="display:block!important;text-align:center;padding:8px 12px;font-size:13px;border-radius:10px;background:#c8a24a;color:#1a1620;font-weight:700;cursor:pointer">اطلب الآن</span></div></div>';
+c.style.padding='0';c.style.height='auto';c.style.minHeight='0';
+var _b=c.querySelector('.go2');if(_b)_b.onclick=function(e){e.stopPropagation();e.preventDefault();window.open(wa('أهلاً فريد للعطور، أود أن أطلب: '+(it.en||it.n)),'_blank')};
+L.appendChild(c);return}
 c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" alt="'+it.n+'" src="'+it.im+'"><span>'+GN[it.g]+'</span>'+(i>=D.length-6?'<span class="nw">جديد</span>':'')+'<button class="fv'+(FV.indexOf(i)>=0?' on':'')+'" aria-label="مفضلة">♥</button></div><div class="bd"><div class="nm">'+hl(it.n,q)+'</div>'+(it.o?'<div class="in"><i>مستوحى من:</i> '+hl(it.o,q)+'</div>':'<div class="in">&nbsp;</div>')+'<div class="pc2">'+FL[it.f]+' · '+it.pe+'</div><div class="nt">'+it.no.split('، ').slice(0,3).map(function(z){return'<span>'+z+'</span>'}).join('')+'</div><div class="pfrom">'+pfrom(i)+'</div><button class="mr">اختر وأضف للسلة</button><div class="sz s"></div><div class="sz t"></div><div class="hint"><span class="ht"></span> <a class="df" href="#">ما الفرق؟</a></div><div class="pr"><b></b><small>ج.م</small><span class="te">تستر 10 مل: <span class="tv"></span> ج.م</span></div><button class="btn add">'+CI+' أضف للسلة</button><button class="btn go2">اطلب الآن</button></div>';
 window.__imgfade(c.querySelector('.ph img'));c.querySelector('.te .tv').innerHTML=(+String(it.t).split('–')[0]>0?pt(it.t):'—');
 c.querySelector('.ph').onclick=c.querySelector('.mr').onclick=function(){openM(i)};
@@ -362,3 +385,56 @@ rs.querySelector('.add').onclick=function(){var z=st[i];addC(i,z.s,z.t);var x=th
 upd();B.appendChild(rs)});
 var o=document.createElement('button');o.className='btn';o.style.marginTop='6px';o.innerHTML=CI+' عرض السلة وإتمام الطلب';o.onclick=function(){qclose();openCk()};B.appendChild(o);
 var r=document.createElement('button');r.className='qa';r.style.marginTop='10px';r.textContent='أعد الاختبار';r.onclick=qopen;B.appendChild(r)}
+/* feed catalog: the five houses' oils, loaded after the page is up */
+(function(){
+if(window.__FEEDCAT)return;window.__FEEDCAT=1;
+function boot(){
+ fetch('assets/data/feed-catalog.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(list){
+  if(!Array.isArray(list)||!list.length)return;
+  var _ENl=(function(){try{return localStorage.getItem('fp_lang')==='en'}catch(e){return false}})();
+  if(_ENl)return; /* the feed catalog has Arabic names only; English storefront keeps the curated list */
+  list.forEach(function(it){ if(_ENl){ it.n=it.t||it.n; it.o=''; it.s=''; } D.push(it)});
+  try{render()}catch(e){}
+ }).catch(function(){});
+}
+if(document.readyState==='complete')setTimeout(boot,300);else window.addEventListener('load',function(){setTimeout(boot,300)});
+})();
+/* ---- Arabic collation + feed filters ---- */
+var ARORD="ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+function arKey(s){
+  s=String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A');
+  s=s.replace(/^\u0627\u0644/,'');
+  var out='';
+  for(var i=0;i<s.length;i++){var ch=s[i],k=ARORD.indexOf(ch);
+    if(k>=0)out+=String(k+10);
+    else if(/[0-9]/.test(ch))out+='05'+ch;
+    else out+=ch.toLowerCase();}
+  return out;
+}
+function arFirst(s){
+  var k=arKey(s).slice(0,2); var n=parseInt(k,10);
+  return (isNaN(n)||n<10)?'':ARORD.charAt(n-10);
+}
+(function(){
+  try{
+    var _en0=(function(){try{return localStorage.getItem('fp_lang')==='en'}catch(e){return false}})();
+    if(_en0&&typeof FL==='object'&&FL){
+      var ENF={oud:'Oriental',rose:'Floral & sweet',fresh:'Fresh',amber:'Warm amber',green:'Green'};
+      for(var k in FL){if(ENF[k])FL[k]=ENF[k]}
+    }
+  }catch(e){}
+  var r3=document.getElementById('r3'); if(!r3)return;
+  var EN=(function(){try{if(localStorage.getItem('fp_lang')==='en')return true}catch(e){};return (typeof isENm==='function'&&isENm())?true:false})();
+  var T=EN?{co:'Company',pr:'Price range',le:'First letter',sh:'Shared',allc:'All companies',allp:'All prices',p1:'Under 150',p2:'150 - 250',p3:'250 - 400',p4:'Over 400',alll:'All letters',all:'All',shared:'At 2+ companies'}
+             :{co:'الشركة',pr:'نطاق السعر',le:'الحرف الأول',sh:'مشترك',allc:'كل الشركات',allp:'كل الأسعار',p1:'أقل من 150 ج',p2:'150 – 250 ج',p3:'250 – 400 ج',p4:'أكثر من 400 ج',alll:'كل الحروف',all:'الكل',shared:'مشترك بين شركتين أو أكتر'};
+  var COS=['لوزي LUZI','جيفودان GIVAUDAN','فريزيا FREEZIA','لوتس LUTUS','لابرون LA BRONE'];
+  function coTx(c){return EN?(c.replace(/[^A-Za-z ]/g,'').trim()||c):c}
+  var h='<select class="so" id="fco" aria-label="'+T.co+'"><option value="">'+T.allc+'</option>'+COS.map(function(c){return '<option value="'+c+'">'+coTx(c)+'</option>'}).join('')+'</select>'
+   +'<select class="so" id="fpr2" aria-label="'+T.pr+'"><option value="">'+T.allp+'</option><option value="p1">'+T.p1+'</option><option value="p2">'+T.p2+'</option><option value="p3">'+T.p3+'</option><option value="p4">'+T.p4+'</option></select>'
+   +'<select class="so" id="fle" aria-label="'+T.le+'"><option value="">'+T.alll+'</option>'+ARORD.split('').map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join('')+'</select>'
+   +'<select class="so" id="fsh" aria-label="'+T.sh+'"><option value="">'+T.all+'</option><option value="1">'+T.shared+'</option></select>';
+  r3.insertAdjacentHTML('afterbegin',h);
+  var map={fco:'__fco',fpr2:'__fpr2',fle:'__fle',fsh:'__fsh'};
+  Object.keys(map).forEach(function(id){var e=document.getElementById(id);if(e)e.onchange=function(){window[map[id]]=this.value;try{render()}catch(x){}}});
+  var so=document.getElementById('so'); if(so){var o=so.querySelector('option[value="n"]'); if(o)o.textContent=EN?'A - Z':'أبجدي (أ – ي)'}
+})();

@@ -47,6 +47,17 @@ if(pm){
   ok('every item has numeric prices for 3 sizes x 2 bottles',
      D.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))))));
   ok('no image left as data URI in catalog', D.every(x=>typeof x.im==='string'&&x.im.startsWith('assets/')));
+  // feed catalog: the five houses' oils, loaded separately from assets/data/feed-catalog.json
+  let FEED=[];
+  try{ FEED=JSON.parse(fs.readFileSync(path.join(__dirname,'..','assets','data','feed-catalog.json'),'utf8')); }catch(e){}
+  ok('feed catalog file exists and has items', Array.isArray(FEED)&&FEED.length>1000);
+  ok('every feed item has a name', FEED.every(x=>x.n&&String(x.n).trim().length>1));
+  ok('every feed item has a numeric price for all 3 sizes',
+     FEED.every(x=>['30','50','100'].every(s=>Array.isArray(x.p[s])&&x.p[s].length===2&&x.p[s].every(v=>/^\d+$/.test(String(v))&&+v>0))));
+  ok('every feed item names at least one company', FEED.every(x=>Array.isArray(x.co)&&x.co.length>0));
+  ok('feed items carry no image (no broken images)', FEED.every(x=>!x.im));
+  ok('feed items are marked simple and are not duplicated in the curated array',
+     FEED.every(x=>x.simple===1) && !D.some(x=>x.simple));
 }
 // SEO files
 ok('robots.txt', fs.existsSync(path.join(root,'robots.txt')));

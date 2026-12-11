@@ -244,6 +244,8 @@ const NAV_GROUPS=[
 const NAV_ICON={dash:'◧',products:'🧴',orders:'📦',customers:'👥',reviews:'★',promotions:'🎯',coupons:'🎟',loyalty:'♾',fees:'🚚',content:'✎',reports:'📊',settings:'⚙',audit:'🗂',users:'🔑'};
 function themeInit(){ const t=localStorage.getItem('fp_admin_theme')||'light'; document.documentElement.setAttribute('data-theme',t); const b=document.getElementById('themeBtn'); if(b)b.textContent=t==='dark'?'الوضع النهاري':'الوضع الليلي'; }
 function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',cur); localStorage.setItem('fp_admin_theme',cur); const b=document.getElementById('themeBtn'); if(b)b.textContent=cur==='dark'?'الوضع النهاري':'الوضع الليلي'; }
+// the one-time ticket that opened this page should not sit in the address bar
+if (location.search.indexOf('t=') > -1) { try { history.replaceState(null, '', '/admin'); } catch (e) {} }
 function openDrawer(){ document.body.classList.add('drawer-open'); }
 function closeDrawer(){ document.body.classList.remove('drawer-open'); }
 function toast(msg,kind){ const w=document.getElementById('toasts'); if(!w)return; const d=document.createElement('div'); d.className='toast'+(kind==='err'?' err':''); d.textContent=msg; w.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transform='translateY(6px)'; setTimeout(()=>d.remove(),260); },3200); }

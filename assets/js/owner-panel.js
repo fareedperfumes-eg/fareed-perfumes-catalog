@@ -2,7 +2,7 @@
 (function(){
 var ov=document.getElementById('ownov'),fr=document.getElementById('ownfr'),ob=document.getElementById('ownbtn');
 var ftr=document.querySelector('footer');if(ftr)ftr.appendChild(ob);
-var CALC='calc/?v=20261211t';
+var CALC='calc/?v=20261211u';
 document.getElementById('ownbtn').onclick=function(){if(!fr.getAttribute('src'))fr.src=CALC;ov.classList.add('on')};
 document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
 var lk=document.getElementById('ownlk');

@@ -86,9 +86,9 @@ Product data is not written into the page. It comes from the store API (`fareed-
 
 ## الإصدارات | Versions
 
-مفيش رقم إصدار واحد بيحكم. الصفحة فيها تعليقات داخلية لحد **v13.300**، و`v.json` فيه وسم النشر اللي بيكسر الكاش (حالياً `2.0.0-m6`)، وأحدث مدخل في [CHANGELOG.md](CHANGELOG.md) بتاريخ ٢٠٢٦-١٢-١١. لو عايز تعرف إيه اللي اتنشر آخر مرة، اقرا أول مدخل في الـ CHANGELOG.
+رقم الإصدار واحد وفي مكان واحد: `assets/js/version.js` فيه `SITE_V`، و`v.json` فيه نفس الرقم (ده اللي الصفحة بتقراه كل شوية عشان تنبّه الزائر إن فيه نسخة جديدة). `tests/smoke.js` بيفشل لو الرقمين اختلفوا، فأي رفع للإصدار بيعدّل الاتنين مع بعض. وأول مدخل في [CHANGELOG.md](CHANGELOG.md) بيحمل نفس الرقم. الإصدار الحالي: **2.1.0**.
 
-There is no single version number. The page carries internal comments up to **v13.300**, `v.json` holds the deploy tag used to bust the cache (currently `2.0.0-m6`), and the newest [CHANGELOG.md](CHANGELOG.md) entry is dated 2026-12-11. To see what shipped last, read the top of the CHANGELOG.
+The version lives in one place: `assets/js/version.js` holds `SITE_V`, and `v.json` carries the same value (the page polls it to tell visitors a new version is ready). `tests/smoke.js` fails if the two ever drift, so a release bumps both together, and the top [CHANGELOG.md](CHANGELOG.md) entry carries the same number. Current version: **2.1.0**.
 
 ## الترخيص | License
 

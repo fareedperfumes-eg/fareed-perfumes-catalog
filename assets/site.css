@@ -461,7 +461,7 @@ html{scroll-behavior:auto}
 .v9r{opacity:1;transform:none}
 }
 /* ---- from index.html line 502 (no-id) ---- */
-/* v12.1 cinematic hero + nav + home sections */
+/* cinematic hero + nav + home sections */
 #nv{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:7px 14px;background:rgba(18,15,9,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #2c2517}
 [data-theme=light] #nv{background:rgba(255,255,255,.88);border-bottom-color:var(--ln)}
 .nbrand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#C9A96A}
@@ -553,7 +553,7 @@ html:not([data-theme="dark"]) h2{color:var(--g)}
 }
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
 
-/* v12.2 definitive control group: one compact home inside the sticky nav, every viewport, both directions */
+/* definitive control group: one compact home inside the sticky nav, every viewport, both directions */
 #nic #langt,#nic #themet{width:34px;height:34px;border-radius:50%;padding:0;font-size:12.5px;display:flex;align-items:center;justify-content:center}
 #nburger{order:9}
 @media (max-width:760px){#nic #langt,#nic #themet{display:flex}}

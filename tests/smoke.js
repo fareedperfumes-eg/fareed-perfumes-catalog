@@ -192,7 +192,7 @@ ok('feed reader clears stale pb when feed has none', html.includes('else if(it.p
 ok('discount chip + strikethrough styles', html.includes('.oldp{') && html.includes('.dsc{'));
 
 // v12.9: storefront reviews + analytics wiring (fareed-store-api)
-ok('v12.9 overlay present', html.includes('v12.9: storefront reviews + analytics wiring'));
+ok('reviews + analytics layer present', html.includes('storefront reviews + analytics wiring'));
 ok('API base is the store worker', html.includes("var API='https://fareed-store-api.engsalaheldinahmed.workers.dev'"));
 ok('slug map built from live catalog by Arabic name', html.includes("NM[p.name_ar]=p.slug"));
 ok('all 5 analytics kinds wired', ['visit','product_view','add_to_cart','search','cart_abandon'].every(k=>html.includes("'"+k+"'")));
@@ -204,7 +204,7 @@ ok('cart_abandon suppressed after WhatsApp order send', html.includes("id==='rse
 ok('no secrets in storefront overlay', !/password|token|secret/i.test(html.split('v12.9: storefront reviews')[1]||''));
 
 // v12.10: on-site checkout bound to orders API (flag-gated)
-ok('v12.10 overlay present', html.includes('v12.10: on-site checkout bound to orders API'));
+ok('on-site checkout layer present', html.includes('on-site checkout bound to orders API'));
 ok('checkout gated on backend orders flag', html.includes("API+'/api/store/payment-info'") && html.includes('ORD_ON=!!(d&&d.enabled)'));
 ok('order items use server tier values reg/lux', html.includes("tier:l.t?'lux':'reg'"));
 ok('order items map size via SZL', html.includes('size_ml:+SZL[l.s]'));
@@ -212,7 +212,7 @@ ok('shaped bottles stay WhatsApp-only', html.includes('if((C[k].h|0)>0)return fa
 ok('range prices stay WhatsApp-only', html.includes("indexOf('\\u2013')>0)return false"));
 ok('orders_disabled flips the button off', html.includes("d.error==='orders_disabled'"));
 ok('success screen shows order number', html.includes('d.order_no'));
-ok('no secrets in v12.10 overlay', !/password|token|secret/i.test(html.split('v12.10: on-site checkout')[1]||''));
+ok('no secrets in the on-site checkout layer', !/password|token|secret/i.test(html.split('on-site checkout bound to orders API')[1]||''));
 
 
 // v12.11: owner photos + fragrance detail depth

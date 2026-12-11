@@ -1,5 +1,5 @@
 /* ---- from index.html line 1455 ---- */
-/* v12.1 home experience */
+/* home experience: nav, hero, home sections */
 (function(){
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function $(i){return document.getElementById(i)}

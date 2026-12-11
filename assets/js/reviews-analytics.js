@@ -1,5 +1,5 @@
 /* ---- from index.html line 1557 ---- */
-/* ===== v12.9: storefront reviews + analytics wiring (fareed-store-api) ===== */
+/* ===== storefront reviews + analytics wiring (fareed-store-api) ===== */
 (function(){
 var API='https://fareed-store-api.engsalaheldinahmed.workers.dev';
 var NM=null;
@@ -133,7 +133,7 @@ try{
 }catch(e){}
 })();
 
-/* ===== v12.10: on-site checkout bound to orders API (flag-gated, WhatsApp stays primary) ===== */
+/* ===== on-site checkout bound to orders API (flag-gated, WhatsApp stays primary) ===== */
 (function(){
 var API='https://fareed-store-api.engsalaheldinahmed.workers.dev';
 var ORD_ON=false, NM2=null;

@@ -5,7 +5,12 @@ const root=path.join(__dirname,'..');
 let fails=0,passes=0;
 const ok=(n,c,extra)=>{console.log((c?'PASS':'FAIL')+' '+n+(extra?' ['+extra+']':''));c?passes++:fails++;};
 
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+// The page's CSS and JS live in their own files now: read the page the way the
+// browser does, with each local stylesheet and script inlined back in place.
+const inlinePage=(src)=>src
+  .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
+  .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g,(m,p)=>'<script>'+fs.readFileSync(path.join(root,p),'utf8')+'</script>');
+const html=inlinePage(fs.readFileSync(path.join(root,'index.html'),'utf8'));
 
 function extractD(src){
   const m=src.match(/var PH="(\d+)",D=\[/);
@@ -18,7 +23,12 @@ function extractD(src){
 // ---- 1. catalog preservation vs production (main) ----
 const v2=extractD(html);
 let mainD=null;
-try{mainD=extractD(execSync('git show main:index.html',{cwd:root,maxBuffer:64*1024*1024}).toString()).D;}catch(e){console.log('note: main branch not readable here, preservation check vs git skipped');}
+try{
+  for(const ref of ['main:assets/js/catalog.js','main:index.html']){
+    try{mainD=extractD(execSync('git show '+ref,{cwd:root,maxBuffer:64*1024*1024}).toString()).D;break;}catch(e){}
+  }
+  if(!mainD)throw new Error('no catalog on main');
+}catch(e){console.log('note: main branch not readable here, preservation check vs git skipped');}
 ok('every production product still present with identical prices', (()=>{
   if(!mainD)return true;
   const byName=new Map(v2.D.map(x=>[x.n,x]));

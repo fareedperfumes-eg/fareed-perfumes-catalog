@@ -8,7 +8,8 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+import { pageSource } from './page-source.mjs';
+const html = pageSource(root);
 
 function extractJson(label, re) {
   const m = html.match(re);

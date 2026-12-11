@@ -4,8 +4,16 @@ const root=path.join(__dirname,'..');
 let fails=0;
 const ok=(n,c)=>{console.log((c?'PASS':'FAIL')+' '+n); if(!c) fails++;};
 
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-ok('index.html under 1MB', Buffer.byteLength(html)<1024*1024);
+const shell=fs.readFileSync(path.join(root,'index.html'),'utf8');
+// The page's CSS and JS live in their own files now, so tests read the page the
+// way the browser does: the HTML with each local stylesheet and script inlined
+// back in place. Every content assertion below still sees the same source text.
+const html=shell
+  .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
+  .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g,(m,p)=>'<script>'+fs.readFileSync(path.join(root,p),'utf8')+'</script>');
+ok('index.html shell under 1MB', Buffer.byteLength(shell)<1024*1024);
+ok('page payload (html + css + js) under 1MB', Buffer.byteLength(html)<1024*1024);
+ok('page CSS and JS are external files, not inline', !/<style>/i.test(shell.replace(/<style>[^<]*<\/style>/g,'')) && (shell.match(/<script src="assets\/js\//g)||[]).length>10);
 ok('no large inlined base64 images left', !/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]{500,}/.test(html));
 
 // every referenced asset exists

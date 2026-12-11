@@ -7,3 +7,6 @@ node_modules/
 tmp/
 node_modules/
 worker/.wrangler/
+
+# python bytecode from the generator scripts
+__pycache__/

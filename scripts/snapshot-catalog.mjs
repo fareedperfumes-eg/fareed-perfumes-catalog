@@ -6,6 +6,7 @@
 //                 Env: SUPABASE_URL, SUPABASE_ANON_KEY (publishable anon key only, never a service key).
 // Output: catalog.json at repo root (committed; the storefront falls back to it if Supabase is down).
 import { readFileSync, writeFileSync } from 'fs';
+import { pageSource } from './page-source.mjs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -29,7 +30,7 @@ function extractD(html) {
 
 let out;
 if (fromRepo) {
-  const { PH, D } = extractD(readFileSync(join(root, 'index.html'), 'utf8'));
+  const { PH, D } = extractD(pageSource(root));
   out = {
     source: 'repo',
     generated_at: new Date().toISOString(),

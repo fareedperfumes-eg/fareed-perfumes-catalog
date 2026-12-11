@@ -4,7 +4,9 @@ Run from repo root: python3 scripts/gen_product_pages.py
 Index N matches the in-app deep link #p=N. Prices are the lowPrice/highPrice already in index.html JSON-LD."""
 import json, re, os, html as H
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src = open(os.path.join(root, 'index.html'), encoding='utf8').read()
+import sys; sys.path.insert(0, os.path.join(root, 'scripts'))
+from page_source import page_source
+src = page_source(root)
 BASE = 'https://fareedperfumes-eg.github.io/fareed-perfumes-catalog/'
 i = src.index('D=[') + 2
 D, _ = json.JSONDecoder().raw_decode(src[i:])

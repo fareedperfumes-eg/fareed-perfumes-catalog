@@ -2,7 +2,8 @@
 """Inject a crawlable no-JS catalog + FAQ block (<noscript>) into index.html between NS markers. Real data only (names from D)."""
 import json, re, os, html as H
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-p = os.path.join(root, 'index.html'); src = open(p, encoding='utf8').read()
+from page_source import page_source
+p = os.path.join(root, 'index.html'); src = page_source(root)
 i = src.index('D=[') + 2
 D, _ = json.JSONDecoder().raw_decode(src[i:])
 FL = {'oud': 'عودي وشرقي', 'rose': 'زهري وحلو', 'fresh': 'منعش', 'amber': 'عنبري دافئ', 'green': 'أخضر'}

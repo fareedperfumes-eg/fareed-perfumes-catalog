@@ -1,0 +1,2 @@
+/* ---- from index.html line 1051 ---- */
+(function(){var y=scrollY,t;addEventListener('scroll',function(){var d=scrollY-y;y=scrollY;if(Math.abs(d)<6)return;[].forEach.call(document.querySelectorAll('.snd,.bfab'),function(e){e.classList.toggle('fl-h',d>0&&scrollY>200)});clearTimeout(t);t=setTimeout(function(){[].forEach.call(document.querySelectorAll('.snd,.bfab'),function(e){e.classList.remove('fl-h')})},1400)},{passive:true})})()

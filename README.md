@@ -49,16 +49,46 @@ The shape surcharge is the bottle cost difference over the basic bottle, added t
 
 ```
 fareed-perfumes-catalog/
-├── index.html          # الكتالوج كامل (صفحة واحدة، بدون تبعيات)
-├── images/             # شعار الكتالوج وصور توضيحية للريبو
-├── CHANGELOG.md        # سجل الإصدارات
-├── LICENSE             # حقوق الاستخدام
-└── README.md
+├── index.html            # الكتالوج كامل: الصفحة اللي بتفتح للعميل، والـ CSS والـ JS جوّاها
+├── stock-sizes.js        # مقاسات الزجاجات، ملف منفصل بيتحمّل مع الصفحة
+├── assets/
+│   ├── img/              # صور الموقع (٣٩٣ صورة)
+│   ├── audio/            # مقطع صوتي واحد للخلفية
+│   └── fp-analytics.js   # تتبع الزيارات، بيتحمّل بعد الصفحة
+├── data/                 # shipping.json · offers.json · jokers.json
+├── calc/                 # الحاسبة: index.html لودر + payload.bin مشفّر (build مش مصدر)
+├── worker/src/           # API المتجر على Cloudflare: index.js · pricing.js · feed.js · admin_ui_v2.js
+├── supabase/             # مخطط قاعدة البيانات والبذور
+├── scripts/              # سكربتات التوليد والفحص
+├── tests/                # فحوصات
+├── docs/                 # API · DATABASE · خطط ومراحل
+├── p/                    # ١٠٣ صفحة منتج مولّدة
+├── journal/              # مقالات المدونة
+├── policies/             # سياسات الشحن والدفع والاسترجاع والخصوصية
+├── images/               # صور توضيحية للريبو نفسه، مش للموقع
+├── catalog-update.json   # تعديلات المنتجات اللي الصفحة بتقراها
+├── v.json                # وسم النشر اللي بيتغيّر لكسر الكاش
+├── story.html · 404.html · sitemap.xml · robots.txt
+└── وثائق: CHANGELOG · ARCHITECTURE · DESIGN_SYSTEM · OPERATIONS · DEPLOYMENT · SECURITY · TESTING · HANDOVER
 ```
+
+**الملفات اللي الصفحة بتحمّلها فعلاً:** `index.html` بتحمّل `stock-sizes.js`، وبعدها `assets/fp-analytics.js`، وبتقرا `catalog-update.json` و`v.json` و`data/shipping.json`. صور الموقع كلها في `assets/img/`.
+
+**منين بتيجي بيانات المنتجات:** مش مكتوبة جوّا الصفحة. الصفحة بتجيبها من API المتجر (`fareed-store-api`) وبتضيف عليها `catalog-update.json`. يعني تعديل منتج أو سعر بيتم من لوحة الإدارة أو من `catalog-update.json`، مش من `index.html`.
+
+**الحاسبة:** `calc/payload.bin` ملف build مشفّر، مش مصدر. مصدر الحاسبة في ريبو تاني (`fareed-perfumes-calculator`)، فأي تعديل في الحاسبة مش بيحصل من الريبو ده.
+
+The page loads `stock-sizes.js` and then `assets/fp-analytics.js`, and reads `catalog-update.json`, `v.json` and `data/shipping.json`. Site images live in `assets/img/`.
+
+Product data is not written into the page. It comes from the store API (`fareed-store-api`) with `catalog-update.json` layered on top, so products and prices are edited from the admin panel or from that JSON file, not from `index.html`.
+
+`calc/payload.bin` is encrypted build output, not source. The calculator's source lives in the separate `fareed-perfumes-calculator` repo, so the calculator is not edited here.
 
 ## الإصدارات | Versions
 
-آخر إصدار: **v7.9** — التفاصيل في [CHANGELOG.md](CHANGELOG.md).
+مفيش رقم إصدار واحد بيحكم. الصفحة فيها تعليقات داخلية لحد **v13.300**، و`v.json` فيه وسم النشر اللي بيكسر الكاش (حالياً `2.0.0-m6`)، وأحدث مدخل في [CHANGELOG.md](CHANGELOG.md) بتاريخ ٢٠٢٦-١٢-١١. لو عايز تعرف إيه اللي اتنشر آخر مرة، اقرا أول مدخل في الـ CHANGELOG.
+
+There is no single version number. The page carries internal comments up to **v13.300**, `v.json` holds the deploy tag used to bust the cache (currently `2.0.0-m6`), and the newest [CHANGELOG.md](CHANGELOG.md) entry is dated 2026-12-11. To see what shipped last, read the top of the CHANGELOG.
 
 ## الترخيص | License
 

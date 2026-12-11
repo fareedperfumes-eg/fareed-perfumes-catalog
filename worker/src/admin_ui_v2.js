@@ -279,7 +279,7 @@ async function addPromo() {
   if (r.ok) go('promotions'); else { m.className = 'msg err'; m.textContent = 'راجع البيانات: الاسم والقيمة مطلوبين'; }
 }
 async function togglePromo(id, active) { await api('promotions/' + id, 'PATCH', { active }); go('promotions'); }
-async function go(s) { SECTION = s; showApp(); await RENDER[s](); }
+async function go(s) { SECTION = s; closeDrawer(); showApp(); await RENDER[s](); }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const STATUS = { new: 'جديد', confirmed: 'مؤكد', preparing: 'بيتحضر', shipped: 'اتشحن', delivered: 'اتسلم', cancelled: 'ملغي' };

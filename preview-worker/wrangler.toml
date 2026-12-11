@@ -1,5 +1,14 @@
 name = "fareed-preview"
 compatibility_date = "2026-11-01"
+main = "src/index.js"
 
 [assets]
 directory = "./assets"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Read the real API through a service binding: a worker on *.workers.dev cannot
+# fetch a sibling worker over the public hostname (Cloudflare error 1042).
+[[services]]
+binding = "API"
+service = "fareed-store-api"

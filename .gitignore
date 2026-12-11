@@ -10,3 +10,6 @@ worker/.wrangler/
 
 # python bytecode from the generator scripts
 __pycache__/
+
+# built output for the preview worker
+preview-worker/assets/

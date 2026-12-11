@@ -1,6 +1,67 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://fareed-store-api.engsalaheldinahmed.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d0b06"><title>حاسبة فريد</title><link rel="manifest" href="manifest.json?v=82e68c7608"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style>html,body{margin:0;height:100%;background:#0d0b06;color:#f3ead2;font-family:system-ui,"Cairo",sans-serif}body{display:flex;align-items:center;justify-content:center}.b{width:min(86vw,340px);text-align:center}img{width:110px;height:110px;border-radius:50%;border:1px solid #c39c2f}h1{font-size:20px;color:#e3c258;margin:14px 0 4px}p{margin:0 0 18px;color:#b9b19a;font-size:14px}input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #c39c2f;background:#14110a;color:#f3ead2;font-size:17px;text-align:center;margin-top:8px}button{margin-top:12px;width:100%;padding:14px;border-radius:14px;border:0;background:linear-gradient(180deg,#e3c258,#c39c2f);color:#22190a;font-weight:700;font-size:16px}#m{min-height:22px;margin-top:10px;font-size:13px;color:#e8a0a0}#fg{background:none;border:0;color:#8a7f66;font-size:12.5px;margin-top:14px;text-decoration:underline;width:auto;padding:4px}</style></head><body><div class="b"><img src="icon-192.png" alt=""><h1>حاسبة فريد</h1><p id="t">اكتب الكود علشان تفتح</p><form id="f"><input id="c" type="password" autocomplete="current-password" autofocus><button id="g">فتح</button></form><button id="fg" type="button">نسيت الكود؟</button><div id="m"></div></div>
-<script>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://fareed-store-api.engsalaheldinahmed.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d0b06"><title>حاسبة فريد</title><link rel="manifest" href="manifest.json?v=82e68c7608"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>
+html,body{margin:0;height:100%}
+body{background:#0d0b06;color:#f3ead2;font-family:system-ui,"Cairo","Segoe UI",Tahoma,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box;overflow:hidden}
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none}
+body:before{background:
+  radial-gradient(60% 45% at 50% 0%,rgba(195,156,47,.20),transparent 70%),
+  radial-gradient(70% 50% at 50% 100%,rgba(195,156,47,.07),transparent 70%)}
+body:after{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:3px 3px;opacity:.5}
+.card{position:relative;width:min(100%,360px);padding:30px 22px 22px;border-radius:26px;text-align:center;
+  background:linear-gradient(180deg,rgba(28,23,12,.96),rgba(16,13,8,.98));
+  border:1px solid rgba(195,156,47,.28);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:rise .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.card.shake{animation:shk .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shk{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-6px)}}
+.card.done{animation:done .42s ease forwards}
+@keyframes done{to{opacity:0;transform:scale(1.02)}}
+.seal{position:relative;width:104px;height:104px;margin:0 auto 16px}
+.seal img{width:104px;height:104px;border-radius:50%;display:block;border:1px solid rgba(195,156,47,.55);
+  box-shadow:0 0 0 6px rgba(195,156,47,.06),0 12px 30px -12px rgba(227,194,88,.5)}
+.seal .ring{position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(227,194,88,.35);
+  animation:pulse 3.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.07);opacity:.9}}
+.eyebrow{font-size:11.5px;letter-spacing:2.5px;color:#8a7f66;margin-bottom:6px}
+h1{font-size:22px;margin:0 0 6px;color:#e8cf7e;font-weight:800;letter-spacing:.3px}
+#t{margin:0 0 20px;color:#b9b19a;font-size:14px;min-height:20px}
+.field{display:flex;align-items:center;gap:10px;background:#14110a;border:1px solid rgba(195,156,47,.45);
+  border-radius:16px;padding:0 14px;transition:border-color .18s,box-shadow .18s}
+.field:focus-within{border-color:#e3c258;box-shadow:0 0 0 4px rgba(227,194,88,.13)}
+.field.bad{border-color:#e07a7a;box-shadow:0 0 0 4px rgba(224,122,122,.14)}
+.field .ico{font-size:15px;opacity:.75}
+input{flex:1;border:0;background:none;color:#f3ead2;font-size:17px;padding:15px 0;text-align:center;
+  font-family:inherit;outline:none;letter-spacing:1px}
+input::placeholder{color:#6d6450;letter-spacing:0}
+button{font-family:inherit;cursor:pointer;border:0}
+#g{position:relative;overflow:hidden;margin-top:14px;width:100%;padding:16px;border-radius:16px;
+  background:linear-gradient(180deg,#f0d47a,#c39c2f);color:#22190a;font-weight:800;font-size:16.5px;
+  box-shadow:0 12px 26px -14px rgba(227,194,88,.85),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .12s,box-shadow .2s,filter .2s}
+#g:before{content:"";position:absolute;top:0;bottom:0;width:46%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-60%}85%,100%{left:120%}}
+#g:hover{filter:brightness(1.04);box-shadow:0 16px 32px -14px rgba(227,194,88,.95),inset 0 1px 0 rgba(255,255,255,.5)}
+#g:active{transform:scale(.985)}
+#g:disabled{filter:saturate(.6) brightness(.85);cursor:progress}
+#g.busy .lbl{opacity:.55}
+#g .spin{position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;
+  border:2.5px solid rgba(34,25,10,.25);border-top-color:#22190a;opacity:0;animation:spin .7s linear infinite}
+#g.busy .spin{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+#fg{background:none;color:#8a7f66;font-size:13px;margin-top:16px;padding:8px 10px;position:relative}
+#fg:after{content:"";position:absolute;right:10px;left:10px;bottom:4px;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:right;transition:transform .22s}
+#fg:hover{color:#c8bda0}
+#fg:hover:after{transform:scaleX(1)}
+.msg{min-height:20px;margin-top:12px;font-size:13.5px;color:#b9b19a;transition:color .2s}
+.msg.err{color:#f0a0a0}
+.msg.ok{color:#8fd6a5}
+.msg.wait{color:#d9c79a}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="card" id="card"><div class="seal"><span class="ring"></span><img src="icon-192.png" alt="فريد للعطور"></div><div class="eyebrow">منطقة المالك</div><h1>حاسبة فريد</h1><p id="t">اكتب الكود علشان تفتح</p><form id="f" novalidate><label class="field" id="wrapc"><span class="ico">🔒</span><input id="c" type="password" autocomplete="current-password" autofocus placeholder="الكود"></label><button id="g" type="submit"><span class="lbl">فتح</span><span class="spin"></span></button></form><button id="fg" type="button">نسيت الكود؟</button><div id="m" class="msg" role="status" aria-live="polite"></div></main><script>
 var S=crypto.subtle,E=new TextEncoder();
 var REC=false;
 function fx(u){return fetch(u).then(function(r){if(!r.ok)throw 1;return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
@@ -22,23 +83,25 @@ var mac=new Uint8Array(await S.sign('HMAC',mk,nc)),out=new Uint8Array(16+ct.leng
 async function bitsFor(c,salt){var km=await S.importKey('raw',E.encode(c),'PBKDF2',false,['deriveBits']);return new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:300000},km,512))}
 async function srvWrap(){try{var ac=new AbortController(),t=setTimeout(function(){ac.abort()},4000);var r=await fetch('https://fareed-store-api.engsalaheldinahmed.workers.dev/api/calc/wrap',{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!r.ok)return null;var j=await r.json();return j.wrap?b64d(j.wrap):null}catch(e){return null}}
 async function tryWrap(w,c){var salt=w.slice(0,16),wb=w.slice(16);var bits=await bitsFor(c,salt);return await dec(bits,wb)}
-function openApp(K){fx('payload.bin?v=e9e4f4da04').then(function(p){return dec(K,p)}).then(function(h){document.open();document.write(new TextDecoder().decode(h));document.close()}).catch(function(){var m=document.getElementById('m');m.style.color='#e8a0a0';m.textContent='مفتحش. افتح النت مرة واحدة وجرب تاني.';document.getElementById('g').disabled=false})}
-function askNew(K){document.getElementById('t').textContent='كود الاسترجاع صح ✓ دلوقتي اكتب كود جديد ليك';var f=document.getElementById('f');f.innerHTML='<input id="n1" type="password" autocomplete="new-password" placeholder="الكود الجديد"><input id="n2" type="password" autocomplete="new-password" placeholder="تأكيد الكود الجديد"><button id="g">حفظ وفتح</button>';
-f.onsubmit=async function(e){e.preventDefault();var a=document.getElementById('n1').value,b=document.getElementById('n2').value,m=document.getElementById('m');
-if(a.length<4){m.style.color='#e8a0a0';m.textContent='الكود لازم 4 حروف/أرقام على الأقل';return}
-if(a!==b){m.style.color='#e8a0a0';m.textContent='الكودين مش متطابقين';return}
+function openApp(K){fx('payload.bin?v=e9e4f4da04').then(function(p){return dec(K,p)}).then(function(h){say('تمام — بفتح الحاسبة','ok');var c=document.getElementById('card');c.classList.add('done');setTimeout(function(){document.open();document.write(new TextDecoder().decode(h));document.close()},420)}).catch(function(){say('مفتحش. افتح النت مرة واحدة وجرب تاني.','err');var g=document.getElementById('g');g.disabled=false;g.classList.remove('busy')})}
+function askNew(K){document.getElementById('t').textContent='كود الاسترجاع صح ✓ دلوقتي اكتب كود جديد ليك';say('','');var f=document.getElementById('f');f.innerHTML='<input id="n1" type="password" autocomplete="new-password" placeholder="الكود الجديد"><input id="n2" type="password" autocomplete="new-password" placeholder="تأكيد الكود الجديد"><button id="g">حفظ وفتح</button>';
+f.onsubmit=async function(e){e.preventDefault();var a=document.getElementById('n1').value,b=document.getElementById('n2').value;
+if(a.length<4){say('الكود لازم 4 حروف/أرقام على الأقل','err');return}
+if(a!==b){say('الكودين مش متطابقين','err');return}
 try{var salt=crypto.getRandomValues(new Uint8Array(16));var bits=await bitsFor(a,salt);var wb=await enc(bits,K);var out=new Uint8Array(16+wb.length);out.set(salt);out.set(wb,16);localStorage.setItem('fcw3',b64e(out))}catch(x){}
 window.__FC=a;openApp(K)}}
-async function go(e){e.preventDefault();var c=document.getElementById('c').value,m=document.getElementById('m'),g=document.getElementById('g');if(!c)return;g.disabled=true;m.style.color='#b9b19a';m.textContent='بفتح...';
+async function go(e){e.preventDefault();var c=document.getElementById('c').value,g=document.getElementById('g');if(!c)return;g.disabled=true;g.classList.add('busy');say('بيتحقق من الكود...','wait');
 var K=null;
 try{var s3=localStorage.getItem('fcw3');if(s3){try{K=await tryWrap(b64d(s3),c)}catch(x){}}}catch(x){}
 if(!K){try{var sw=await srvWrap();if(sw)K=await tryWrap(sw,c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap.bin?v=b83f92584c'),c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap2.bin'),c)}catch(x){}
  if(K){g.disabled=false;askNew(K);return}}
-if(!K){m.style.color='#e8a0a0';m.textContent=REC?'كود الاسترجاع غلط':'الكود غلط';g.disabled=false;return}
+if(!K){g.disabled=false;g.classList.remove('busy');say(REC?'كود الاسترجاع غلط':'الكود غلط','err');shake();return}
 window.__FC=c;openApp(K)}
 document.getElementById('f').addEventListener('submit',go);
-document.getElementById('fg').onclick=function(){REC=!REC;document.getElementById('t').textContent=REC?'اكتب كود الاسترجاع الطويل':'اكتب الكود علشان تفتح';this.textContent=REC?'رجوع لتسجيل الدخول':'نسيت الكود؟';document.getElementById('c').value=''};
+function say(t,k){var m=document.getElementById('m');m.className='msg'+(k?' '+k:'');m.textContent=t}
+function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c');f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},900)}
+document.getElementById('fg').onclick=function(){REC=!REC;say('','');document.getElementById('t').textContent=REC?'اكتب كود الاسترجاع الطويل':'اكتب الكود علشان تفتح';this.textContent=REC?'رجوع لتسجيل الدخول':'نسيت الكود؟';document.getElementById('c').value=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

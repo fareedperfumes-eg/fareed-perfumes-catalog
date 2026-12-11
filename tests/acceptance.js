@@ -75,15 +75,17 @@ ok('cart total = unit x qty incl. shape surcharge + custom lines', tot===expect,
 // ---- 4. WhatsApp order path ----
 ok('WhatsApp order line is the verified store number', v2.ph==='201121025926' && html.includes('function wa(t){return"https://wa.me/"+PH'));
 ok('order message carries ref, items, total, payment method', html.includes("t+='رقم الطلب: '+ref+'\\n'") && html.includes('الإجمالي: ') && html.includes('طريقة الدفع: '));
-ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('لا تحوّل قبل أن يصلك تأكيد المبلغ') && fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee'));
+ok('deposit flow never asks customer to pay an unconfirmed amount', html.includes('لا تحوّل قبل أن يصلك تأكيد المبلغ') && (!fs.existsSync(path.join(root,'worker','src','index.js')) || fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes('deposit_needs_fee')));
 
 // ---- 5. admin/auth/roles live-shape checks (worker) ----
-const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
-ok('admin session cookie HttpOnly+Secure+SameSite=Lax, 7 day expiry', w.includes('HttpOnly; Secure; SameSite=Lax; Max-Age=604800'));
-ok('login rate-limited (10 fails/15min per IP)', w.includes("interval '15 minutes'") && w.includes('locked'));
-ok('orders stay server-priced (client prices never trusted)', w.includes('server-side pricing from DB, never trust client prices'));
-ok('orders kill switch respected', w.includes("if (!flags.orders_enabled) return json({ error: 'orders_disabled' }, 403)"));
-ok('public catalog exposes no customer data', !/api\/catalog[\s\S]{0,600}customer/.test(w));
+const hasWorker=fs.existsSync(path.join(root,'worker','src','index.js'));
+const w=hasWorker?fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8'):'';
+const okW=(n,c)=>{ if(hasWorker) ok(n,c); };
+okW('admin session cookie HttpOnly+Secure+SameSite=Lax, 7 day expiry', w.includes('HttpOnly; Secure; SameSite=Lax; Max-Age=604800'));
+okW('login rate-limited (10 fails/15min per IP)', w.includes("interval '15 minutes'") && w.includes('locked'));
+okW('orders stay server-priced (client prices never trusted)', w.includes('server-side pricing from DB, never trust client prices'));
+okW('orders kill switch respected', w.includes("if (!flags.orders_enabled) return json({ error: 'orders_disabled' }, 403)"));
+okW('public catalog exposes no customer data', !/api\/catalog[\s\S]{0,600}customer/.test(w));
 
 console.log('---');console.log(passes+' passed, '+fails+' failed');
 process.exit(fails?1:0);

@@ -1,6 +1,8 @@
 // Fareed Perfumes catalog - structural smoke tests (no secrets, no browser)
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
+// worker source now lives in the private calculator repo; worker checks skip when it is absent
+const hasWorker=fs.existsSync(path.join(root,'worker','src','index.js'));
 let fails=0;
 const ok=(n,c)=>{console.log((c?'PASS':'FAIL')+' '+n); if(!c) fails++;};
 
@@ -309,9 +311,9 @@ ok('whatsapp send path registers order before opening wa', html.includes("channe
 ok('whatsapp path falls back without reference on any failure', html.includes('sendWa(null)') && html.includes("res.d.error==='orders_disabled'"));
 ok('whatsapp path never blocks on custom/shaped/range items', html.includes('if(l.m||(l.h|0)>0||String(D[l.i].p[l.s][l.t])'));
 ok('send button disabled while registering (dedupe)', /rsend'\)\.onclick=function\(\)\{var btn=this;if\(btn\.disabled\)return;btn\.disabled=true/.test(html));
-ok('worker accepts whatsapp channel with site fallback', fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes("['site', 'whatsapp']"));
-ok('migration 004 widens channel constraint', fs.readFileSync(path.join(root,'worker','migrations','004_order_channel_whatsapp.sql'),'utf8').includes("'whatsapp'"));
-ok('admin orders show whatsapp channel tag', fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
+ok('worker accepts whatsapp channel with site fallback', !hasWorker || fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8').includes("['site', 'whatsapp']"));
+ok('migration 004 widens channel constraint', !hasWorker || fs.readFileSync(path.join(root,'worker','migrations','004_order_channel_whatsapp.sql'),'utf8').includes("'whatsapp'"));
+ok('admin orders show whatsapp channel tag', !hasWorker || fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8').includes("channel === 'whatsapp'"));
 
 // FAREED 2.0 M3: homepage editorial (announcement, hero headline, real-data bestsellers, brand story)
 ok('single slim announcement bar filled from FREE_SHIP (no duplicate strips)', html.includes('class="top" id="topb"') && !html.includes('id="annc"') && html.includes("_an.textContent='توصيل لكل المحافظات في خلال 3 أيام عمل"));
@@ -324,9 +326,9 @@ ok('notes pyramid merged from source (43: 39 high + 4 owner-approved), rendered 
  ok('catalog.json carries pyramid data', c.products.filter(x=>x.pyr&&x.pyr.t&&x.pyr.h&&x.pyr.b).length===43);}
 ok('brand story line factual (Zagazig, 30%, engraved glass, nationwide delivery)', html.includes('بدأت «فريد» بفكرة بسيطة') && html.includes('تركيز 30%'));
 ok('M3 strings have EN translations', html.includes("'Bestsellers'") && html.includes('it is a presence.'));
-{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
+if(hasWorker){const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
  ok('worker bestsellers endpoint ranks real behavior only', w.includes("path === '/api/bestsellers'") && w.includes("o.status != 'cancelled'") && w.includes("kind IN ('add_to_cart', 'product_view')"));}
-{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8'),a=fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8');
+if(hasWorker){const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8'),a=fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8');
  ok('worker product_create is owner-only with server validation (slug, six prices, dup 409) and audit', w.includes("if (!isOwner(sess)) return json({ error: 'owner only' }, 403, {}, request);") && w.includes("slug_taken") && w.includes("need_six_prices") && w.includes("audit(sql, uid, 'product_create'"));
  ok('admin UI: owner-only add-product form + password cleared after login', a.includes("if (ROLE === 'owner')") && a.includes('id="np_name"') && a.includes('window.addProduct') && a.includes("lp.value = '';"));
 }
@@ -346,7 +348,7 @@ ok('M12 validation: add blocked until both picked', html.includes("addB.disabled
 ok('M12 prominent price card + no cramped side-by-side on mobile', html.includes('.opr{background:rgba(201,169,106,.06);border:1px dashed var(--g2)') && html.includes('@media(max-width:600px){#ot1 .oor{flex:1 1 100%}}'));
 ok('M12 wizard strings have EN translations', html.includes("'Search for the oil name...'") && html.includes("'Review your choice'"));
 // FAREED 2.0 M5: admin module - customers, audit log + roles, reports export, content/banners (no inventory)
-{const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
+if(hasWorker){const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
  const ui=fs.readFileSync(path.join(root,'worker','src','admin_ui.js'),'utf8');
  ok('M5 public store-content endpoint exposes only home_content whitelist', w.includes("path === '/api/store/content'") && w.includes("setting(sql, 'home_content', {})") && !/api\/store\/content[\s\S]{0,400}payment/.test(w));
  ok('M5 customers endpoints (list + per-customer orders)', w.includes("sub === 'customers'") && w.includes("sub.startsWith('customers/')") && w.includes('spent_egp'));

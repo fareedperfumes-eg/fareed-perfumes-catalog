@@ -4,6 +4,7 @@
 
 import postgres from 'postgres';
 import { adminHtml } from './admin_ui.js';
+import { adminHtmlV2 } from './admin_ui_v2.js';
 import { syncFeed, searchSupplyOils } from './feed.js';
 import { planBulkPrice, pctToHundredths, adjustPrice, PRICE_GROUPS, normSteps } from './pricing.js';
 
@@ -118,6 +119,11 @@ const handler = {
         const raw = await env.FEED_KV.get('feed:suppliers:meta');
         if (!raw) return json({ ok: false, error: 'no_feed' }, 404);
         return new Response(raw, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsFor(request), 'Cache-Control': 'private, no-store' } });
+      }
+
+      if (path === '/admin2') {
+        // staging surface for the redesigned admin: same worker, same session, /admin untouched
+        return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
       }
 
       if (path === '/admin') {

@@ -7,7 +7,7 @@ def page_source(root):
     shell = open(os.path.join(root, 'index.html'), encoding='utf8').read()
     def read(p):
         return open(os.path.join(root, p), encoding='utf8').read()
-    shell = re.sub(r'<link[^>]*href="(assets/[^"]+\.css)"[^>]*>',
+    shell = re.sub(r'<link[^>]*href="(assets/[^"?]+\.css)(\?[^"]*)?"[^>]*>',
                    lambda m: '<style>' + read(m.group(1)) + '</style>', shell)
     shell = re.sub(r'<script src="(assets/[^"]+\.js)(\?[^"]*)?"[^>]*></script>',
                    lambda m: '<script>' + read(m.group(1)) + '</script>', shell)

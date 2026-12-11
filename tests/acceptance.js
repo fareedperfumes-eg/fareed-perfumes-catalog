@@ -8,7 +8,7 @@ const ok=(n,c,extra)=>{console.log((c?'PASS':'FAIL')+' '+n+(extra?' ['+extra+']'
 // The page's CSS and JS live in their own files now: read the page the way the
 // browser does, with each local stylesheet and script inlined back in place.
 const inlinePage=(src)=>src
-  .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
+  .replace(/<link[^>]*href="(assets\/[^"?]+\.css)(\?[^"]*)?"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
   .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g,(m,p)=>'<script>'+fs.readFileSync(path.join(root,p),'utf8')+'</script>');
 const html=inlinePage(fs.readFileSync(path.join(root,'index.html'),'utf8'));
 

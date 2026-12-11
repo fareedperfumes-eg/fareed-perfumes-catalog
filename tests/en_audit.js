@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 let chrome=null;for(const c of ['google-chrome','chromium','chromium-browser']){try{cp.execSync('command -v '+c,{stdio:'ignore'});chrome=c;break}catch(e){}}
 if(!chrome){console.log('SKIP en_audit (no chrome)');process.exit(0)}
 const inlinePage=(src)=>src
-  .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
+  .replace(/<link[^>]*href="(assets\/[^"?]+\.css)(\?[^"]*)?"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
   .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g,(m,p)=>'<script>'+fs.readFileSync(path.join(root,p),'utf8')+'</script>');
 let html=inlinePage(fs.readFileSync(path.join(root,'index.html'),'utf8'));
 const inj=fs.readFileSync(path.join(__dirname,'en_audit.inject.js'),'utf8');

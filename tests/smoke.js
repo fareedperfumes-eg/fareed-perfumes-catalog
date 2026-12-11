@@ -9,12 +9,21 @@ const shell=fs.readFileSync(path.join(root,'index.html'),'utf8');
 // way the browser does: the HTML with each local stylesheet and script inlined
 // back in place. Every content assertion below still sees the same source text.
 const html=shell
-  .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
+  .replace(/<link[^>]*href="(assets\/[^"?]+\.css)(\?[^"]*)?"[^>]*>/g,(m,p)=>'<style>'+fs.readFileSync(path.join(root,p),'utf8')+'</style>')
   .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g,(m,p)=>'<script>'+fs.readFileSync(path.join(root,p),'utf8')+'</script>');
 ok('index.html shell under 1MB', Buffer.byteLength(shell)<1024*1024);
 ok('page payload (html + css + js) under 1MB', Buffer.byteLength(html)<1024*1024);
 ok('page CSS and JS are external files, not inline', !/<style>/i.test(shell.replace(/<style>[^<]*<\/style>/g,'')) && (shell.match(/<script src="assets\/js\//g)||[]).length>10);
 ok('no large inlined base64 images left', !/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]{500,}/.test(html));
+
+// every ?v= on a local asset is the current content hash of that file
+{
+  const crypto=require('crypto');
+  const bad=[...shell.matchAll(/(?:href|src)="((?:\.{1,2}\/)*(?:assets\/[^"?]+|stock-sizes\.js|catalog\.json))\?v=([a-f0-9]+)"/g)]
+    .filter(m=>{const p=path.join(root,m[1]);if(!fs.existsSync(p))return true;
+      return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,10)!==m[2];});
+  ok('asset URLs carry the current content hash'+(bad.length?' ('+bad.slice(0,3).map(m=>m[1]).join(', ')+')':''), bad.length===0);
+}
 
 // every referenced asset exists
 const refs=[...html.matchAll(/assets\/img\/[a-f0-9]+\.webp/g)].map(m=>m[0]);

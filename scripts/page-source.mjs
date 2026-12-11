@@ -9,6 +9,6 @@ export function pageSource(root) {
   const shell = readFileSync(join(root, 'index.html'), 'utf8');
   const read = p => readFileSync(join(root, p), 'utf8');
   return shell
-    .replace(/<link[^>]*href="(assets\/[^"]+\.css)"[^>]*>/g, (m, p) => '<style>' + read(p) + '</style>')
+    .replace(/<link[^>]*href="(assets\/[^"?]+\.css)(\?[^"]*)?"[^>]*>/g, (m, p) => '<style>' + read(p) + '</style>')
     .replace(/<script src="(assets\/[^"]+\.js)(\?[^"]*)?"[^>]*><\/script>/g, (m, p) => '<script>' + read(p) + '</script>');
 }

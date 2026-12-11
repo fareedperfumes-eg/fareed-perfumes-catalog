@@ -19,22 +19,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 30, 'reg', 100, null)
+values ((select id from products where slug='p1'), 30, 'reg', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 30, 'lux', 130, null)
+values ((select id from products where slug='p1'), 30, 'lux', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 50, 'reg', 150, null)
+values ((select id from products where slug='p1'), 50, 'reg', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 50, 'lux', 200, null)
+values ((select id from products where slug='p1'), 50, 'lux', 280, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 100, 'reg', 250, null)
+values ((select id from products where slug='p1'), 100, 'reg', 370, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p1'), 100, 'lux', 320, null)
+values ((select id from products where slug='p1'), 100, 'lux', 425, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p2', 1, 'غنج', 'فيري سكسي', 'w', 'rose', 'تفاح، أناناس، فانيليا', 'فتاة شابة مرحة', 'مساء وخروجات، ربيع', 'مرحة وجذابة', 'Very Sexy Now Victoria''s Secret فيري سكسي فيكتوريا سيكرت', '{2,0,0,2,0,0,0,2,2,0,0,0,2,0}'::smallint[], 'assets/img/his/very-sexy-now-victorias-secret.webp', '["assets/img/his/b4-2bad342f.webp"]'::jsonb, true, 1)
@@ -91,22 +91,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 30, 'reg', 125, null)
+values ((select id from products where slug='p4'), 30, 'reg', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 30, 'lux', 165, null)
+values ((select id from products where slug='p4'), 30, 'lux', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 50, 'reg', 185, null)
+values ((select id from products where slug='p4'), 50, 'reg', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 50, 'lux', 230, null)
+values ((select id from products where slug='p4'), 50, 'lux', 280, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 100, 'reg', 300, null)
+values ((select id from products where slug='p4'), 100, 'reg', 365, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p4'), 100, 'lux', 380, null)
+values ((select id from products where slug='p4'), 100, 'lux', 420, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p5', 4, 'اربابورا جولد', 'إربا بورا جولد', 'u', 'oud', 'حمضيات، فواكه، فانيليا', 'للجنسين، عشاق الفاكهة الفاخرة', 'نهار وسهرة، كل المواسم', 'مميزة وجريئة', 'Erba Pura Gold Xerjoff اربابورا جولد ذهب الفاكهة اربا بورا اربابروا ايربا بيورا', '{2,0,4,0,3,0,2,0,2,2,0,0,0,2}'::smallint[], 'assets/img/his/erba-pura-gold-xerjoff.webp', '[]'::jsonb, true, 4)
@@ -163,22 +163,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 30, 'reg', 100, null)
+values ((select id from products where slug='p7'), 30, 'reg', 280, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 30, 'lux', 130, null)
+values ((select id from products where slug='p7'), 30, 'lux', 280, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 50, 'reg', 150, null)
+values ((select id from products where slug='p7'), 50, 'reg', 310, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 50, 'lux', 210, null)
+values ((select id from products where slug='p7'), 50, 'lux', 395, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 100, 'reg', 250, null)
+values ((select id from products where slug='p7'), 100, 'reg', 600, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p7'), 100, 'lux', 320, null)
+values ((select id from products where slug='p7'), 100, 'lux', 655, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p8', 7, 'وعد', 'استرونجر وذ يو إنتنس', 'm', 'oud', 'لافندر، فانيليا، عنبر', 'رجل واثق', 'مساء ومناسبات، شتاء', 'رجولي وجذاب', 'Stronger With You Intensely Armani ستورنجر ويز يو انتنس سترونجر', '{0,2,4,0,1,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/swy-brand.webp', '[]'::jsonb, true, 7)
@@ -211,22 +211,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 30, 'reg', 130, null)
+values ((select id from products where slug='p9'), 30, 'reg', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 30, 'lux', 170, null)
+values ((select id from products where slug='p9'), 30, 'lux', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 50, 'reg', 195, null)
+values ((select id from products where slug='p9'), 50, 'reg', 160, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 50, 'lux', 260, null)
+values ((select id from products where slug='p9'), 50, 'lux', 245, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 100, 'reg', 320, null)
+values ((select id from products where slug='p9'), 100, 'reg', 290, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p9'), 100, 'lux', 400, null)
+values ((select id from products where slug='p9'), 100, 'lux', 345, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p10', 9, 'سر الحرير', 'فيكتوريا سكريت سكريت شارم', 'w', 'rose', 'زهر العسل، تفاح، زهور بيضاء', 'سيدة رقيقة', 'نهار ومساء، ربيع', 'ناعمة ورومانسية', 'Secret Charm Victoria''s Secret سكرت شارم سيكرت شارم فيكتوريا سيكريت', '{2,0,0,4,0,2,0,0,2,2,0,0,2,0}'::smallint[], 'assets/img/0bea512998.webp', '[]'::jsonb, true, 9)
@@ -619,22 +619,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 30, 'reg', 130, null)
+values ((select id from products where slug='p26'), 30, 'reg', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 30, 'lux', 170, null)
+values ((select id from products where slug='p26'), 30, 'lux', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 50, 'reg', 195, null)
+values ((select id from products where slug='p26'), 50, 'reg', 175, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 50, 'lux', 255, null)
+values ((select id from products where slug='p26'), 50, 'lux', 260, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 100, 'reg', 320, null)
+values ((select id from products where slug='p26'), 100, 'reg', 325, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p26'), 100, 'lux', 400, null)
+values ((select id from products where slug='p26'), 100, 'lux', 380, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p27', 26, 'رحلة الدخان', 'فوياج / سيجار', 'm', 'oud', 'تبغ، برقوق، خشب', 'رجل ناضج', 'مساء وشتاء', 'هادئ وعميق', 'Voyage Cigar فوياج سيجار سيغار', '{2,0,4,0,2,2,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/cigar-brand.webp', '[]'::jsonb, true, 26)
@@ -667,22 +667,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 30, 'reg', 125, null)
+values ((select id from products where slug='p28'), 30, 'reg', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 30, 'lux', 165, null)
+values ((select id from products where slug='p28'), 30, 'lux', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 50, 'reg', 185, null)
+values ((select id from products where slug='p28'), 50, 'reg', 180, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 50, 'lux', 230, null)
+values ((select id from products where slug='p28'), 50, 'lux', 265, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 100, 'reg', 300, null)
+values ((select id from products where slug='p28'), 100, 'reg', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p28'), 100, 'lux', 380, null)
+values ((select id from products where slug='p28'), 100, 'lux', 395, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p29', 28, 'فضة', 'سلفر سنت', 'm', 'fresh', 'حمضيات، لافندر، خشب', 'رجل أنيق', 'نهار وعمل، ربيع وخريف', 'نظيف وهادئ', 'Silver Scent سلفر سنت سيلفر', '{0,4,2,0,0,2,2,0,0,2,0,2,3,0}'::smallint[], 'assets/img/a01e6c613a.webp', '[]'::jsonb, true, 28)
@@ -691,22 +691,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 30, 'reg', 190, null)
+values ((select id from products where slug='p29'), 30, 'reg', 225, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 30, 'lux', 245, null)
+values ((select id from products where slug='p29'), 30, 'lux', 225, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 50, 'reg', 285, null)
+values ((select id from products where slug='p29'), 50, 'reg', 215, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 50, 'lux', 360, null)
+values ((select id from products where slug='p29'), 50, 'lux', 300, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 100, 'reg', 505, null)
+values ((select id from products where slug='p29'), 100, 'reg', 405, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p29'), 100, 'lux', 600, null)
+values ((select id from products where slug='p29'), 100, 'lux', 460, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p30', 29, 'الفارس الأخضر', 'دراكار أخضر', 'm', 'green', 'لافندر، توابل، خشب', 'رجل كلاسيكي', 'عمل، ربيع وخريف', 'رجولي كلاسيكي', 'Drakkar Guy Laroche دركار دراكار اخضر', '{0,4,2,0,0,0,2,0,0,2,0,2,3,0}'::smallint[], 'assets/img/d21a48cba8.webp', '[]'::jsonb, true, 29)
@@ -739,22 +739,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p31'), 30, 'reg', 100, null)
+values ((select id from products where slug='p31'), 30, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p31'), 30, 'lux', 130, null)
+values ((select id from products where slug='p31'), 30, 'lux', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
 values ((select id from products where slug='p31'), 50, 'reg', 150, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p31'), 50, 'lux', 210, null)
+values ((select id from products where slug='p31'), 50, 'lux', 235, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p31'), 100, 'reg', 250, null)
+values ((select id from products where slug='p31'), 100, 'reg', 280, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p31'), 100, 'lux', 320, null)
+values ((select id from products where slug='p31'), 100, 'lux', 335, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p32', 31, 'الياقوت الأحمر', 'بكرات روج', 'u', 'oud', 'زعفران، عنبر، خشب', 'للجنسين، ذوق راقي', 'مناسبات وسهرات، كل المواسم', 'فاخر ومميز', 'Baccarat Rouge 540 MFK باكرات روج بكرات باكارا', '{0,0,4,0,1,0,2,0,2,0,0,0,0,2}'::smallint[], 'assets/img/his/baccarat-rouge-540.webp', '[]'::jsonb, true, 31)
@@ -763,22 +763,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 30, 'reg', 310, null)
+values ((select id from products where slug='p32'), 30, 'reg', 215, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 30, 'lux', 370, null)
+values ((select id from products where slug='p32'), 30, 'lux', 215, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 50, 'reg', 480, null)
+values ((select id from products where slug='p32'), 50, 'reg', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 50, 'lux', 550, null)
+values ((select id from products where slug='p32'), 50, 'lux', 290, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 100, 'reg', 880, null)
+values ((select id from products where slug='p32'), 100, 'reg', 380, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p32'), 100, 'lux', 990, null)
+values ((select id from products where slug='p32'), 100, 'lux', 435, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p33', 32, 'عنبر', null, 'u', 'oud', 'عنبر، مسك، فانيليا', 'للجنسين', 'مساء وشتاء', 'دافئ وهادئ', 'Amber عنبر', '{2,0,4,2,0,2,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/amber.webp', '["assets/img/his/b4-fef19b85.webp"]'::jsonb, true, 32)
@@ -811,22 +811,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 30, 'reg', 100, null)
+values ((select id from products where slug='p34'), 30, 'reg', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 30, 'lux', 130, null)
+values ((select id from products where slug='p34'), 30, 'lux', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 50, 'reg', 150, null)
+values ((select id from products where slug='p34'), 50, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 50, 'lux', 200, null)
+values ((select id from products where slug='p34'), 50, 'lux', 270, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 100, 'reg', 250, null)
+values ((select id from products where slug='p34'), 100, 'reg', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p34'), 100, 'lux', 320, null)
+values ((select id from products where slug='p34'), 100, 'lux', 395, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p35', 34, 'خمرية', 'خمرة', 'u', 'oud', 'فانيليا، قرفة، تمر', 'للجنسين', 'مساء وشتاء', 'دافئ وفخم', 'Khamrah Lattafa خمرة لطافة', '{2,0,2,0,0,0,2,0,2,0,0,2,0,0}'::smallint[], 'assets/img/10b940ac7f.webp', '[]'::jsonb, true, 34)
@@ -835,22 +835,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 30, 'reg', 130, null)
+values ((select id from products where slug='p35'), 30, 'reg', 260, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 30, 'lux', 170, null)
+values ((select id from products where slug='p35'), 30, 'lux', 260, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 50, 'reg', 195, null)
+values ((select id from products where slug='p35'), 50, 'reg', 275, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 50, 'lux', 260, null)
+values ((select id from products where slug='p35'), 50, 'lux', 360, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 100, 'reg', 320, null)
+values ((select id from products where slug='p35'), 100, 'reg', 525, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p35'), 100, 'lux', 400, null)
+values ((select id from products where slug='p35'), 100, 'lux', 580, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p36', 35, 'هيبة', 'هاج سنت', 'w', 'rose', 'ورد، فواكه، مسك', 'سيدة هادئة', 'نهار', 'ناعمة ورقيقة', 'Hug Scent هاج سنت', '{0,0,0,4,0,2,0,0,0,2,0,0,0,0}'::smallint[], 'assets/img/his/hug-scent.webp', '[]'::jsonb, true, 35)
@@ -859,22 +859,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 30, 'reg', 100, null)
+values ((select id from products where slug='p36'), 30, 'reg', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 30, 'lux', 130, null)
+values ((select id from products where slug='p36'), 30, 'lux', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 50, 'reg', 150, null)
+values ((select id from products where slug='p36'), 50, 'reg', 180, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 50, 'lux', 215, null)
+values ((select id from products where slug='p36'), 50, 'lux', 265, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 100, 'reg', 250, null)
+values ((select id from products where slug='p36'), 100, 'reg', 330, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p36'), 100, 'lux', 320, null)
+values ((select id from products where slug='p36'), 100, 'lux', 385, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p37', 36, 'وادي الملوك', 'إمبريال فالي', 'u', 'oud', 'عود، توابل، جلد', 'للجنسين، عشاق الفخامة', 'مناسبات وشتاء', 'مهيب وفاخر', 'Imperial Valley امبريال فالي', '{0,0,4,0,3,0,2,0,2,0,0,2,0,0}'::smallint[], 'assets/img/7adea5b41a.webp', '[]'::jsonb, true, 36)
@@ -883,22 +883,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 30, 'reg', 160, null)
+values ((select id from products where slug='p37'), 30, 'reg', 355, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 30, 'lux', 205, null)
+values ((select id from products where slug='p37'), 30, 'lux', 355, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 50, 'reg', 235, null)
+values ((select id from products where slug='p37'), 50, 'reg', 435, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 50, 'lux', 310, null)
+values ((select id from products where slug='p37'), 50, 'lux', 520, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 100, 'reg', 410, null)
+values ((select id from products where slug='p37'), 100, 'reg', 850, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p37'), 100, 'lux', 500, null)
+values ((select id from products where slug='p37'), 100, 'lux', 905, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p38', 37, 'البرّي', 'سوفاج الإكسير', 'm', 'oud', 'لافندر، توابل، عنبر', 'رجل قوي', 'مساء وسهرات، شتاء', 'قوي وغامض', 'Sauvage Elixir Dior سوفاج الاكسير ديور', '{0,2,4,0,3,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/sauvage-elixir-brand.webp', '[]'::jsonb, true, 37)
@@ -931,22 +931,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 30, 'reg', 110, null)
+values ((select id from products where slug='p39'), 30, 'reg', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 30, 'lux', 140, null)
+values ((select id from products where slug='p39'), 30, 'lux', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 50, 'reg', 165, null)
+values ((select id from products where slug='p39'), 50, 'reg', 155, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 50, 'lux', 220, null)
+values ((select id from products where slug='p39'), 50, 'lux', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 100, 'reg', 270, null)
+values ((select id from products where slug='p39'), 100, 'reg', 290, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p39'), 100, 'lux', 350, null)
+values ((select id from products where slug='p39'), 100, 'lux', 345, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p40', 39, 'أسود فاخر', 'بلاك لكزس', 'w', 'rose', 'ورد، فواكه، عنبر', 'سيدة جريئة', 'مساء', 'غامضة وفاخرة', 'Black Lexus بلاك لكزس لكزيس', '{0,0,2,4,2,0,2,0,2,0,0,0,0,0}'::smallint[], 'assets/img/his/black-lexus.webp', '[]'::jsonb, true, 39)
@@ -1099,22 +1099,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 30, 'reg', 100, null)
+values ((select id from products where slug='p46'), 30, 'reg', 170, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 30, 'lux', 130, null)
+values ((select id from products where slug='p46'), 30, 'lux', 170, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 50, 'reg', 150, null)
+values ((select id from products where slug='p46'), 50, 'reg', 125, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 50, 'lux', 215, null)
+values ((select id from products where slug='p46'), 50, 'lux', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 100, 'reg', 250, null)
+values ((select id from products where slug='p46'), 100, 'reg', 220, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p46'), 100, 'lux', 320, null)
+values ((select id from products where slug='p46'), 100, 'lux', 275, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p47', 46, 'أسد', null, 'm', 'oud', 'فلفل أسود، تبغ، فانيليا', 'رجل قوي', 'سهرات وشتاء', 'جريء وقوي', 'Asad Lattafa اسد لطافة', '{0,0,4,0,3,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/asad-lattafa.webp', '[]'::jsonb, true, 46)
@@ -1171,22 +1171,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 30, 'reg', 195, null)
+values ((select id from products where slug='p49'), 30, 'reg', 225, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 30, 'lux', 250, null)
+values ((select id from products where slug='p49'), 30, 'lux', 225, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 50, 'reg', 295, null)
+values ((select id from products where slug='p49'), 50, 'reg', 220, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 50, 'lux', 370, null)
+values ((select id from products where slug='p49'), 50, 'lux', 305, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 100, 'reg', 520, null)
+values ((select id from products where slug='p49'), 100, 'reg', 420, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p49'), 100, 'lux', 620, null)
+values ((select id from products where slug='p49'), 100, 'lux', 475, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p50', 49, 'بطل', 'إنفكتوس', 'm', 'fresh', 'حمضيات، بحر، خشب', 'شاب نشيط', 'نهار وصيف', 'حيوي وقوي', 'Invictus Paco Rabanne انفكتوس باكو رابان', '{0,4,2,0,2,0,0,2,0,2,2,0,0,0}'::smallint[], 'assets/img/his/invictus-paco-rabanne.webp', '[]'::jsonb, true, 49)
@@ -1195,22 +1195,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 30, 'reg', 100, null)
+values ((select id from products where slug='p50'), 30, 'reg', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 30, 'lux', 130, null)
+values ((select id from products where slug='p50'), 30, 'lux', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 50, 'reg', 150, null)
+values ((select id from products where slug='p50'), 50, 'reg', 165, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 50, 'lux', 210, null)
+values ((select id from products where slug='p50'), 50, 'lux', 250, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 100, 'reg', 250, null)
+values ((select id from products where slug='p50'), 100, 'reg', 310, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p50'), 100, 'lux', 320, null)
+values ((select id from products where slug='p50'), 100, 'lux', 365, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p51', 50, 'بطل الإكسير', 'إنفكتوس الإكسير', 'm', 'fresh', 'توابل، فانيليا، خشب', 'رجل واثق', 'مساء وشتاء', 'قوي ودافئ', 'Invictus Elixir انفكتوس الكسير الاكسير', '{2,2,2,0,2,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/invictus-elixir.webp', '[]'::jsonb, true, 50)
@@ -1243,22 +1243,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 30, 'reg', 160, null)
+values ((select id from products where slug='p52'), 30, 'reg', 615, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 30, 'lux', 205, null)
+values ((select id from products where slug='p52'), 30, 'lux', 615, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 50, 'reg', 235, null)
+values ((select id from products where slug='p52'), 50, 'reg', 870, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 50, 'lux', 310, null)
+values ((select id from products where slug='p52'), 50, 'lux', 955, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 100, 'reg', 410, null)
+values ((select id from products where slug='p52'), 100, 'reg', 1715, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p52'), 100, 'lux', 500, null)
+values ((select id from products where slug='p52'), 100, 'lux', 1770, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p53', 52, 'الثائر', null, 'm', 'oud', 'عود، توابل، عنبر', 'رجل جريء', 'سهرات وشتاء', 'متمرد وقوي', 'Al Thaer الثائر', '{0,0,4,0,3,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/al-thaer.webp', '[]'::jsonb, true, 52)
@@ -1363,22 +1363,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 30, 'reg', 100, null)
+values ((select id from products where slug='p57'), 30, 'reg', 235, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 30, 'lux', 130, null)
+values ((select id from products where slug='p57'), 30, 'lux', 235, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 50, 'reg', 150, null)
+values ((select id from products where slug='p57'), 50, 'reg', 235, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 50, 'lux', 210, null)
+values ((select id from products where slug='p57'), 50, 'lux', 320, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 100, 'reg', 250, null)
+values ((select id from products where slug='p57'), 100, 'reg', 445, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p57'), 100, 'lux', 320, null)
+values ((select id from products where slug='p57'), 100, 'lux', 500, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p58', 57, 'أفغان أسود', 'بلاك أفغانو', 'm', 'oud', 'حشيش، عود، توابل', 'رجل غامض', 'ليل وشتاء', 'غامض وثقيل', 'Black Afgano Nasomatto بلاك افغانو بلاك أفغانو', '{0,0,4,0,2,0,0,0,0,0,0,2,0,0}'::smallint[], 'assets/img/his/black-afgano.webp', '[]'::jsonb, true, 57)
@@ -1387,22 +1387,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 30, 'reg', 320, null)
+values ((select id from products where slug='p58'), 30, 'reg', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 30, 'lux', 380, null)
+values ((select id from products where slug='p58'), 30, 'lux', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 50, 'reg', 500, null)
+values ((select id from products where slug='p58'), 50, 'reg', 405, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 50, 'lux', 570, null)
+values ((select id from products where slug='p58'), 50, 'lux', 490, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 100, 'reg', 920, null)
+values ((select id from products where slug='p58'), 100, 'reg', 785, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p58'), 100, 'lux', 1040, null)
+values ((select id from products where slug='p58'), 100, 'lux', 840, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p59', 58, 'ليل شرقي', 'بلاك أوبيوم', 'w', 'oud', 'قهوة، فانيليا، ياسمين', 'سيدة جريئة', 'سهرات وشتاء', 'جريئة ومثيرة', 'Black Opium YSL بلاك اوبيوم', '{2,0,2,2,3,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/black-opium-ysl.webp', '[]'::jsonb, true, 58)
@@ -1411,22 +1411,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 30, 'reg', 110, null)
+values ((select id from products where slug='p59'), 30, 'reg', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 30, 'lux', 140, null)
+values ((select id from products where slug='p59'), 30, 'lux', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 50, 'reg', 165, null)
+values ((select id from products where slug='p59'), 50, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 50, 'lux', 220, null)
+values ((select id from products where slug='p59'), 50, 'lux', 270, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 100, 'reg', 270, null)
+values ((select id from products where slug='p59'), 100, 'reg', 345, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p59'), 100, 'lux', 350, null)
+values ((select id from products where slug='p59'), 100, 'lux', 400, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p60', 59, 'عود ملكي', 'بلاك عود / رويال عود', 'u', 'oud', 'عود، عنبر، ورد', 'للجنسين', 'مناسبات وشتاء', 'ملكي وفخم', 'Black Oud Royal Oud بلاك عود رويال عود', '{0,0,4,2,3,0,2,0,2,0,0,2,0,0}'::smallint[], 'assets/img/his/black-oud-royal-oud.webp', '[]'::jsonb, true, 59)
@@ -1483,22 +1483,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 30, 'reg', 125, null)
+values ((select id from products where slug='p62'), 30, 'reg', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 30, 'lux', 165, null)
+values ((select id from products where slug='p62'), 30, 'lux', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 50, 'reg', 185, null)
+values ((select id from products where slug='p62'), 50, 'reg', 180, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 50, 'lux', 230, null)
+values ((select id from products where slug='p62'), 50, 'lux', 265, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 100, 'reg', 300, null)
+values ((select id from products where slug='p62'), 100, 'reg', 335, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p62'), 100, 'lux', 380, null)
+values ((select id from products where slug='p62'), 100, 'lux', 390, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p63', 62, 'زهرة الحدائق', 'جوتشي فلورا', 'w', 'rose', 'ورد، ياسمين، فواكه', 'سيدة رقيقة', 'نهار وربيع', 'أنثوية وهادئة', 'Gucci Flora جوتشي فلورا جوتشي جوسي غوتشي', '{0,0,0,4,0,2,0,0,0,2,0,0,2,0}'::smallint[], 'assets/img/his/b4-32caf5ce.webp', '["assets/img/his/b4-e4cca37a.webp","assets/img/444bcc789c.webp"]'::jsonb, true, 62)
@@ -1531,22 +1531,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 30, 'reg', 130, null)
+values ((select id from products where slug='p64'), 30, 'reg', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 30, 'lux', 170, null)
+values ((select id from products where slug='p64'), 30, 'lux', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 50, 'reg', 195, null)
+values ((select id from products where slug='p64'), 50, 'reg', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 50, 'lux', 260, null)
+values ((select id from products where slug='p64'), 50, 'lux', 275, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 100, 'reg', 320, null)
+values ((select id from products where slug='p64'), 100, 'reg', 355, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p64'), 100, 'lux', 400, null)
+values ((select id from products where slug='p64'), 100, 'lux', 410, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p65', 64, 'واحة', 'خمرة واحة', 'u', 'oud', 'نعناع، حمضيات، توابل', 'للجنسين', 'نهار وصيف', 'منعش ومميز', 'Khamrah Waha Lattafa خمرة واحة', '{0,2,2,0,0,0,0,2,0,2,2,0,0,0}'::smallint[], 'assets/img/cc670da04a.webp', '[]'::jsonb, true, 64)
@@ -1603,22 +1603,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 30, 'reg', 130, null)
+values ((select id from products where slug='p67'), 30, 'reg', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 30, 'lux', 170, null)
+values ((select id from products where slug='p67'), 30, 'lux', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 50, 'reg', 195, null)
+values ((select id from products where slug='p67'), 50, 'reg', 245, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 50, 'lux', 260, null)
+values ((select id from products where slug='p67'), 50, 'lux', 330, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 100, 'reg', 320, null)
+values ((select id from products where slug='p67'), 100, 'reg', 470, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p67'), 100, 'lux', 400, null)
+values ((select id from products where slug='p67'), 100, 'lux', 525, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p68', 67, 'فهد', 'روبرتو كفالي', 'm', 'oud', 'توابل، جلد، عنبر', 'رجل جريء', 'سهرات وشتاء', 'قوي وجريء', 'Roberto Cavalli روبرتو كفالي', '{0,0,4,0,3,0,0,0,2,0,0,2,0,0}'::smallint[], 'assets/img/02d8f476e6.webp', '[]'::jsonb, true, 67)
@@ -1651,22 +1651,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 30, 'reg', 100, null)
+values ((select id from products where slug='p69'), 30, 'reg', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 30, 'lux', 130, null)
+values ((select id from products where slug='p69'), 30, 'lux', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 50, 'reg', 150, null)
+values ((select id from products where slug='p69'), 50, 'reg', 410, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 50, 'lux', 200, null)
+values ((select id from products where slug='p69'), 50, 'lux', 495, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 100, 'reg', 250, null)
+values ((select id from products where slug='p69'), 100, 'reg', 795, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p69'), 100, 'lux', 320, null)
+values ((select id from products where slug='p69'), 100, 'lux', 850, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p70', 69, 'حركة', 'زارا موف', 'w', 'fresh', 'فواكه، ورد، مسك', 'فتاة نشيطة', 'نهار وربيع', 'حيوية وعصرية', 'Zara Move زارا موف زارا موڤ', '{0,2,0,2,0,0,0,2,0,2,0,0,2,0}'::smallint[], 'assets/img/his/zara-move.webp', '[]'::jsonb, true, 69)
@@ -1675,22 +1675,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 30, 'reg', 100, null)
+values ((select id from products where slug='p70'), 30, 'reg', 180, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 30, 'lux', 130, null)
+values ((select id from products where slug='p70'), 30, 'lux', 180, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 50, 'reg', 150, null)
+values ((select id from products where slug='p70'), 50, 'reg', 145, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 50, 'lux', 210, null)
+values ((select id from products where slug='p70'), 50, 'lux', 230, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 100, 'reg', 250, null)
+values ((select id from products where slug='p70'), 100, 'reg', 260, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p70'), 100, 'lux', 320, null)
+values ((select id from products where slug='p70'), 100, 'lux', 315, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p71', 70, 'سيمفونية', 'سيمفوني', 'u', 'amber', 'عود، ورد، عنبر', 'للجنسين', 'مناسبات وسهرات', 'فخم وراقٍ', 'Symphony سيمفوني', '{1,0,3,2,1,0,2,0,2,0,0,0,0,0}'::smallint[], 'assets/img/his/symphony.webp', '[]'::jsonb, true, 70)
@@ -1699,22 +1699,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 30, 'reg', 250, null)
+values ((select id from products where slug='p71'), 30, 'reg', 410, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 30, 'lux', 310, null)
+values ((select id from products where slug='p71'), 30, 'lux', 410, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 50, 'reg', 390, null)
+values ((select id from products where slug='p71'), 50, 'reg', 530, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 50, 'lux', 460, null)
+values ((select id from products where slug='p71'), 50, 'lux', 615, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 100, 'reg', 700, null)
+values ((select id from products where slug='p71'), 100, 'reg', 1030, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p71'), 100, 'lux', 810, null)
+values ((select id from products where slug='p71'), 100, 'lux', 1085, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p72', 71, 'عود العظمة', 'عود فور جريتنس', 'm', 'oud', 'عود، زعفران، مسك', 'رجل راقٍ', 'مناسبات وشتاء', 'مهيب وفاخر', 'Oud for Greatness Initio عود فور جريتنس جرينتس', '{0,0,4,0,3,0,2,0,2,0,0,2,0,0}'::smallint[], 'assets/img/62966b1772.webp', '[]'::jsonb, true, 71)
@@ -1723,22 +1723,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 30, 'reg', 210, null)
+values ((select id from products where slug='p72'), 30, 'reg', 290, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 30, 'lux', 265, null)
+values ((select id from products where slug='p72'), 30, 'lux', 290, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 50, 'reg', 325, null)
+values ((select id from products where slug='p72'), 50, 'reg', 330, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 50, 'lux', 400, null)
+values ((select id from products where slug='p72'), 50, 'lux', 415, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 100, 'reg', 580, null)
+values ((select id from products where slug='p72'), 100, 'reg', 635, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p72'), 100, 'lux', 680, null)
+values ((select id from products where slug='p72'), 100, 'lux', 690, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p73', 72, 'صخرة الرجال', 'فالنتينو', 'm', 'oud', 'زنجبيل، مريمية، خشب', 'رجل أنيق', 'مساء ومناسبات', 'أنيق ودافئ', 'Valentino Uomo Born in Roma فالنتينو', '{2,0,4,0,1,0,2,0,2,0,0,0,0,0}'::smallint[], 'assets/img/his/valentino-uomo-born-in-roma.webp', '[]'::jsonb, true, 72)
@@ -1771,22 +1771,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 30, 'reg', 130, null)
+values ((select id from products where slug='p74'), 30, 'reg', 215, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 30, 'lux', 170, null)
+values ((select id from products where slug='p74'), 30, 'lux', 215, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 50, 'reg', 190, null)
+values ((select id from products where slug='p74'), 50, 'reg', 200, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 50, 'lux', 245, null)
+values ((select id from products where slug='p74'), 50, 'lux', 285, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 100, 'reg', 310, null)
+values ((select id from products where slug='p74'), 100, 'reg', 370, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p74'), 100, 'lux', 390, null)
+values ((select id from products where slug='p74'), 100, 'lux', 425, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p75', 74, 'حب مجنون', 'كريزي لاف', 'w', 'rose', 'فواكه، ورد، فانيليا', 'فتاة شابة', 'خروجات', 'مرحة ومجنونة', 'Crazy Love كريزي لاف', '{2,0,0,4,0,0,0,2,0,0,0,0,0,0}'::smallint[], 'assets/img/his/crazy-love.webp', '["assets/img/his/b4-4f7ab693.webp"]'::jsonb, true, 74)
@@ -1795,22 +1795,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 30, 'reg', 100, null)
+values ((select id from products where slug='p75'), 30, 'reg', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 30, 'lux', 130, null)
+values ((select id from products where slug='p75'), 30, 'lux', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 50, 'reg', 150, null)
+values ((select id from products where slug='p75'), 50, 'reg', 170, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 50, 'lux', 200, null)
+values ((select id from products where slug='p75'), 50, 'lux', 255, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 100, 'reg', 250, null)
+values ((select id from products where slug='p75'), 100, 'reg', 315, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p75'), 100, 'lux', 320, null)
+values ((select id from products where slug='p75'), 100, 'lux', 370, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p76', 75, 'كشمير', null, 'w', 'oud', 'ورد، بودرة، مسك', 'سيدة هادئة', 'نهار وشتاء', 'ناعمة وأنيقة', 'Kashmir كشمير', '{0,0,2,2,0,2,2,0,0,2,0,2,0,0}'::smallint[], 'assets/img/his/kashmir.webp', '[]'::jsonb, true, 75)
@@ -1867,22 +1867,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 30, 'reg', 125, null)
+values ((select id from products where slug='p78'), 30, 'reg', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 30, 'lux', 165, null)
+values ((select id from products where slug='p78'), 30, 'lux', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 50, 'reg', 185, null)
+values ((select id from products where slug='p78'), 50, 'reg', 155, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 50, 'lux', 230, null)
+values ((select id from products where slug='p78'), 50, 'lux', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 100, 'reg', 300, null)
+values ((select id from products where slug='p78'), 100, 'reg', 285, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p78'), 100, 'lux', 380, null)
+values ((select id from products where slug='p78'), 100, 'lux', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p79', 78, 'أبيض رياضي', 'لاكوست وايت', 'm', 'fresh', 'جريب فروت، روزماري، أرز', 'رجل رياضي', 'صيف ونهار', 'نظيف ومرح', 'Lacoste L.12.12 White لاكوست وايت', '{0,4,2,2,0,2,0,2,0,2,2,0,0,0}'::smallint[], 'assets/img/his/lacoste-l1212-white.webp', '["assets/img/his/b4-a227faf9.webp"]'::jsonb, true, 78)
@@ -1891,22 +1891,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 30, 'reg', 100, null)
+values ((select id from products where slug='p79'), 30, 'reg', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 30, 'lux', 130, null)
+values ((select id from products where slug='p79'), 30, 'lux', 205, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 50, 'reg', 150, null)
+values ((select id from products where slug='p79'), 50, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 50, 'lux', 210, null)
+values ((select id from products where slug='p79'), 50, 'lux', 270, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 100, 'reg', 250, null)
+values ((select id from products where slug='p79'), 100, 'reg', 345, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p79'), 100, 'lux', 320, null)
+values ((select id from products where slug='p79'), 100, 'lux', 400, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p80', 79, 'سماء حلوة', 'لان هيفنلي', 'w', 'rose', 'فواكه، ياسمين، مسك', 'فتاة شابة', 'نهار', 'حالمة ومرحة', 'Lan Heavenly لان هيفنلي', '{0,0,0,4,0,0,0,2,0,2,0,0,0,0}'::smallint[], 'assets/img/827e9af047.webp', '[]'::jsonb, true, 79)
@@ -2011,22 +2011,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 30, 'reg', 100, null)
+values ((select id from products where slug='p84'), 30, 'reg', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 30, 'lux', 130, null)
+values ((select id from products where slug='p84'), 30, 'lux', 195, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 50, 'reg', 150, null)
+values ((select id from products where slug='p84'), 50, 'reg', 170, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 50, 'lux', 200, null)
+values ((select id from products where slug='p84'), 50, 'lux', 255, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 100, 'reg', 250, null)
+values ((select id from products where slug='p84'), 100, 'reg', 310, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p84'), 100, 'lux', 320, null)
+values ((select id from products where slug='p84'), 100, 'lux', 365, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p85', 84, 'نسمة', 'مويه باريت', 'w', 'fresh', 'ورد، فواكه، مسك', 'سيدة هادئة', 'نهار وربيع', 'ناعمة ومنعشة', 'Moi Parrot مويه باريت', '{0,2,0,2,0,2,0,2,0,2,0,0,2,0}'::smallint[], 'assets/img/45caaf92c0.webp', '[]'::jsonb, true, 84)
@@ -2083,22 +2083,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 30, 'reg', 110, null)
+values ((select id from products where slug='p87'), 30, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 30, 'lux', 140, null)
+values ((select id from products where slug='p87'), 30, 'lux', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 50, 'reg', 165, null)
+values ((select id from products where slug='p87'), 50, 'reg', 155, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 50, 'lux', 220, null)
+values ((select id from products where slug='p87'), 50, 'lux', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 100, 'reg', 270, null)
+values ((select id from products where slug='p87'), 100, 'reg', 285, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p87'), 100, 'lux', 350, null)
+values ((select id from products where slug='p87'), 100, 'lux', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p88', 87, 'جليد', 'هوس آيس', 'u', 'fresh', 'تفاح، حمضيات، مسك', 'للجنسين', 'صيف وحر', 'منعش وبارد', 'Hawas Ice Rasasi هوس آيس هوس ايس', '{0,4,0,0,0,0,0,2,0,0,2,0,0,0}'::smallint[], 'assets/img/his/hawas-ice-rasasi.webp', '[]'::jsonb, true, 87)
@@ -2107,22 +2107,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 30, 'reg', 185, null)
+values ((select id from products where slug='p88'), 30, 'reg', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 30, 'lux', 235, null)
+values ((select id from products where slug='p88'), 30, 'lux', 210, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 50, 'reg', 275, null)
+values ((select id from products where slug='p88'), 50, 'reg', 190, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 50, 'lux', 350, null)
+values ((select id from products where slug='p88'), 50, 'lux', 275, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 100, 'reg', 480, null)
+values ((select id from products where slug='p88'), 100, 'reg', 355, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p88'), 100, 'lux', 570, null)
+values ((select id from products where slug='p88'), 100, 'lux', 410, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p89', 88, 'ياقوت', null, 'u', 'oud', 'عود، عنبر، فانيليا', 'للجنسين', 'مناسبات وسهرات', 'فاخر وجذاب', 'Yaqoot ياقوت', '{2,0,4,0,1,0,2,0,2,0,0,0,0,0}'::smallint[], 'assets/img/48d3ff126e.webp', '[]'::jsonb, true, 88)
@@ -2179,22 +2179,22 @@ on conflict (slug) do update set name_ar=excluded.name_ar, inspired_by=excluded.
   search_text=excluded.search_text, scent_vector=excluded.scent_vector, image_path=excluded.image_path, gallery=excluded.gallery,
   active=excluded.active, sort_order=excluded.sort_order;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 30, 'reg', 130, null)
+values ((select id from products where slug='p91'), 30, 'reg', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 30, 'lux', 170, null)
+values ((select id from products where slug='p91'), 30, 'lux', 185, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 50, 'reg', 195, null)
+values ((select id from products where slug='p91'), 50, 'reg', 155, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 50, 'lux', 260, null)
+values ((select id from products where slug='p91'), 50, 'lux', 240, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 100, 'reg', 320, null)
+values ((select id from products where slug='p91'), 100, 'reg', 285, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into product_prices (product_id, size_ml, tier, price_egp, range_max_egp)
-values ((select id from products where slug='p91'), 100, 'lux', 400, null)
+values ((select id from products where slug='p91'), 100, 'lux', 340, null)
 on conflict (product_id, size_ml, tier) do update set price_egp=excluded.price_egp, range_max_egp=excluded.range_max_egp;
 insert into products (slug, legacy_index, name_ar, inspired_by, gender, family, notes_ar, persona_ar, when_ar, personality_ar, search_text, scent_vector, image_path, gallery, active, sort_order)
 values ('p92', 91, 'نور', 'إيدال لانكوم', 'w', 'rose', 'ياسمين، ورد، مسك', 'سيدة أنيقة', 'نهار ومناسبات', 'مضيئة وراقية', 'Idole Lancome ايدال لانكوم ايدول', '{0,0,0,4,1,0,2,0,2,2,0,0,0,0}'::smallint[], 'assets/img/ee00e59f49.webp', '[]'::jsonb, true, 91)

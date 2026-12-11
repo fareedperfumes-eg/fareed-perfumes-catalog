@@ -99,9 +99,10 @@ if(!K){try{K=await tryWrap(await fx('wrap2.bin'),c)}catch(x){}
  if(K){g.disabled=false;askNew(K);return}}
 if(!K){g.disabled=false;g.classList.remove('busy');say(REC?'كود الاسترجاع غلط':'الكود غلط','err');shake();return}
 window.__FC=c;openApp(K)}
+document.getElementById('c').addEventListener('input',function(){var m=document.getElementById('m');if(m&&m.classList.contains('err'))say('','');var f=document.getElementById('c').closest('.field');if(f)f.classList.remove('bad')});
 document.getElementById('f').addEventListener('submit',go);
 function say(t,k){var m=document.getElementById('m');m.className='msg'+(k?' '+k:'');m.textContent=t}
-function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c');f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},900)}
+function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c').closest('.field');if(f){f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},1200)}}
 document.getElementById('fg').onclick=function(){REC=!REC;say('','');document.getElementById('t').textContent=REC?'اكتب كود الاسترجاع الطويل':'اكتب الكود علشان تفتح';this.textContent=REC?'رجوع لتسجيل الدخول':'نسيت الكود؟';document.getElementById('c').value=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

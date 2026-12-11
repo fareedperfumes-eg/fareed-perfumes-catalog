@@ -143,8 +143,11 @@ const handler = {
             await sql`INSERT INTO admin_sessions (token_hash, user_id, ip, user_agent, expires_at)
                       VALUES (${await sha256hex(token)}, ${uid}, ${request.headers.get('CF-Connecting-IP') || ''}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '7 days')`;
             await audit(sql, uid, 'login_calc', {}, request);
-            return new Response(null, { status: 302, headers: {
-              Location: '/admin',
+            // serve the page in this same first-party response: a Set-Cookie on a
+            // cross-site redirect is a third-party cookie and some browsers drop it
+            return new Response(adminHtmlV2(), { headers: {
+              'Content-Type': 'text/html; charset=utf-8',
+              'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer',
               'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`,
               'Cache-Control': 'no-store' } });
           }

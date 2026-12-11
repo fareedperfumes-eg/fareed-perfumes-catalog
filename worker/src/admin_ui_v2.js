@@ -63,7 +63,7 @@ body.drawer-open{overflow:hidden}
 
 /* mobile drawer */
 .burger{display:none}
-.scrim{position:fixed;inset:0;background:rgba(10,10,10,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s;z-index:45}
+.scrim{position:fixed;inset:0;background:rgba(10,10,10,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s;z-index:35}
 body.drawer-open .scrim{opacity:1;pointer-events:auto}
 @media(max-width:1023px){
   .side{position:fixed;top:0;bottom:0;right:0;height:100vh;height:100dvh;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg);width:min(86vw,320px);flex-basis:auto;overflow:hidden}

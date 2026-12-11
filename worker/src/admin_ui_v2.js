@@ -704,7 +704,11 @@ window.addCoupon = async () => {
 };
 window.toggleCoupon = async (id, active) => { await api('coupons/' + id, 'PATCH', { active }); RENDER.coupons(); };
 window.modReview = async (id, status) => { await api('reviews/' + id, 'PATCH', { status }); RENDER.reviews(); };
-window.setOrderStatus = async (id, status) => { await api('orders/' + id, 'PATCH', { status }); };
+window.setOrderStatus = async (id, status) => {
+  const label = (typeof STATUS !== 'undefined' && STATUS[status]) || status;
+  if (!confirm('تحويل الطلب لحالة «' + label + '»؟ العميل ممكن يشوف التغيير على طول.')) { RENDER.orders(); return; }
+  await api('orders/' + id, 'PATCH', { status });
+};
 window.editProduct = async (id) => {
   const p = window._products.find(x => x.id === id);
   if (!p) return;

@@ -100,7 +100,8 @@ if(!K){try{K=await tryWrap(await fx('wrap.bin?v=b83f92584c'),c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap2.bin'),c)}catch(x){}
  if(K){g.disabled=false;askNew(K);return}}
 if(!K){g.disabled=false;g.classList.remove('busy');say(REC?'كود الاسترجاع غلط':'الكود غلط','err');shake();return}
-window.__FC=c;openApp(K)}
+window.__FC=c;mintFeed(c);openApp(K)}
+function mintFeed(c){try{fetch(ADMIN+'/api/calc/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.token){try{localStorage.setItem('fc_feedtok',j.token)}catch(e){}}}).catch(function(){})}catch(e){}}
 document.getElementById('c').addEventListener('input',function(){var m=document.getElementById('m');if(m&&m.classList.contains('err'))say('','');var f=document.getElementById('c').closest('.field');if(f)f.classList.remove('bad')});
 
 /* ---- owner layer: runs inside the opened calculator ---- */

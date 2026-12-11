@@ -132,6 +132,23 @@ const handler = {
       }
 
       if (path === '/admin') {
+        // one-time ticket from the calculator's code check: sets the session here,
+        // first party, then lands on a clean /admin
+        const tk = url.searchParams.get('t');
+        if (tk && /^[a-f0-9]{64}$/.test(tk)) {
+          const uid = await env.FEED_KV.get('calc:ticket:' + tk);
+          if (uid) {
+            await env.FEED_KV.delete('calc:ticket:' + tk);
+            const token = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+            await sql`INSERT INTO admin_sessions (token_hash, user_id, ip, user_agent, expires_at)
+                      VALUES (${await sha256hex(token)}, ${uid}, ${request.headers.get('CF-Connecting-IP') || ''}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '7 days')`;
+            await audit(sql, uid, 'login_calc', {}, request);
+            return new Response(null, { status: 302, headers: {
+              Location: '/admin',
+              'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`,
+              'Cache-Control': 'no-store' } });
+          }
+        }
         return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
       }
 
@@ -438,6 +455,29 @@ const handler = {
         return json({ ok: true, owners_updated: up.length }, 200, {}, request);
       }
 
+      // the calculator's code opens the dashboard: checked here, never stored
+      if (path === '/api/admin/calc-session' && request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || '';
+        const fails = await sql`
+          SELECT count(*)::int AS n FROM admin_audit_log
+          WHERE action = 'calc_session_failed' AND ip = ${ip} AND created_at > now() - interval '15 minutes'`;
+        if (fails[0].n >= 5) return json({ error: 'no' }, 429, {}, request);
+        let cb = {};
+        try { cb = await request.json(); } catch (e) { return json({ error: 'no' }, 400, {}, request); }
+        const code = String(cb.code || '');
+        const ver = JSON.parse((await env.FEED_KV.get('calc:verifier')) || 'null');
+        const ok = !!(ver && code && code.length <= 128 && (await pbkdf2hex(code, ver.salt)) === ver.hash);
+        if (!ok) {
+          await audit(sql, null, 'calc_session_failed', {}, request);
+          return json({ error: 'no' }, 401, {}, request);
+        }
+        const who = await sql`SELECT id FROM admin_users ORDER BY (role = 'owner') DESC, id LIMIT 1`;
+        if (!who[0]) return json({ error: 'no' }, 401, {}, request);
+        const ticket = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+        await env.FEED_KV.put('calc:ticket:' + ticket, String(who[0].id), { expirationTtl: 180 });
+        return json({ ticket }, 200, {}, request);
+      }
+
       // ---------- admin auth ----------
       if (path === '/api/admin/login' && request.method === 'POST') {
         const ip = request.headers.get('CF-Connecting-IP') || '';
@@ -459,10 +499,10 @@ const handler = {
         const token = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
         const hash = await sha256hex(token);
         await sql`INSERT INTO admin_sessions (token_hash, user_id, ip, user_agent, expires_at)
-                  VALUES (${hash}, ${u.id}, ${ip}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '12 hours')`;
+                  VALUES (${hash}, ${u.id}, ${ip}, ${(request.headers.get('User-Agent') || '').slice(0, 300)}, now() + interval '7 days')`;
         await audit(sql, u.id, 'login', {}, request);
         return json({ ok: true, email: u.email, role: u.role }, 200, {
-          'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`,
+          'Set-Cookie': `fs_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`,
         });
       }
 
@@ -480,7 +520,7 @@ const handler = {
         if (sub === 'logout' && request.method === 'POST') {
           const token = getCookie(request, 'fs_admin');
           await sql`DELETE FROM admin_sessions WHERE token_hash = ${await sha256hex(token)}`;
-          return json({ ok: true }, 200, { 'Set-Cookie': 'fs_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
+          return json({ ok: true }, 200, { 'Set-Cookie': 'fs_admin=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
         }
         if (sub === 'me') return json({ email: sess.email, role: sess.role });
 

@@ -79,7 +79,7 @@ ok('deposit flow never asks customer to pay an unconfirmed amount', html.include
 
 // ---- 5. admin/auth/roles live-shape checks (worker) ----
 const w=fs.readFileSync(path.join(root,'worker','src','index.js'),'utf8');
-ok('admin session cookie HttpOnly+Secure+SameSite, 12h expiry', w.includes('HttpOnly; Secure; SameSite=Strict; Max-Age=43200'));
+ok('admin session cookie HttpOnly+Secure+SameSite=Lax, 7 day expiry', w.includes('HttpOnly; Secure; SameSite=Lax; Max-Age=604800'));
 ok('login rate-limited (10 fails/15min per IP)', w.includes("interval '15 minutes'") && w.includes('locked'));
 ok('orders stay server-priced (client prices never trusted)', w.includes('server-side pricing from DB, never trust client prices'));
 ok('orders kill switch respected', w.includes("if (!flags.orders_enabled) return json({ error: 'orders_disabled' }, 403)"));

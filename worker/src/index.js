@@ -123,11 +123,11 @@ const handler = {
 
       if (path === '/admin2') {
         // staging surface for the redesigned admin: same worker, same session, /admin untouched
-        return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
+        return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
       }
 
       if (path === '/admin') {
-        return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } });
+        return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
       }
 
       if (path === '/api/bestsellers' && request.method === 'GET') {

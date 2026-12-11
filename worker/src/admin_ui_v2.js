@@ -170,6 +170,17 @@ tr:last-child td{border-bottom:0}
 @keyframes growX{from{width:0}}
 @media(prefers-reduced-motion:reduce){.vrow i{animation:none}}
 
+/* tables scroll inside their card on small screens, never the page */
+@media(max-width:1023px){
+  #view table{display:block;overflow-x:auto;max-width:100%;white-space:nowrap}
+  #view table td,#view table th{white-space:nowrap}
+}
+/* customer + coupon cards */
+.ccard{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;margin-bottom:10px;background:var(--card)}
+.ccard .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ccard .nm{font-weight:700;font-size:14px}
+.ccard .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+
 </style>
 </head>
 <body>
@@ -306,7 +317,7 @@ const RENDER = {
     if (ROLE === 'owner') {
       const sizes = [30, 55, 110];
       h += '<div class="card" id="padj"><h3>تعديل الأسعار بنسبة مئوية</h3>' +
-        '<p style="color:#777;font-size:13px">اختار نسبة جاهزة أو اكتب أي نسبة (زيادة أو نقصان)، واختار القسم أو الكل. الناتج بيتقرّب لأعلى لأقرب 5 جنيه. تشوف المعاينة الأول ولازم تأكّد قبل التطبيق، وتقدر ترجّع آخر تعديل. لو النسبة نقصان بيظهر للعميل كخصم: السعر القديم مشطوب جنب الجديد (في كروت وتفاصيل العطور).</p>' +
+        '<p style="color:var(--ink2);font-size:13px">اختار نسبة جاهزة أو اكتب أي نسبة (زيادة أو نقصان)، واختار القسم أو الكل. الناتج بيتقرّب لأعلى لأقرب 5 جنيه. تشوف المعاينة الأول ولازم تأكّد قبل التطبيق، وتقدر ترجّع آخر تعديل. لو النسبة نقصان بيظهر للعميل كخصم: السعر القديم مشطوب جنب الجديد (في كروت وتفاصيل العطور).</p>' +
         '<p>' + [5, 10, 15, 20].map(n => '<button class="btn" onclick="paSet(' + n + ')">+' + n + '%</button> ').join('') + '</p>' +
         '<p>' + [5, 10, 15, 20].map(n => '<button class="btn" onclick="paSet(-' + n + ')">-' + n + '%</button> ').join('') + '</p>' +
         '<p>النسبة %: <input type="number" id="pa_pct" step="0.01" min="-90" max="300" placeholder="أو اكتب أي نسبة، مثال: 7.5 أو -12" style="max-width:260px"></p>' +
@@ -320,7 +331,7 @@ const RENDER = {
         '<p><label>النوع: <select id="np_gender"><option value="w">حريمي</option><option value="m">رجالي</option><option value="u">يونيسكس</option></select></label> ' +
         '<label>العائلة: <select id="np_family"><option value="oud">عودي وشرقي</option><option value="rose">زهري وحلو</option><option value="fresh">منعش</option><option value="amber">عنبري دافئ</option><option value="green">أخضر</option></select></label></p>' +
         '<p><label><input type="checkbox" id="np_active" style="width:auto" checked> مفعل على الموقع</label></p>' +
-        '<div class="card" style="background:#faf8f3"><h4>الأسعار (جنيه)</h4>' +
+        '<div class="card"><h4>الأسعار (جنيه)</h4>' +
         sizes.map((sz, i) => '<div class="row"><span>' + sz + ' مل</span><input type="number" min="1" id="np_lux' + i + '" placeholder="فاخر"><input type="number" min="1" id="np_reg' + i + '" placeholder="عادي"></div>').join('') + '</div>' +
         '<button class="btn" onclick="addProduct()">إضافة المنتج</button><div class="msg" id="npmsg"></div></div>';
     }
@@ -382,7 +393,7 @@ const RENDER = {
   async reviews() {
     const { reviews } = await api('reviews');
     let h = '<div class="card"><h3>التقييمات</h3>';
-    if (!reviews.length) h += 'مفيش تقييمات لسه.';
+    if (!reviews.length) h += '<div class="empty">مفيش تقييمات لسه.</div>';
     for (const r of reviews) {
       h += '<div class="card"><b>' + esc(r.product) + '</b> — ' + '★'.repeat(r.rating) +
         ' <span class="tag ' + r.status + '">' + ({ pending: 'في الانتظار', approved: 'موافَق عليه', rejected: 'مرفوض' }[r.status] || r.status) + '</span><p>' + esc(r.body) + '</p>' +
@@ -396,7 +407,7 @@ const RENDER = {
     const { promotions } = await api('promotions');
     let h = '<div class="card"><h3>عرض جديد</h3><p><small>أي عرض بيتسجل متوقف. مفيش حاجة بتظهر للعملاء إلا لما تفعّله بنفسك.</small></p><div class="row"><input id="pname" placeholder="اسم العرض"><select id="pkind"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select><input id="pval" type="number" placeholder="القيمة"><input id="pmin" type="number" placeholder="أقل قيمة طلب (اختياري)"></div><div class="row"><label>يبدأ<input id="pstart" type="date"></label><label>ينتهي<input id="pend" type="date"></label><input id="pmax" type="number" placeholder="أقصى عدد استخدامات (اختياري)"><button class="btn" onclick="addPromo()">إضافة</button></div><div class="msg" id="pmsg"></div></div>';
     h += '<div class="card"><h3>العروض (' + promotions.length + ')</h3>';
-    if (!promotions.length) h += 'مفيش عروض لسه.';
+    if (!promotions.length) h += '<div class="empty">مفيش عروض لسه.</div>';
     else {
       h += '<table><tr><th>الاسم</th><th>النوع</th><th>القيمة</th><th>الفترة</th><th>الاستخدام</th><th>الحالة</th><th></th></tr>';
       for (const p of promotions) {
@@ -411,7 +422,10 @@ const RENDER = {
   async coupons() {
     const { coupons } = await api('coupons');
     let h = '<div class="card"><h3>كوبون جديد</h3><div class="row"><input id="ccode" placeholder="الكود"><select id="ckind"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select><input id="cval" type="number" placeholder="القيمة"><input id="cmin" type="number" placeholder="أقل قيمة طلب (اختياري)"><button class="btn" onclick="addCoupon()">إضافة</button></div></div>';
-    h += '<div class="card"><table><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>الاستخدام</th><th>الحالة</th><th></th></tr>';
+    h += '<div class="card only-mobile"><h3>الكوبونات (' + coupons.length + ')</h3>' + (coupons.length ? coupons.map(c => '<div class="ccard"><div class="top"><span class="nm" dir="ltr">' + esc(c.code) + '</span><span class="chip">' + (c.kind === 'percent' ? c.value + '%' : c.value + ' ج') + '</span></div>'
+      + '<div class="meta"><span class="chip">' + c.used_count + (c.max_uses ? '/' + c.max_uses : '') + ' استخدام</span><span class="chip">' + (c.active ? 'شغال' : 'موقوف') + '</span></div>'
+      + '<button class="btn sec" onclick="toggleCoupon(\\'' + c.id + '\\',' + !c.active + ')" style="width:100%">' + (c.active ? 'إيقاف' : 'تفعيل') + '</button></div>').join('') : '<div class="empty">مفيش كوبونات لسه.</div>') + '</div>';
+    h += '<div class="card only-desktop"><table><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>الاستخدام</th><th>الحالة</th><th></th></tr>';
     for (const c of coupons) {
       h += '<tr><td><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'percent' ? 'نسبة' : 'ثابت') + '</td><td>' + c.value + '</td>' +
         '<td>' + c.used_count + (c.max_uses ? '/' + c.max_uses : '') + '</td><td>' + (c.active ? 'شغال' : 'موقوف') + '</td>' +
@@ -426,6 +440,7 @@ const RENDER = {
     const sh = settings.shipping || {};
     const shipLine = (sh.carrier_ar || sh.origin_ar) ? '<p><small>شركة الشحن: ' + esc(sh.carrier_ar || '—') + (sh.origin_ar ? ' — من ' + esc(sh.origin_ar) : '') + ' (من الإعدادات)</small></p>' : '';
     let h = '<div class="card"><h3>رسوم الشحن لكل محافظة</h3>' + shipLine + '<p><small>المحافظة اللي مش موجودة هنا، رسومها بتتأكد على واتساب.</small></p><div id="feerows">';
+    if (!fees.length) h += '<div class="empty">مفيش محافظات متسجلة لسه. رسوم الشحن بتتأكد على واتساب لحد ما تضيفها هنا.</div>';
     for (const f of fees) h += feeRow(f.governorate_ar, f.fee_egp, f.active);
     h += '</div><button class="btn sec" onclick="addFeeRow()">+ محافظة</button> <button class="btn" onclick="saveFees()">حفظ</button><div class="msg" id="fmsg"></div></div>';
     $('#view').innerHTML = h;
@@ -434,13 +449,17 @@ const RENDER = {
   async loyalty() {
     const { rules } = await api('loyalty-rules');
     let h = '<div class="card"><h3>قواعد الولاء (خصم العميل المتكرر)</h3><p><small>العميل بيتعرف عليه برقم تليفونه. القاعدة بتتطبق تلقائي لما عدد طلباته المُسلَّمة يوصل للحد. الخصم بيتحسب على قيمة المنتجات بعد الكوبون.</small></p>';
-    h += '<table><tr><th>الحد (طلبات مسلَّمة)</th><th>الخصم</th><th>ملاحظة</th><th>مفعّل</th><th></th></tr>';
+    if (!rules.length) h += '<div class="empty">مفيش قواعد لسه.</div>';
+    else {
+    h += '<div class="table-wrap"><table><tr><th>الحد (طلبات مسلَّمة)</th><th>الخصم</th><th>ملاحظة</th><th>مفعّل</th><th></th></tr>';
     for (const r of rules) {
       h += '<tr><td>' + r.min_orders + '+</td><td>' + (r.kind === 'percent' ? r.value + '%' : r.value + ' ج') + '</td><td><small>' + esc(r.note || '') + '</small></td>' +
-        '<td><button class="btn sec" onclick="toggleRule(\\\'' + r.id + '\\\',' + !r.active + ')">' + (r.active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
-        '<td><button class="btn sec" onclick="delRule(\\\'' + r.id + '\\\')">حذف</button></td></tr>';
+        '<td><button class="btn sec" onclick="toggleRule(\\'' + r.id + '\\',' + !r.active + ')">' + (r.active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
+        '<td><button class="btn sec" onclick="delRule(\\'' + r.id + '\\')">حذف</button></td></tr>';
     }
-    h += '</table></div><div class="card"><h3>قاعدة جديدة</h3>' +
+    h += '</table></div>';
+    }
+    h += '<div class="card"><h3>قاعدة جديدة</h3>' +
       '<p>بعد <input id="lr_min" type="number" min="1" style="width:70px"> طلبات مسلَّمة</p>' +
       '<p>الخصم: <input id="lr_val" type="number" min="1" style="width:90px"> <select id="lr_kind"><option value="percent">%</option><option value="fixed">جنيه</option></select></p>' +
       '<p>ملاحظة: <input id="lr_note" placeholder="مثال: خصم العميل الخامس"></p>' +
@@ -471,16 +490,22 @@ const RENDER = {
   async customers() {
     const { customers } = await api('customers');
     let h = '<div class="card"><h3>العملاء (' + customers.length + ')</h3>';
-    if (!customers.length) h += 'مفيش عملاء لسه.';
+    if (customers.length) {
+      h += '<div class="only-mobile">' + customers.map(c => '<div class="ccard"><div class="top"><span class="nm">' + esc(c.name || '—') + '</span><span class="chip" dir="ltr">' + esc(c.phone) + '</span></div>'
+        + '<div class="meta"><span class="chip">' + c.orders + ' طلب</span><span class="chip">' + c.delivered + ' مسلَّم</span><span class="chip">' + c.spent_egp + ' ج</span>'
+        + (c.governorate ? '<span class="chip">' + esc(c.governorate) + '</span>' : '') + '</div>'
+        + '<button class="btn sec" onclick="custDetail(\\'' + c.id + '\\')" style="width:100%">طلباته</button></div>').join('') + '</div>';
+    }
+    if (!customers.length) h += '<div class="empty">مفيش عملاء لسه.</div>';
     else {
-      h += '<table><tr><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>الطلبات</th><th>المُسلَّمة</th><th>إجمالي المشتريات</th><th>آخر طلب</th><th></th></tr>';
+      h += '<div class="only-desktop"><table><tr><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>الطلبات</th><th>المُسلَّمة</th><th>إجمالي المشتريات</th><th>آخر طلب</th><th></th></tr>';
       for (const c of customers) {
         h += '<tr><td>' + esc(c.name || '—') + '</td><td dir="ltr">' + esc(c.phone) + '</td><td>' + esc(c.governorate || '—') + '</td>' +
           '<td>' + c.orders + '</td><td>' + c.delivered + '</td><td>' + c.spent_egp + ' ج</td>' +
           '<td><small>' + (c.last_order_at ? new Date(c.last_order_at).toLocaleDateString('ar-EG') : '—') + '</small></td>' +
           '<td><button class="btn sec" onclick="custDetail(\\'' + c.id + '\\')">طلباته</button></td></tr>';
       }
-      h += '</table>';
+      h += '</table></div>';
     }
     $('#view').innerHTML = h + '</div>';
   },
@@ -648,7 +673,7 @@ window.paPreview = async () => {
   const r = await api('products/price-adjust', 'POST', { pct, cat });
   if (r.error) { box.innerHTML = '<div class="msg">النسبة غير مقبولة (من -90 إلى 300، وحد أقصى خانتين عشريتين).</div>'; return; }
   window._paPrev = { pct, cat, label: r.cat_label, prices: r.prices, products: r.products };
-  box.innerHTML = '<div class="card" style="background:#faf8f3"><b>معاينة: ' + (r.pct > 0 ? '+' : '') + r.pct + '% على ' + esc(r.cat_label) + '</b><br>' +
+  box.innerHTML = '<div class="card"><b>معاينة: ' + (r.pct > 0 ? '+' : '') + r.pct + '% على ' + esc(r.cat_label) + '</b><br>' +
     (r.prices ? 'هيتغيّر <b>' + r.prices + '</b> سعر في <b>' + r.products + '</b> منتج (زجاجات العطور). ' : '') +
     ((r.formula_groups || []).length ? 'وكمان أسعار: <b>' + esc(r.formula_groups.join('، ')) + '</b> (محسوبة في الموقع). ' : '') +
     'لسه مفيش حاجة اتغيّرت. السعر بعد التعديل في الجدول من الأسعار الحالية.' +
@@ -694,7 +719,7 @@ window.editProduct = async (id) => {
     '<p><label><input type="checkbox" id="ep_active" style="width:auto" ' + (p.active ? 'checked' : '') + '> مفعل على الموقع</label></p>' +
     '<h3>الأسعار</h3>' + prices.map((x, i) =>
       '<div class="row"><span>' + x.size_ml + ' مل (' + x.tier + ')</span><input type="number" id="ep_p' + i + '" value="' + x.price_egp + '"></div>').join('') +
-    '<h3>الكمية</h3><p style="color:#777;font-size:13px">سيب الخانة فاضية لو مش عايز تسجّل كمية. المتجر مش بيعرض مخزون غير للأرقام اللي بتكتبها هنا بنفسك.</p>' +
+    '<h3>الكمية</h3><p style="color:var(--ink2);font-size:13px">سيب الخانة فاضية لو مش عايز تسجّل كمية. المتجر مش بيعرض مخزون غير للأرقام اللي بتكتبها هنا بنفسك.</p>' +
     sizes2.map(sz => '<div class="row"><span>' + sz + ' مل</span>' +
       '<input type="number" min="0" id="ep_s_lux' + sz + '" placeholder="فاخر" value="' + stockOf(sz, 'lux') + '">' +
       '<input type="number" min="0" id="ep_s_reg' + sz + '" placeholder="عادي" value="' + stockOf(sz, 'reg') + '"></div>').join('') +
@@ -801,7 +826,7 @@ async function rawGet(p) { try { const r = await fetch('/api/admin/' + p); retur
     const orders = d.o.filter(o => nz([o.order_no, o.customer_name, o.customer_phone].join(' ')).indexOf(q) >= 0).slice(0, 6);
     const cust = d.c.filter(c => nz([c.name, c.phone, c.governorate].join(' ')).indexOf(q) >= 0).slice(0, 6);
     const prods = d.p.filter(p => nz([p.name_ar, p.name_en, p.slug, p.sku, p.inspired_by].join(' ')).indexOf(q) >= 0).slice(0, 6);
-    const sec = (t, k, arr, f) => arr.length ? '<div style="padding:6px 12px;background:#f7f5f0;font-size:12px;color:#777">' + t + '</div>' + arr.map(x => '<div data-go="' + k + '" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px">' + f(x) + '</div>').join('') : '';
+    const sec = (t, k, arr, f) => arr.length ? '<div style="padding:6px 12px;background:#f7f5f0;font-size:12px;color:var(--ink2)">' + t + '</div>' + arr.map(x => '<div data-go="' + k + '" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px">' + f(x) + '</div>').join('') : '';
     const h = sec('الطلبات', 'orders', orders, o => esc(o.order_no) + ' · ' + esc(o.customer_name) + ' · ' + o.total_egp + ' ج') + sec('العملاء', 'customers', cust, c => esc(c.name) + ' · ' + esc(c.phone)) + sec('المنتجات', 'products', prods, p => esc(p.name_ar) + ' · ' + esc(p.sku || '') + ' · ' + esc(p.slug));
     box.innerHTML = h || '<div style="padding:12px;font-size:14px">مفيش نتائج</div>'; box.style.display = 'block';
     [].forEach.call(box.querySelectorAll('[data-go]'), e => { e.onclick = () => { box.style.display = 'none'; go(e.getAttribute('data-go')); }; });

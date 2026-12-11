@@ -85,7 +85,7 @@ async function srvWrap(){try{var ac=new AbortController(),t=setTimeout(function(
 async function tryWrap(w,c){var salt=w.slice(0,16),wb=w.slice(16);var bits=await bitsFor(c,salt);return await dec(bits,wb)}
 function rememberUnlock(K){try{localStorage.setItem('fc_unlock',JSON.stringify({k:b64e(K),e:Date.now()+604800000}))}catch(e){}}
 function savedUnlock(){try{var j=JSON.parse(localStorage.getItem('fc_unlock')||'null');if(!j||!j.k||!j.e||j.e<Date.now()){localStorage.removeItem('fc_unlock');return null}return b64d(j.k)}catch(e){return null}}
-function openApp(K,silent){fx('payload.bin?v=2548ccf2d5').then(function(p){return dec(K,p)}).then(function(h){rememberUnlock(K);say('تمام — بفتح الحاسبة','ok');var c=document.getElementById('card');c.classList.add('done');setTimeout(function(){document.open();document.write(new TextDecoder().decode(h));document.close();setTimeout(ownerLayer,250)},420)}).catch(function(){if(silent){try{localStorage.removeItem('fc_unlock')}catch(e){}var t=document.getElementById('t');if(t)t.textContent='اكتب الكود علشان تفتح';var g=document.getElementById('g');if(g){g.disabled=false;g.classList.remove('busy')}say('','');return}say('مفتحش. افتح النت مرة واحدة وجرب تاني.','err');var g=document.getElementById('g');g.disabled=false;g.classList.remove('busy')})}
+function openApp(K,silent){fx('payload.bin?v=e9e4f4da04').then(function(p){return dec(K,p)}).then(function(h){rememberUnlock(K);say('تمام — بفتح الحاسبة','ok');var c=document.getElementById('card');c.classList.add('done');setTimeout(function(){document.open();document.write(new TextDecoder().decode(h));document.close();setTimeout(ownerLayer,250)},420)}).catch(function(){if(silent){try{localStorage.removeItem('fc_unlock')}catch(e){}var t=document.getElementById('t');if(t)t.textContent='اكتب الكود علشان تفتح';var g=document.getElementById('g');if(g){g.disabled=false;g.classList.remove('busy')}say('','');return}say('مفتحش. افتح النت مرة واحدة وجرب تاني.','err');var g=document.getElementById('g');g.disabled=false;g.classList.remove('busy')})}
 function askNew(K){document.getElementById('t').textContent='كود الاسترجاع صح ✓ دلوقتي اكتب كود جديد ليك';say('','');var f=document.getElementById('f');f.innerHTML='<input id="n1" type="password" autocomplete="new-password" placeholder="الكود الجديد"><input id="n2" type="password" autocomplete="new-password" placeholder="تأكيد الكود الجديد"><button id="g">حفظ وفتح</button>';
 f.onsubmit=async function(e){e.preventDefault();var a=document.getElementById('n1').value,b=document.getElementById('n2').value;
 if(a.length<4){say('الكود لازم 4 حروف/أرقام على الأقل','err');return}
@@ -100,8 +100,7 @@ if(!K){try{K=await tryWrap(await fx('wrap.bin?v=b83f92584c'),c)}catch(x){}}
 if(!K){try{K=await tryWrap(await fx('wrap2.bin'),c)}catch(x){}
  if(K){g.disabled=false;askNew(K);return}}
 if(!K){g.disabled=false;g.classList.remove('busy');say(REC?'كود الاسترجاع غلط':'الكود غلط','err');shake();return}
-window.__FC=c;mintFeed(c);openApp(K)}
-function mintFeed(c){try{fetch(ADMIN+'/api/calc/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.token){try{localStorage.setItem('fc_feedtok',j.token)}catch(e){}}}).catch(function(){})}catch(e){}}
+window.__FC=c;openApp(K)}
 document.getElementById('c').addEventListener('input',function(){var m=document.getElementById('m');if(m&&m.classList.contains('err'))say('','');var f=document.getElementById('c').closest('.field');if(f)f.classList.remove('bad')});
 
 /* ---- owner layer: runs inside the opened calculator ---- */
@@ -175,19 +174,6 @@ function ownerLayer(){
   }
   wire();
   var n=0,t=setInterval(function(){wire();if(++n>40)clearInterval(t)},500);
-  // the calculator's oil search lives in the payload; this document can reach it through
-  // the globals it exports, so the listener is attached from here where we know it runs
-  function wireOil(){
-    if(window.__oilWireShell)return;window.__oilWireShell=1;
-    document.addEventListener('input',function(e){
-      var el=e.target,id=el&&el.id;
-      if(!id||id.charAt(0)!='q')return;
-      var k=id.slice(1);
-      if(k!='a'&&k!='b'&&k!='c')return;
-      if(typeof window.oilSearch=='function'){try{window.oilSearch(k,el.value)}catch(x){}}
-    });
-  }
-  wireOil();
 }
 
 (function(){var K=savedUnlock();if(!K)return;var t=document.getElementById('t');if(t)t.textContent='بفتح الحاسبة...';var g=document.getElementById('g');if(g)g.disabled=true;openApp(K,true)})();

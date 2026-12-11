@@ -126,8 +126,13 @@ const handler = {
         return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
       }
 
-      if (path === '/admin') {
+      if (path === '/admin-legacy') {
+        // previous admin build, kept reachable after the switch; same session, same data
         return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
+      }
+
+      if (path === '/admin') {
+        return new Response(adminHtmlV2(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } });
       }
 
       if (path === '/api/bestsellers' && request.method === 'GET') {

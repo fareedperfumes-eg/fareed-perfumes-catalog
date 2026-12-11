@@ -76,11 +76,11 @@ body.drawer-open .scrim{opacity:1;pointer-events:auto}
 .card:hover{box-shadow:var(--shadow-lg)}
 .card h3{font-size:16px;margin-bottom:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
-.metric{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s}
+.metric{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s}
 .metric:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .metric .lbl{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:7px}
-.metric b{display:block;font-size:30px;font-weight:800;line-height:1.15;margin-top:8px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
-.metric .ic{position:absolute;inset-inline-start:14px;top:14px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold-ink)}
+.metric b{display:block;font-size:30px;font-weight:800;line-height:1.15;margin-top:6px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.metric .ic{position:static;align-self:flex-start;margin-bottom:2px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold-ink)}
 .metric.accent{background:linear-gradient(155deg,color-mix(in srgb,var(--gold) 18%,var(--card)),var(--card))}
 .stat{text-align:center;padding:16px}
 .stat b{display:block;font-size:26px;color:var(--gold-ink);font-weight:800}
@@ -161,6 +161,14 @@ tr:last-child td{border-bottom:0}
 @keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
 .empty{padding:26px;text-align:center;color:var(--ink2);font-size:14px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* proportional list bars (real values only) */
+.vrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink2) 8%,transparent);overflow:hidden;margin-bottom:6px}
+.vrow i{position:absolute;inset-block:0;inset-inline-start:0;background:color-mix(in srgb,var(--gold) 34%,transparent);animation:growX .65s cubic-bezier(.2,.8,.2,1) both}
+.vrow .nm{position:relative;font-size:12.5px;font-weight:600}
+.vrow .vn{position:relative;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}
+@keyframes growX{from{width:0}}
+@media(prefers-reduced-motion:reduce){.vrow i{animation:none}}
 
 </style>
 </head>
@@ -279,13 +287,13 @@ const RENDER = {
       +'<div class="grid">'
       +m('زيارات',s.visits,'👁')
       +m('طلبات',o.orders,'📦')
-      +m('مبيعات',o.revenue,'💰',1)
+      +m('مبيعات',o.revenue,'💰')
       +m('متوسط الطلب',o.avg_total,'📈')
       +'</div>'
       +'<div class="card"><h3>الأكثر طلبًا</h3><small>أرقام حقيقية من الطلبات المسجلة</small>'
         +(top.length?'<div class="chart">'+bars+'</div>':'<div class="empty">لسه مفيش طلبات مسجلة.</div>')+'</div>'
       +'<div class="card"><h3>الأكثر مشاهدة</h3>'
-        +(viewed.length?'<div class="row" style="gap:8px">'+viewed.map(r=>'<span class="chip">'+esc(r.name_ar)+' · '+r.n+'</span>').join('')+'</div>':'<div class="empty">لسه مفيش مشاهدات.</div>')+'</div>'
+        +(viewed.length?'<div style="margin-top:10px">'+viewed.map(r=>{const pct=Math.max(8,Math.round((+r.n||0)/(Math.max.apply(null,viewed.map(x=>+x.n||0))||1)*100));return '<div class="vrow"><i style="width:'+pct+'%"></i><span class="nm">'+esc(r.name_ar)+'</span><span class="vn">'+r.n+'</span></div>';}).join('')+'</div>':'<div class="empty">لسه مفيش مشاهدات.</div>')+'</div>'
       +'<div class="card"><h3>تصفير الإحصائيات</h3><p><small>بيمسح عدادات الزيارات والمشاهدات والسلة والبحث بس. الطلبات والمبيعات والأكثر طلبا (محسوبة من الطلبات نفسها) والمنتجات والأسعار مش بتتأثر خالص.</small></p>'
         +'<button class="btn danger" onclick="resetAnalytics()">تصفير عدادات الإحصائيات</button></div>'
       +'</div>';

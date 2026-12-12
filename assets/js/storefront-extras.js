@@ -69,6 +69,7 @@ function buildAll(){try{
   var seen={},arr=[];
   for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
     var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
+    if(it.hidden)continue;
     if(!(kg>0)&&!it.keep)continue;
     if(seen[k]!=null){if(!arr[seen[k]][1]&&kg)arr[seen[k]][1]=kg;continue;}
     seen[k]=arr.length;arr.push([nm,kg]);}

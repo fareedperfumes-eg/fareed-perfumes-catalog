@@ -61,7 +61,44 @@ function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
 function mark(){document.getElementById('uws1').classList.toggle('rdy',pick.oil>=0);document.getElementById('uws2').classList.toggle('rdy',!!pick.type);document.getElementById('uws3').classList.toggle('rdy',pick.size!==''||isWA());document.getElementById('uws4').classList.toggle('rdy',ready())}
 function syncBtn(){var ok=pick.oil>=0&&(pick.type==='per'||pick.type==='tola')&&pick.size!=='';addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
-function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){var _al=(U.ALIAS&&U.ALIAS[o[0]])||[];if(f&&o[0].indexOf(f)<0&&!_al.some(function(a){return a.indexOf(f)>=0})&&!(window.__lang&&window.__lang()==='en'&&String(window.__trOne(o[0])).toLowerCase().indexOf(f.toLowerCase())>=0))return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>'}
+function drawList(f){
+  /* 6,314 oils used to go into the DOM in one pass and froze the page. The filter still
+     runs over every oil; only the drawing is batched, 80 rows at a time, and the next
+     batch is drawn when the reader scrolls near the end. */
+  var gen=(window.__dlGen=(window.__dlGen||0)+1);
+  if(window.__dlObs){try{window.__dlObs.disconnect()}catch(e){}window.__dlObs=null}
+  list.innerHTML='';
+  var idx=[],en=!!(window.__lang&&window.__lang()==='en'),T=U.TOILS;
+  for(var i=0;i<T.length;i++){
+    var o=T[i],_al=(U.ALIAS&&U.ALIAS[o[0]])||[];
+    if(f&&o[0].indexOf(f)<0&&!_al.some(function(a){return a.indexOf(f)>=0})&&!(en&&String(window.__trOne(o[0])).toLowerCase().indexOf(f.toLowerCase())>=0))continue;
+    idx.push(i);
+  }
+  var at=0,BATCH=80,sent=null;
+  function row(i){
+    var o=T[i],d=document.createElement('div');
+    d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];
+    d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};
+    return d;
+  }
+  function more(){
+    if(gen!==window.__dlGen)return;
+    var frag=document.createDocumentFragment(),stop=Math.min(at+BATCH,idx.length);
+    for(;at<stop;at++)frag.appendChild(row(idx[at]));
+    if(sent&&sent.parentNode)sent.parentNode.removeChild(sent);
+    list.appendChild(frag);
+    if(at<idx.length){
+      sent=document.createElement('div');sent.className='owi';sent.style.cssText='cursor:default;color:var(--mu);text-align:center;opacity:.6';
+      sent.textContent='…';
+      list.appendChild(sent);
+      window.__dlObs=new IntersectionObserver(function(es){if(es[0].isIntersecting){window.__dlObs.disconnect();window.__dlObs=null;more()}},{rootMargin:'600px'});
+      window.__dlObs.observe(sent);
+    } else if(!idx.length){
+      list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>';
+    }
+  }
+  more();
+}
 function buildAll(){try{
   var DD=(typeof D!=='undefined')?D:null; if(!DD||!DD.length)return;
   if(window.__UWn===DD.length)return;

@@ -31,7 +31,42 @@ var oilo=document.getElementById('oilo'),obot=document.getElementById('obot');
 if(!oilo||!obot)return;
 var wl=document.getElementById('owlist'),wq=document.getElementById('owq'),wb=document.getElementById('owbots'),wr=document.getElementById('owrev'),addB=document.querySelector('.oadd[data-k="tola"]');
 var pick={oil:-1,bot:-1};
-function drawList(f){wl.innerHTML='';var n=0;[].forEach.call(oilo.options,function(op){var t=op.textContent;if(f&&t.indexOf(f)<0&&!(window.__lang&&window.__lang()==='en'&&String(window.__trOne(t)).toLowerCase().indexOf(f.toLowerCase())>=0))return;var d=document.createElement('div');d.className='owi'+(+op.value===pick.oil?' on':'');d.textContent=t;d.onclick=function(){pick.oil=+op.value;oilo.value=op.value;oilo.dispatchEvent(new Event('change'));drawList(wq.value.trim());drawRev();mark()};wl.appendChild(d);n++});if(!n)wl.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>'}
+function drawList(f){
+  /* same batching as the picker list: 1,156 options were drawn in one pass */
+  var gen=(window.__wlGen=(window.__wlGen||0)+1);
+  if(window.__wlObs){try{window.__wlObs.disconnect()}catch(e){}window.__wlObs=null}
+  wl.innerHTML='';
+  var idx=[],en=!!(window.__lang&&window.__lang()==='en'),OP=oilo.options;
+  for(var i=0;i<OP.length;i++){
+    var t=OP[i].textContent;
+    if(f&&t.indexOf(f)<0&&!(en&&String(window.__trOne(t)).toLowerCase().indexOf(f.toLowerCase())>=0))continue;
+    idx.push(i);
+  }
+  var at=0,BATCH=80,sent=null;
+  function row(k){
+    var op=OP[k],d=document.createElement('div');
+    d.className='owi'+(+op.value===pick.oil?' on':'');d.textContent=op.textContent;
+    d.onclick=function(){pick.oil=+op.value;oilo.value=op.value;oilo.dispatchEvent(new Event('change'));drawList(wq.value.trim());drawRev();mark()};
+    return d;
+  }
+  function more(){
+    if(gen!==window.__wlGen)return;
+    var frag=document.createDocumentFragment(),stop=Math.min(at+BATCH,idx.length);
+    for(;at<stop;at++)frag.appendChild(row(idx[at]));
+    if(sent&&sent.parentNode)sent.parentNode.removeChild(sent);
+    wl.appendChild(frag);
+    if(at<idx.length){
+      sent=document.createElement('div');sent.className='owi';sent.style.cssText='cursor:default;color:var(--mu);text-align:center;opacity:.6';
+      sent.textContent='…';
+      wl.appendChild(sent);
+      window.__wlObs=new IntersectionObserver(function(es){if(es[0].isIntersecting){window.__wlObs.disconnect();window.__wlObs=null;more()}},{rootMargin:'600px'});
+      window.__wlObs.observe(sent);
+    } else if(!idx.length){
+      wl.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>';
+    }
+  }
+  more();
+}
 function drawBots(){wb.innerHTML='';[].forEach.call(obot.options,function(op){var d=document.createElement('div');d.className='owb'+(+op.value===pick.bot?' on':'');d.textContent=op.textContent;d.onclick=function(){pick.bot=+op.value;obot.value=op.value;obot.dispatchEvent(new Event('change'));drawBots();drawRev();mark()};wb.appendChild(d)})}
 function drawRev(){wr.textContent=(pick.oil>=0?oilo.options[pick.oil].textContent:'...')+' · '+(pick.bot>=0?obot.options[pick.bot].textContent:'...');syncBtn()}
 function mark(){document.getElementById('ows1').classList.toggle('rdy',pick.oil>=0);document.getElementById('ows2').classList.toggle('rdy',pick.bot>=0);document.getElementById('ows3').classList.toggle('rdy',pick.oil>=0&&pick.bot>=0)}

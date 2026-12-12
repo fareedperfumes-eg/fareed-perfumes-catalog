@@ -1239,3 +1239,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,.so:focus-visible,.chips
 #f3cb{font-size:12.5px;line-height:1.55;padding:10px 12px;max-width:520px}
 #f3cb p{margin:0 0 8px}
 #f3cb button{min-height:38px;font-size:13px}
+
+/* v8.3c consent bar never covers content + scent carousel spacing */
+body.f3cb-on{padding-bottom:var(--f3cbh,132px)}
+.hrow{padding-inline:2px;scroll-padding-inline:14px;-webkit-overflow-scrolling:touch}
+.hrow>*{scroll-snap-align:start}
+#fam .hsub,#gen .hsub{margin:8px 4px 10px;font-size:13.5px;letter-spacing:.02em}
+#fam .hrow,#gen .hrow{gap:10px}

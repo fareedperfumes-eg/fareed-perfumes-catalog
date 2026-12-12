@@ -2,9 +2,9 @@
 (function(){
 var ov=document.getElementById('ownov'),fr=document.getElementById('ownfr'),ob=document.getElementById('ownbtn');
 var ftr=document.querySelector('footer');if(ftr)ftr.appendChild(ob);
-var CALC='calc/?v=20261212-calc-immutable';
-document.getElementById('ownbtn').onclick=function(){if(!fr.getAttribute('src'))fr.src=CALC;ov.classList.add('on')};
-document.getElementById('ownx').onclick=function(){ov.classList.remove('on')};
+var CALC='calc/?v=20261212-calc-code-every-open';
+document.getElementById('ownbtn').onclick=function(){if(!fr.getAttribute('src')||fr.getAttribute('src')==='about:blank')fr.src=CALC;ov.classList.add('on')};
+document.getElementById('ownx').onclick=function(){ov.classList.remove('on');fr.src='about:blank';fr.removeAttribute('src')};
 var lk=document.getElementById('ownlk');
 if(lk){var lbl=isEn()?'Owner code':'اكتب الكود من جديد';lk.setAttribute('aria-label',lbl);lk.title=lbl;}
 if(lk)lk.onclick=function(){try{localStorage.removeItem('fc_unlock');localStorage.removeItem('fc_owner');localStorage.removeItem('fc_owner_until');localStorage.removeItem('fcw3');localStorage.removeItem('fc_feedtok')}catch(e){}

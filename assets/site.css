@@ -1168,3 +1168,7 @@ html.noio .rv{opacity:1!important;transform:none!important}
 main:has(#list) .wrap{max-width:1220px}
 
 .list>h3{grid-column:1/-1}
+/* v8.1e: uniform card image height across the grid + floating WhatsApp off card content on desktop */
+.card .ph{height:260px!important;aspect-ratio:auto!important}
+.card .ph img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center}
+@media(min-width:1120px){.wfab{display:none!important}}

@@ -418,6 +418,12 @@ window.__feedLoad=function(cb){
   if(Array.isArray(list))list.forEach(function(it){ if(_ENl){ it.n=it.t||it.n; it.o=''; it.s=''; } D.push(it)});
   var _q=window.__feedQ;window.__feedQ=null;try{_q&&_q()}catch(e){};try{cb&&cb()}catch(e){}
  }).catch(function(){window.__feedBusy=0;try{cb&&cb()}catch(e){}});
+ /* supplier additions: oils the owner asked to add (Bell brand page + Jokers gold medals), merged after the feed */
+ fetch('assets/data/supplier-additions.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(add){
+  if(!Array.isArray(add)||!add.length||window.__addDone)return;window.__addDone=1;
+  add.forEach(function(it){if(it&&it.n)D.push(it)});
+  try{window.__uwBuild&&window.__uwBuild()}catch(e){}
+ }).catch(function(){});
 };
 })();
 /* ---- Arabic collation + feed filters ---- */

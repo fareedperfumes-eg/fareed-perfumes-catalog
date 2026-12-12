@@ -1205,3 +1205,37 @@ main:has(#list) .wrap{max-width:1220px}
   .card:hover{transform:none!important}
   .rin{animation:none}
 }
+
+/* v8.3 global interaction system: one motion language for every control, on every page */
+button,.btn,.hbtn,.mr,.so,.chips button,.nic button,.nic a,.fbt,.afc button,.btps,.omwa,.omadd,.qadd,.p2cta button,.p2cta a{
+  transition:transform .16s ease,box-shadow .26s ease,filter .26s ease,background-color .26s ease,color .26s ease
+}
+@media(hover:hover){
+  button:hover,.btn:hover,.hbtn:hover,.so:hover,.chips button:hover,.nic button:hover,.nic a:hover,.fbt:hover,.afc button:hover,.btps:hover,.omwa:hover,.omadd:hover{
+    box-shadow:0 0 0 1px rgba(201,169,106,.5),0 8px 22px rgba(201,169,106,.22);filter:brightness(1.06)
+  }
+}
+button:active,.btn:active,.hbtn:active,.so:active,.chips button:active,.nic button:active,.fbt:active,.afc button:active,.btps:active,.omwa:active,.omadd:active{
+  transform:translateY(1px) scale(.985)
+}
+button:disabled,.btn.dis,.btn[disabled],.mr[disabled]{
+  opacity:.5;filter:grayscale(.3);cursor:not-allowed;box-shadow:none!important;transform:none!important
+}
+button:focus-visible,.btn:focus-visible,a:focus-visible,.so:focus-visible,.chips button:focus-visible{
+  outline:2px solid #E8D5A3;outline-offset:2px
+}
+@media(prefers-reduced-motion:reduce){
+  button,.btn,.hbtn,.mr,.so,.chips button,.nic button,.fbt{transition:none!important}
+  button:active,.btn:active,.hbtn:active,.so:active{transform:none!important}
+}
+
+/* v8.3b mobile touch targets + compact consent bar */
+@media(max-width:760px){
+  button,.btn,.so,.fbt,.chips button,.afc button,.nic button,.nic a,.btps,.omwa,.omadd{min-height:44px}
+  .nic button,.nic a{min-width:44px;height:44px}
+  .chips button{padding:10px 16px}
+  .card .mr{min-height:48px}
+}
+#f3cb{font-size:12.5px;line-height:1.55;padding:10px 12px;max-width:520px}
+#f3cb p{margin:0 0 8px}
+#f3cb button{min-height:38px;font-size:13px}

@@ -1281,3 +1281,5 @@ footer a:hover{color:#E8D5A3}
   footer a[target],#nv .nbrand{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
   footer a[target]{padding:1px}
 }
+/* v8.6c — drawer sub-links join the 44px tap-target rule */
+@media (max-width:900px){#ndraw a{display:flex;align-items:center;min-height:44px}}

@@ -1298,7 +1298,7 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 /* v9.8 — owner overlay controls keep a 44px target */
 #ownlk,#ownx{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 /* v9.9 — lead capture form at the very end of the page */
-.leadsec{background:linear-gradient(180deg,#0d0b06,#141009);border-top:1px solid rgba(201,169,106,.28);padding:34px 16px 44px;text-align:center}
+.leadsec{background:linear-gradient(180deg,#0d0b06,#141009);border-top:1px solid rgba(201,169,106,.28);padding:34px 16px 96px;text-align:center}
 .leadwrap{max-width:520px;margin:0 auto}
 .leadsec h2{font-size:20px;color:#E8D5A3;margin:0 0 6px}
 .leadsub{color:#b9b19a;font-size:13px;margin:0 0 16px}

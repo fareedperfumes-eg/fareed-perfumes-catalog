@@ -1287,3 +1287,7 @@ footer a:hover{color:#E8D5A3}
 @media (max-width:900px){footer a{display:inline-flex;align-items:center;min-height:44px}}
 /* v8.6e — the dark-theme jump-to-bottom button keeps a 44px target (it was shrunk to 38px) */
 html[data-theme="dark"] .sdwn{width:44px;height:44px}
+/* v9.5 — the last controls inside the sheets that were under the 44px target */
+.btpz{width:44px;height:44px}
+.btps,.uxrl{min-height:44px}
+#mx,#kx,#fx,#px,.sheet button[aria-label="إغلاق"]{min-width:44px}

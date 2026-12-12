@@ -1172,3 +1172,9 @@ main:has(#list) .wrap{max-width:1220px}
 .card .ph{height:260px!important;aspect-ratio:auto!important}
 .card .ph img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center}
 @media(min-width:1120px){.wfab{display:none!important}}
+/* v8.1f: header WhatsApp icon; no floating control over card content on desktop */
+.nic a.waic{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,169,106,.4);background:transparent;color:#C9A96A;text-decoration:none}
+.nic a.waic:hover{border-color:rgba(201,169,106,.65);box-shadow:0 0 18px rgba(201,169,106,.18)}
+.nic a.waic svg{width:18px;height:18px;fill:currentColor}
+@media(min-width:1120px){.bfab{display:none!important}}
+@media(max-width:1119px){.nic a.waic{display:none}}

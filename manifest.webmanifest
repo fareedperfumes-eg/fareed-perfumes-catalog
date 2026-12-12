@@ -1,0 +1,19 @@
+{
+  "name": "فريد للعطور",
+  "short_name": "فريد",
+  "description": "كتالوج عطور فريد — عطور شرقية فاخرة وأسعار واضحة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0b06",
+  "theme_color": "#0d0b06",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

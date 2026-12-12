@@ -1257,7 +1257,7 @@ body.f3cb-on{padding-bottom:0}
 /* v8.4 component language: fields, dropdowns, panels, toasts, social, footer, steps — one motion system */
 input,select,textarea{transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
 input:hover,select:hover,textarea:hover{border-color:rgba(201,169,106,.45)}
-input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:rgba(201,169,106,.8)!important;box-shadow:0 0 0 3px rgba(201,169,106,.18)!important}
+input:focus,select:focus,textarea:focus{border-color:rgba(201,169,106,.8)!important;box-shadow:0 0 0 3px rgba(201,169,106,.18)!important}
 summary{transition:color .2s ease}
 summary:hover,details[open]>summary{color:#E8D5A3}
 .sheet,.bot,.panel,#shv .shv-inner{box-shadow:0 24px 60px rgba(0,0,0,.55)}

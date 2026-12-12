@@ -57,11 +57,25 @@ function kgPrice(){return U.TOILS[pick.oil][1]}
 function dIdx(){return pick.oil>=0?RK[kgPrice()]:undefined}
 function mapped(){return dIdx()!=null}
 function shake(id){var t=document.getElementById(id);if(!t)return;t.classList.add('shake');setTimeout(function(){t.classList.remove('shake')},500)}
-function isWA(){return pick.type==='mokh'||pick.type==='cream'}
+function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
 function mark(){document.getElementById('uws1').classList.toggle('rdy',pick.oil>=0);document.getElementById('uws2').classList.toggle('rdy',!!pick.type);document.getElementById('uws3').classList.toggle('rdy',pick.size!==''||isWA());document.getElementById('uws4').classList.toggle('rdy',ready())}
 function syncBtn(){var ok=pick.oil>=0&&(pick.type==='per'||pick.type==='tola')&&pick.size!=='';addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
 function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){if(f&&o[0].indexOf(f)<0&&!(window.__lang&&window.__lang()==='en'&&String(window.__trOne(o[0])).toLowerCase().indexOf(f.toLowerCase())>=0))return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>'}
+function buildAll(){try{
+  var DD=(typeof D!=='undefined')?D:null; if(!DD||!DD.length)return;
+  if(window.__UWn===DD.length)return;
+  function norm(x){return String(x||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();}
+  var seen={},arr=[];
+  for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
+    if(seen[k]!=null){if(!arr[seen[k]][1]&&kg)arr[seen[k]][1]=kg;continue;}
+    seen[k]=arr.length;arr.push([nm,kg]);}
+  arr.sort(function(a,b){return a[0].localeCompare(b[0],'ar');});
+  U.TOILS=arr; window.__UWn=DD.length; window.__UWALL=arr.length;
+  if(pick.oil>=0&&!arr[pick.oil])pick.oil=-1;
+  drawList((q.value||'').trim());
+}catch(e){}}
+window.__uwBuild=buildAll;
 function drawCard(){if(pick.oil<0){card.hidden=true;return}card.hidden=false;var di=dIdx();cimg.src=(di!=null&&typeof D!=='undefined'&&D[di]&&D[di].im)?D[di].im:'assets/img/b62acaa8dc.webp';cimg.alt=oilName();cnm.textContent=oilName();ckg.textContent='اختر من الأسفل النوع الذي يعجبك'}
 function drawTypes(){[].forEach.call(types.children,function(b){b.classList.toggle('on',pick._card?b.dataset.t==='card':(b.dataset.t===pick.type))})}
 function chip(parent,label,on,fn,delay){var b=document.createElement('button');b.type='button';b.className='uchip'+(on?' on':'');b.textContent=label;b.style.animationDelay=(delay||0)+'ms';b.onclick=fn;parent.appendChild(b);return b}
@@ -99,7 +113,12 @@ else{var hb=document.querySelector('.oadd[data-k="per"]');if(hb)hb.click()}
 var t0=addB.innerHTML;addB.classList.add('done');addB.textContent='✓ تمت الإضافة';setTimeout(function(){addB.classList.remove('done');addB.innerHTML=t0},1200)});
 var uwT=0,uwBusy=0;if(window.MutationObserver){new MutationObserver(function(){if(uwBusy)return;clearTimeout(uwT);uwT=setTimeout(function(){if(window.FPTR){uwBusy=1;try{window.FPTR(document.getElementById('uwiz'))}finally{setTimeout(function(){uwBusy=0},0)}}},30)}).observe(document.getElementById('uwiz'),{childList:true,subtree:true})}
 if(q)q.addEventListener('input',function(){drawList(q.value.trim())});
-drawList('');mark();syncBtn();
+buildAll();drawList('');var _ftry=0,_fiv=setInterval(function(){_ftry++;
+  if(typeof window.__feedLoad==='function'){clearInterval(_fiv);window.__feedLoad(function(){buildAll();});return;}
+  if(_ftry>80)clearInterval(_fiv);
+},250);
+try{mark();syncBtn();}catch(e){}
+setTimeout(buildAll,2600);setTimeout(buildAll,5000);window.addEventListener('load',function(){setTimeout(buildAll,400)});
 })();
 
 /* ---- keep the floating WhatsApp button off the price row ---- */

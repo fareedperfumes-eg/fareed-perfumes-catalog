@@ -109,3 +109,13 @@ if(!t||!f||!('IntersectionObserver' in window))return;
 f.style.transition='opacity .2s ease';
 new IntersectionObserver(function(es){es.forEach(function(e){f.style.opacity=e.isIntersecting?'0':'';f.style.pointerEvents=e.isIntersecting?'none':''})},{threshold:0.12}).observe(t);
 })();
+
+/* v8.1 ux pass: sticky add-bar hides when the price step is on screen; reveal fallback */
+(function(){try{
+  var ad=document.getElementById('uwadd'),pr=document.getElementById('uwpr');
+  if(ad&&pr&&('IntersectionObserver' in window)){
+    new IntersectionObserver(function(es){ad.classList.toggle('uwoff',!!(es[0]&&es[0].isIntersecting));},{threshold:.55}).observe(pr);
+  }
+  if(!('IntersectionObserver' in window)){document.documentElement.classList.add('noio');}
+  setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){e.classList.add('in');});},3000);
+}catch(e){}})();

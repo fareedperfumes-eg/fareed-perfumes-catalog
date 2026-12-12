@@ -1153,3 +1153,14 @@ html[data-theme="dark"] #mdb .om .omadd{color:#E6CC8C!important}
 /* --- 2026-12-12: image box matches the photo, zero empty space (staged) --- */
 .card .ph{aspect-ratio:auto!important;height:auto!important;max-height:none!important;display:flex;align-items:center;justify-content:center;background:#0d0b12}
 .card .ph img{width:100%!important;height:auto!important;object-fit:cover!important;display:block}
+
+/* v8.1 ux pass (approved 2026-12-12) */
+@media(min-width:1120px){.list{grid-template-columns:repeat(4,1fr)}}
+main:has(> #list),main:has(#list){max-width:1220px}
+.card .bd{display:flex;flex-direction:column;flex:1 1 auto}
+.card .mr{margin-top:auto}
+#uwadd{transition:opacity .25s ease,transform .25s ease}
+#uwadd.uwoff{opacity:0!important;pointer-events:none!important;transform:translateY(140%)}
+@media(max-width:560px){.wfab{width:44px!important;height:44px!important;right:10px!important;bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;opacity:.94}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}}
+html.noio .rv{opacity:1!important;transform:none!important}

@@ -15,7 +15,11 @@ function track(kind,slug,meta){
   }catch(e){}
 }
 function stars(n){var f=Math.round(n),s='';for(var k=1;k<=5;k++)s+=k<=f?'★':'☆';return s}
-track('visit',null,{r:document.referrer?1:0});
+/* a visit carries where it came from and which channel code brought it,
+   so the sources counter can tell facebook from instagram from direct */
+function waSrc(){try{return document.referrer?new URL(document.referrer).hostname.replace(/^www\./,'').toLowerCase():''}catch(e){return ''}}
+function waCh(){try{var q=new URLSearchParams(location.search);var c=q.get('ch')||q.get('utm_source')||q.get('ref')||q.get('src')||'';c=String(c).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);if(c.length>=2)return c;return waSrc().replace(/[^a-z0-9_-]/g,'').slice(0,24)}catch(e){return ''}}
+track('visit',null,{r:document.referrer?1:0,src:waSrc(),ch:waCh()});
 
 /* product_view + reviews block in the product modal */
 var _openM9=window.openM;

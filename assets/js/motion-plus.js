@@ -73,3 +73,12 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
   setTimeout(go,1800);
 }catch(e){}})();
+
+/* v8.3d: keep the consent bar in the page flow at the top so it never covers a card */
+(function(){try{
+  var tries=0,iv=setInterval(function(){
+    var b=document.getElementById('f3cb'),mn=document.querySelector('main');
+    if(b&&mn){ if(b.parentElement!==mn){ mn.insertBefore(b,mn.firstChild); } clearInterval(iv); }
+    if(++tries>40)clearInterval(iv);
+  },400);
+}catch(e){}})();

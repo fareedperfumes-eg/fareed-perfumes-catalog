@@ -1297,3 +1297,21 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 /* refresh 20261212-2053 — forces a new stamped URL for every page that embeds the stylesheet */
 /* v9.8 — owner overlay controls keep a 44px target */
 #ownlk,#ownx{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+/* v9.9 — lead capture form at the very end of the page */
+.leadsec{background:linear-gradient(180deg,#0d0b06,#141009);border-top:1px solid rgba(201,169,106,.28);padding:34px 16px 44px;text-align:center}
+.leadwrap{max-width:520px;margin:0 auto}
+.leadsec h2{font-size:20px;color:#E8D5A3;margin:0 0 6px}
+.leadsub{color:#b9b19a;font-size:13px;margin:0 0 16px}
+#leadf{display:flex;flex-direction:column;gap:10px}
+#leadf input{min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid rgba(201,169,106,.45);background:rgba(255,255,255,.04);color:#F4EFE6;font:inherit;font-size:15px}
+#leadf input::placeholder{color:#8d8574}
+#leadf input:focus{outline:2px solid #C9A96A;outline-offset:1px;border-color:#C9A96A}
+#lsub{min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#a67f27,#8a6a1c);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#lsub:disabled{opacity:.6;cursor:default}
+#lmsg{font-size:12.5px;min-height:16px}
+#lmsg.err{color:#f0b7a4}
+.leadok{border:1px solid rgba(201,169,106,.45);border-radius:16px;padding:18px 14px;background:rgba(201,169,106,.07);display:flex;flex-direction:column;gap:6px}
+.leadok b{color:#E8D5A3;font-size:16px}
+.leadok span{color:#cfc7b4;font-size:13px}
+.vsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.leadok{animation:leadIn .35s ease both}@keyframes leadIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}

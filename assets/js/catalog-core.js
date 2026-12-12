@@ -429,7 +429,7 @@ window.__feedLoad=function(cb){
   if(window.__addDone)return;window.__addDone=1;
   var pr=res[0],add=res[1];
   if(pr&&typeof pr==='object')window.__OILP=pr;
-  if(Array.isArray(add))add.forEach(function(it){if(it&&it.n)D.push(it)});
+  if(Array.isArray(add))add.forEach(function(it){if(it&&it.n){it.simple=1;D.push(it)}}); /* supplier oils belong to the calculator picker, never to the catalogue grid */
   try{window.__uwBuild&&window.__uwBuild()}catch(e){}
  });
 };

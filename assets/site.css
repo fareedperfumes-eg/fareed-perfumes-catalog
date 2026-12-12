@@ -1253,3 +1253,24 @@ body.f3cb-on{padding-bottom:0}
 
 /* v8.3f: the chat bubble is hidden on every screen; WhatsApp is the single floating contact */
 .bfab{display:none!important}
+
+/* v8.4 component language: fields, dropdowns, panels, toasts, social, footer, steps — one motion system */
+input,select,textarea{transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
+input:hover,select:hover,textarea:hover{border-color:rgba(201,169,106,.45)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:rgba(201,169,106,.8)!important;box-shadow:0 0 0 3px rgba(201,169,106,.18)!important}
+summary{transition:color .2s ease}
+summary:hover,details[open]>summary{color:#E8D5A3}
+.sheet,.bot,.panel,#shv .shv-inner{box-shadow:0 24px 60px rgba(0,0,0,.55)}
+@keyframes fpanel{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.sheet:not([hidden]),.bot.open{animation:fpanel .28s cubic-bezier(.2,.7,.3,1) both}
+.vtoast,.t2,.toasts{animation:fpanel .3s ease both;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.ostep{transition:box-shadow .25s ease,transform .2s ease}
+.ostep:hover{box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.soc a{transition:transform .2s ease,color .2s ease}
+.soc a:hover{transform:translateY(-3px);color:#E8D5A3}
+footer a{transition:color .2s ease}
+footer a:hover{color:#E8D5A3}
+@media(prefers-reduced-motion:reduce){
+  .sheet:not([hidden]),.bot.open,.vtoast,.t2,.toasts{animation:none!important}
+  .soc a:hover{transform:none}
+}

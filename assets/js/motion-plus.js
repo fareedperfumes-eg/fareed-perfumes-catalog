@@ -23,19 +23,26 @@
     });
   }
 
-  /* price count-up */
+  /* price count-up: always lands on the exact price, even if rAF is throttled */
   function counter(el){
     var target=parseInt((el.textContent||'').replace(/[^\d]/g,''),10);
     if(!target||target>200000)return;
-    var start=null,dur=520;
-    function step(t){if(!start)start=t;var p=Math.min(1,(t-start)/dur);var v=Math.round(target*(1-Math.pow(1-p,3)));el.textContent=String(v);if(p<1)requestAnimationFrame(step);else el.textContent=String(target);}
-    el.textContent='0';requestAnimationFrame(step);
+    if(el.dataset.fcount)return;
+    el.dataset.fcount='1';
+    var t0=Date.now(),dur=420;
+    var iv=setInterval(function(){
+      var p=Math.min(1,(Date.now()-t0)/dur);
+      el.textContent=String(Math.round(target*(1-Math.pow(1-p,3))));
+      if(p>=1){clearInterval(iv);el.textContent=String(target);}
+    },30);
+    setTimeout(function(){clearInterval(iv);el.textContent=String(target);},dur+300);
   }
   function prices(){
     var ps=document.querySelectorAll('.pfrom b,.pr b,.pp2 b');
     if(!('IntersectionObserver' in window))return;
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){counter(e.target);io.unobserve(e.target);}})},{threshold:.6});
     [].forEach.call(ps,function(p){io.observe(p)});
+    setTimeout(function(){[].forEach.call(ps,function(p){if(p.dataset.fcount&&/^\d+$/.test(p.textContent||''))return;});},0);
   }
 
   /* 3D tilt on cards (desktop pointers only) */

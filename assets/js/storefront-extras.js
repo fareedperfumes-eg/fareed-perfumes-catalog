@@ -61,20 +61,40 @@ function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
 function mark(){document.getElementById('uws1').classList.toggle('rdy',pick.oil>=0);document.getElementById('uws2').classList.toggle('rdy',!!pick.type);document.getElementById('uws3').classList.toggle('rdy',pick.size!==''||isWA());document.getElementById('uws4').classList.toggle('rdy',ready())}
 function syncBtn(){var ok=pick.oil>=0&&(pick.type==='per'||pick.type==='tola')&&pick.size!=='';addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
-function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){if(f&&o[0].indexOf(f)<0&&!(window.__lang&&window.__lang()==='en'&&String(window.__trOne(o[0])).toLowerCase().indexOf(f.toLowerCase())>=0))return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>'}
+function drawList(f){list.innerHTML='';var n=0;U.TOILS.forEach(function(o,i){var _al=(U.ALIAS&&U.ALIAS[o[0]])||[];if(f&&o[0].indexOf(f)<0&&!_al.some(function(a){return a.indexOf(f)>=0})&&!(window.__lang&&window.__lang()==='en'&&String(window.__trOne(o[0])).toLowerCase().indexOf(f.toLowerCase())>=0))return;var d=document.createElement('div');d.className='owi'+(i===pick.oil?' on':'');d.textContent=o[0];d.onclick=function(){pick.oil=i;pick._card=0;pick.type='';pick.size='';pick.sub=0;if(oilo){oilo.value=String(i);oilo.dispatchEvent(new Event('change'))}drawList(q.value.trim());drawCard();drawTypes();sizes.innerHTML='';sub.innerHTML='';rev.textContent='...';pr.innerHTML='';syncBtn();mark()};list.appendChild(d);n++});if(!n)list.innerHTML='<div class="owi" style="cursor:default;color:var(--mu)">لا يوجد زيت بهذا الاسم</div>'}
 function buildAll(){try{
   var DD=(typeof D!=='undefined')?D:null; if(!DD||!DD.length)return;
   if(window.__UWn===DD.length)return;
   function norm(x){return String(x||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();}
-  var seen={},arr=[];
+  var rows=[];
   for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
     var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
     if(it.hidden)continue;
     if(!(kg>0)&&!it.keep)continue;
-    if(seen[k]!=null){if(!arr[seen[k]][1]&&kg)arr[seen[k]][1]=kg;continue;}
-    seen[k]=arr.length;arr.push([nm,kg]);}
+    rows.push({nm:nm,kg:kg});}
+  function loose(x){return norm(x).replace(/\u0627/g,'').replace(/\s+/g,'');}
+  function dist(a,b){var m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;var d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++){d[0][j]=j}
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1))}return d[m][n];}
+  var groups={},order=[];
+  rows.forEach(function(r){var k=loose(r.nm);if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
+  var arr=[],AL={};
+  order.forEach(function(k){
+    var g=groups[k];
+    if(g.length===1){arr.push([g[0].nm,g[0].kg]);return}
+    var ok=true,minlen=1e9;
+    g.forEach(function(r){var L=norm(r.nm).length;if(L<minlen)minlen=L});
+    if(minlen<5)ok=false;
+    if(ok){for(var i=0;i<g.length&&ok;i++){for(var j=i+1;j<g.length;j++){if(dist(norm(g[i].nm),norm(g[j].nm))>3){ok=false;break}}}}
+    if(!ok){g.forEach(function(r){arr.push([r.nm,r.kg])});return}
+    var pr=[],cnt={},best=g[0].nm,bestc=-1;
+    g.forEach(function(r){if(r.kg>0)pr.push(r.kg);cnt[r.nm]=(cnt[r.nm]||0)+1});
+    g.forEach(function(r){var c=cnt[r.nm];if(c>bestc||(c===bestc&&r.nm.length<best.length)){best=r.nm;bestc=c}});
+    var avg=pr.length?Math.round(pr.reduce(function(a,b){return a+b},0)/pr.length):0;
+    arr.push([best,avg]);
+    var al=[];g.forEach(function(r){if(r.nm!==best)al.push(r.nm)});if(al.length)AL[best]=al;
+  });
   arr.sort(function(a,b){return a[0].localeCompare(b[0],'ar');});
-  U.TOILS=arr; window.__UWn=DD.length; window.__UWALL=arr.length;
+  U.TOILS=arr; U.ALIAS=AL; window.__UWn=DD.length; window.__UWALL=arr.length;
   if(pick.oil>=0&&!arr[pick.oil])pick.oil=-1;
   drawList((q.value||'').trim());
 }catch(e){}}

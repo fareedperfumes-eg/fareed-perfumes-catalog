@@ -1283,3 +1283,5 @@ footer a:hover{color:#E8D5A3}
 }
 /* v8.6c — drawer sub-links join the 44px tap-target rule */
 @media (max-width:900px){#ndraw a{display:flex;align-items:center;min-height:44px}}
+/* v8.6d — footer navigation links are full tap targets on mobile */
+@media (max-width:900px){footer a{display:inline-flex;align-items:center;min-height:44px}}

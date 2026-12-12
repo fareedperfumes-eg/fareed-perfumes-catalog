@@ -68,6 +68,8 @@ function buildAll(){try{
   function norm(x){return String(x||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();}
   var seen={},arr=[];
   for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
+    var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
+    if(!(kg>0)&&!it.keep)continue;
     if(seen[k]!=null){if(!arr[seen[k]][1]&&kg)arr[seen[k]][1]=kg;continue;}
     seen[k]=arr.length;arr.push([nm,kg]);}
   arr.sort(function(a,b){return a[0].localeCompare(b[0],'ar');});

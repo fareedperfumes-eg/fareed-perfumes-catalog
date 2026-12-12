@@ -419,11 +419,16 @@ window.__feedLoad=function(cb){
   var _q=window.__feedQ;window.__feedQ=null;try{_q&&_q()}catch(e){};try{cb&&cb()}catch(e){}
  }).catch(function(){window.__feedBusy=0;try{cb&&cb()}catch(e){}});
  /* supplier additions: oils the owner asked to add (Bell brand page + Jokers gold medals), merged after the feed */
- fetch('assets/data/supplier-additions.json?v='+(window.__SV||'1'),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(add){
-  if(!Array.isArray(add)||!add.length||window.__addDone)return;window.__addDone=1;
-  add.forEach(function(it){if(it&&it.n)D.push(it)});
+ Promise.all([
+  fetch('assets/data/oil-prices.json?v='+(window.__SV||'1'),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+  fetch('assets/data/supplier-additions.json?v='+(window.__SV||'1'),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+ ]).then(function(res){
+  if(window.__addDone)return;window.__addDone=1;
+  var pr=res[0],add=res[1];
+  if(pr&&typeof pr==='object')window.__OILP=pr;
+  if(Array.isArray(add))add.forEach(function(it){if(it&&it.n)D.push(it)});
   try{window.__uwBuild&&window.__uwBuild()}catch(e){}
- }).catch(function(){});
+ });
 };
 })();
 /* ---- Arabic collation + feed filters ---- */

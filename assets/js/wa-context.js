@@ -16,14 +16,34 @@
       return h;
     } catch (e) { return 'direct'; }
   }
+  /* the "inspired by" line as the visitor sees it, without its label:
+     «مستوحى من: روز فانيليا» -> «روز فانيليا» */
+  function origin(scope) {
+    if (!scope) return '';
+    var el = scope.querySelector('.in');
+    if (!el) return '';
+    var c = el.cloneNode(true);
+    var labs = c.querySelectorAll('i, .lb, span.lb');
+    for (var i = 0; i < labs.length; i++) labs[i].parentNode.removeChild(labs[i]);
+    var t = (c.textContent || '').replace(/^[\s:：\-–]+/, '').replace(/\s+/g, ' ').trim();
+    return t.slice(0, 40);
+  }
   function itemName(from) {
     var card = from && from.closest ? from.closest('.card') : null;
     var nm = card && card.querySelector('.nm, .pn, .cardn, b');
-    if (nm && nm.textContent.trim()) return nm.textContent.trim().slice(0, 60);
+    if (nm && nm.textContent.trim()) {
+      var n = nm.textContent.trim().slice(0, 60);
+      var o = origin(card);
+      return o ? n + ' (' + o + ')' : n;
+    }
     var md = document.getElementById('md');
     if (md && !md.hidden) {
       var t = md.querySelector('.pnm, .nm, h2, h3');
-      if (t && t.textContent.trim()) return t.textContent.trim().slice(0, 60);
+      if (t && t.textContent.trim()) {
+        var m = t.textContent.trim().slice(0, 60);
+        var mo = origin(md);
+        return mo ? m + ' (' + mo + ')' : m;
+      }
     }
     return '';
   }

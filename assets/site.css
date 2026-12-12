@@ -1246,3 +1246,7 @@ body.f3cb-on{padding-bottom:var(--f3cbh,132px)}
 .hrow>*{scroll-snap-align:start}
 #fam .hsub,#gen .hsub{margin:8px 4px 10px;font-size:13.5px;letter-spacing:.02em}
 #fam .hrow,#gen .hrow{gap:10px}
+
+/* v8.3d consent bar lives in the page flow at the top, never overlays content */
+#f3cb{position:static;inset:auto;margin:8px auto 12px;max-width:720px;width:calc(100% - 24px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+body.f3cb-on{padding-bottom:0}

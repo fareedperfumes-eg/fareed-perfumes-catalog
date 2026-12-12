@@ -1164,3 +1164,5 @@ main:has(> #list),main:has(#list){max-width:1220px}
 @media(max-width:560px){.wfab{width:44px!important;height:44px!important;right:10px!important;bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;opacity:.94}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}}
 html.noio .rv{opacity:1!important;transform:none!important}
+
+main:has(#list) .wrap{max-width:1220px}

@@ -1166,3 +1166,5 @@ main:has(> #list),main:has(#list){max-width:1220px}
 html.noio .rv{opacity:1!important;transform:none!important}
 
 main:has(#list) .wrap{max-width:1220px}
+
+.list>h3{grid-column:1/-1}

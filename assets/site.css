@@ -1291,3 +1291,5 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 .btpz{width:44px;height:44px}
 .btps,.uxrl{min-height:44px}
 #mx,#kx,#fx,#px,.sheet button[aria-label="إغلاق"]{min-width:44px}
+/* v9.6 — "show more" under the catalogue grid */
+#lzmore{min-height:44px;margin:18px auto 6px;display:block}

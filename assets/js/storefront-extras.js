@@ -120,10 +120,50 @@ new IntersectionObserver(function(es){es.forEach(function(e){f.style.opacity=e.i
   setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){e.classList.add('in');});},3000);
 }catch(e){}})();
 
-/* v8.1f: WhatsApp entry in the header nav */
+/* v8.1g: draggable floating WhatsApp. Default stays bottom-right; the spot the user drops it in is remembered. */
 (function(){try{
-  var n=document.getElementById('nic'); if(!n||n.querySelector('.waic'))return;
-  var a=document.createElement('a'); a.className='waic'; a.href='https://wa.me/201121025926?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D8%AF%20%D9%84%D9%84%D8%B9%D8%B7%D9%88%D8%B1%D8%8C%20%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B9%D8%B7%D9%88%D8%B1'; a.target='_blank'; a.rel='noopener'; a.setAttribute('aria-label','اسأل على واتساب'); a.title='اسأل على واتساب';
-  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.6.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.1 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1c1.7.7 2.3.8 3.1.7a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>';
-  n.appendChild(a);
+  var a=document.getElementById('wfab'); if(!a)return;
+  var KEY='fp_wa_pos', moved=false, dragged=false, sx=0, sy=0, ox=0, oy=0, id=null;
+  function clamp(n,lo,hi){return Math.max(lo,Math.min(hi,n));}
+  function place(x,y){
+    var w=a.offsetWidth||46,h=a.offsetHeight||46;
+    x=clamp(x,6,innerWidth-w-6); y=clamp(y,6,innerHeight-h-6);
+    a.classList.add('moved'); a.style.left=x+'px'; a.style.top=y+'px';
+    return {x:x,y:y};
+  }
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&typeof s.x==='number'&&typeof s.y==='number'){moved=true;place(s.x,s.y);}
+  }catch(e){}
+  a.addEventListener('pointerdown',function(e){
+    if(e.button&&e.button!==0)return;
+    var r=a.getBoundingClientRect(); sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; dragged=false; id=e.pointerId;
+    try{a.setPointerCapture(id);}catch(_){}
+    a.classList.add('dragging');
+  });
+  a.addEventListener('pointermove',function(e){
+    if(!a.classList.contains('dragging'))return;
+    var dx=e.clientX-sx, dy=e.clientY-sy;
+    if(!dragged&&Math.abs(dx)+Math.abs(dy)>6){dragged=true;}
+    if(dragged){ e.preventDefault(); place(ox+dx,oy+dy); }
+  });
+  function end(e){
+    if(!a.classList.contains('dragging'))return;
+    a.classList.remove('dragging');
+    try{a.releasePointerCapture(id);}catch(_){}
+    if(dragged){
+      var r=a.getBoundingClientRect();
+      moved=true;
+      try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}));}catch(_){}
+      a.dataset.dragged='1';
+      setTimeout(function(){delete a.dataset.dragged;},400);
+    }
+  }
+  a.addEventListener('pointerup',end); a.addEventListener('pointercancel',end);
+  a.addEventListener('click',function(e){
+    if(dragged||a.dataset.dragged){e.preventDefault();e.stopPropagation();dragged=false;return;}
+  },true);
+  addEventListener('resize',function(){
+    if(!a.classList.contains('moved'))return;
+    var r=a.getBoundingClientRect(); place(r.left,r.top);
+  });
 }catch(e){}})();

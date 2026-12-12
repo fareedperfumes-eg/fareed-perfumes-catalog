@@ -70,14 +70,14 @@ if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){return s[0]!=='k20
 else if(pick.type==='tola'){U.TBOT.forEach(function(b,j){chip(sizes,b[0],pick.size===(''+j),function(){pick.size=''+j;if(obot){obot.value=''+j;obot.dispatchEvent(new Event('change'))}drawSizes();buildSub();drawRev();mark()},(i++)*45)})}}
 function drivePerSelects(){if(!mapped()||!opsz)return;oper.value=String(dIdx());opsz.value=pick.size;oper.dispatchEvent(new Event('change'));opsz.dispatchEvent(new Event('change'))}
 function buildSub(){sub.innerHTML='';if(pick.type!=='per'||pick.size==='')return;
-if(pick.size==='t35'||pick.size==='t5'){subRow([['0','فيال عادي (غطا أسود)'],['1','فيال مضلع فاخر']],mapped()?ottier:null)}
-else if(pick.size==='10'){if(mapped())subRow([['0','فيال عادي (غطا أسود)'],['1','فيال مضلع فاخر']],ottier);else subRow([['1','فيال مضلع فاخر']],null)}
+if(pick.size==='t35'||pick.size==='t5'){subRow([['0','تستر عادي (غطا أسود)'],['1','تستر مضلع فاخر']],mapped()?ottier:null)}
+else if(pick.size==='10'){if(mapped())subRow([['0','تستر عادي (غطا أسود)'],['1','تستر مضلع فاخر']],ottier);else subRow([['1','تستر مضلع فاخر']],null)}
 else if(pick.size==='s20'){subRow([['0','دهبي'],['1','فضي'],['2','أحمر'],['3','موف']],mapped()?oclr:null,mapped())}
 else if(pick.size==='30'||pick.size==='50'||pick.size==='100'){subRow([['0','زجاجة شفافة'],['1','فخمة + علبة']],otier)}}
 function subRow(opts,sel,isIdx){opts.forEach(function(o,k){chip(sub,o[1],(''+pick.sub)===o[0],function(){pick.sub=+o[0];if(sel){if(isIdx)sel.selectedIndex=+o[0];else sel.value=o[0];sel.dispatchEvent(new Event('change'))}[].forEach.call(sub.children,function(x){x.classList.toggle('on',x.textContent===o[1])});drawRev()},k*45)})}
 function localPer(){var kg=kgPrice(),z=pick.size,f=pick.sub;
-if(z==='t35'||z==='t5'){var ml=z==='t35'?3.5:5;return{p:U.tsP(ml,kg,f),t:'تستر '+ml+' مل ('+(f?'فيال مضلع فاخر':'غطاء أسود')+')',img:'assets/img/b62acaa8dc.webp'}}
-if(z==='10'){return{p:U.tsP10f(kg),t:'تستر 10 مل (فيال فاخر مربع)',img:'assets/img/b62acaa8dc.webp'}}
+if(z==='t35'||z==='t5'){var ml=z==='t35'?3.5:5;return{p:U.tsP(ml,kg,f),t:'تستر '+ml+' مل ('+(f?'تستر مضلع فاخر':'غطاء أسود')+')',img:'assets/img/b62acaa8dc.webp'}}
+if(z==='10'){return{p:U.tsP10f(kg),t:'تستر 10 مل (تستر فاخر مربع)',img:'assets/img/b62acaa8dc.webp'}}
 if(z==='k20'){return{p:U.kP(kg),t:'كارت فريد 20 مل',img:'assets/img/b6ed910014.webp'}}
 if(z==='s20'){return{p:U.sP(kg),t:'بخ 20 مل · لون '+CLR[f],img:'assets/img/b6a8afca78.webp'}}
 return null}
@@ -100,4 +100,12 @@ var t0=addB.innerHTML;addB.classList.add('done');addB.textContent='✓ تمت ا
 var uwT=0,uwBusy=0;if(window.MutationObserver){new MutationObserver(function(){if(uwBusy)return;clearTimeout(uwT);uwT=setTimeout(function(){if(window.FPTR){uwBusy=1;try{window.FPTR(document.getElementById('uwiz'))}finally{setTimeout(function(){uwBusy=0},0)}}},30)}).observe(document.getElementById('uwiz'),{childList:true,subtree:true})}
 if(q)q.addEventListener('input',function(){drawList(q.value.trim())});
 drawList('');mark();syncBtn();
+})();
+
+/* ---- keep the floating WhatsApp button off the price row ---- */
+(function(){
+var t=document.getElementById('uws4'),f=document.getElementById('wfab');
+if(!t||!f||!('IntersectionObserver' in window))return;
+f.style.transition='opacity .2s ease';
+new IntersectionObserver(function(es){es.forEach(function(e){f.style.opacity=e.isIntersecting?'0':'';f.style.pointerEvents=e.isIntersecting?'none':''})},{threshold:0.12}).observe(t);
 })();

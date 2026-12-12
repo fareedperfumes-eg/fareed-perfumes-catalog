@@ -1,15 +1,23 @@
 (function(){
 var AR=/[\u0600-\u06FF\u0750-\u077F]/;var found={};
+/* product names are data, not UI copy: a string made only of known oil names (+ punctuation) is allowed */
+function productOnly(t){
+  var s=String(t||'');if(!AR.test(s))return true;
+  try{var L=(window.UD&&window.UD.TOILS)||[];for(var i=0;i<L.length;i++){var n=L[i][0];if(n&&s.indexOf(n)>=0){s=s.split(n).join(' ')}}
+  }catch(e){}
+  s=s.replace(/[\s\u00b7\u2013\u2014\u00d7,.:;\-\/()\[\]0-9\u0660-\u0669]/g,'');
+  return !AR.test(s);
+}
 function scan(tag){
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);var n;
   while(n=w.nextNode()){var p=n.parentNode;if(!p)continue;var nm=p.nodeName;if(nm==='SCRIPT'||nm==='STYLE'||nm==='NOSCRIPT'||nm==='TEMPLATE')continue;
     if(p.closest&&p.closest('noscript,[data-ar-ok]'))continue;
-    var t=n.nodeValue;if(AR.test(t)&&t.trim()!=='ع'){var cs=getComputedStyle(p);var hid=false;for(var e=p;e&&e.nodeType===1;e=e.parentNode){var c=getComputedStyle(e);if(c.display==='none'||e.hidden){hid=true;break}}
+    var t=n.nodeValue;if(AR.test(t)&&t.trim()!=='ع'&&!productOnly(t)){var cs=getComputedStyle(p);var hid=false;for(var e=p;e&&e.nodeType===1;e=e.parentNode){var c=getComputedStyle(e);if(c.display==='none'||e.hidden){hid=true;break}}
       if(!hid)found[tag+'|text|'+t.trim().slice(0,80)]=1}}
-  document.querySelectorAll('[placeholder],[aria-label],[title],[alt],option,input[type=button],input[type=submit]').forEach(function(e){
-    ['placeholder','aria-label','title','alt'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v&&AR.test(v))found[tag+'|'+a+'|'+v.slice(0,80)]=1})})
+  document.querySelectorAll('[placeholder],[aria-label],[title],[alt],option,input[type=button],input[type=submit]').forEach(function(e){if(e.closest&&e.closest('[data-ar-ok]'))return;
+    ['placeholder','aria-label','title','alt'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v&&AR.test(v)&&!productOnly(v))found[tag+'|'+a+'|'+v.slice(0,80)]=1})})
 }
-function force(){document.querySelectorAll('#uwlist *,#uwcard *').forEach(function(e){if(e.children.length===0&&AR.test(e.textContent))found['force|oil|'+e.textContent.trim().slice(0,60)]=1})}
+function force(){document.querySelectorAll('#uwlist *,#uwcard *').forEach(function(e){if(e.closest&&e.closest('[data-ar-ok]'))return;if(e.children.length===0&&AR.test(e.textContent)&&!productOnly(e.textContent))found['force|oil|'+e.textContent.trim().slice(0,60)]=1})}
 function step(f,tag,wait){try{f()}catch(e){found[tag+'|err|'+e.message]=1}return new Promise(function(r){setTimeout(function(){try{scan(tag);force()}catch(e){}r()},wait||700)})}
 setTimeout(function(){
  step(function(){},'home',500)

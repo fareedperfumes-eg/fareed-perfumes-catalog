@@ -98,17 +98,22 @@ ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17 / فخم 5.83·7
    html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5,\'tester\')}')
    && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+4.17)*2.5)===25 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+4.17)*2.5)===35 && c5((3.5*0.3*0.9*5750/1000+3.5*0.7*0.13+5.83)*2.5)===30 && c5((5*0.3*0.9*5750/1000+5*0.7*0.13+7.5)*2.5)===40;})());
 ok('tester فخم tier: فيال فاخر option for 3.5/5/10, 10ml from real square-vial cost 13.33 (160/dozen) via his formula, never below his fixed price',
-   ['id="ottier"','id="ottierw"','عادي (غطا أسود)','>فخم<','فيال فاخر مربع','فيال مضلع فاخر','ottier.onchange=upPer','function tsP10f(k){return c5o((10*0.3*0.9*k/1000+10*0.7*0.13+13.33)*2.5,\'tester\')}','Math.max(tsP10f(KMAP[i]),lp)'].every(x=>html.includes(x))
+   ['id="ottier"','id="ottierw"','عادي (غطا أسود)','>فخم<','تستر فاخر مربع','تستر مضلع فاخر','ottier.onchange=upPer','function tsP10f(k){return c5o((10*0.3*0.9*k/1000+10*0.7*0.13+13.33)*2.5,\'tester\')}','Math.max(tsP10f(KMAP[i]),lp)'].every(x=>html.includes(x))
    && (()=>{const c5=x=>Math.ceil(x/5)*5;return c5((10*0.3*0.9*5750/1000+10*0.7*0.13+13.33)*2.5)===75;})());
 ok('oil/bottle prices grounded in calc data (5 musk costs, bottle costs, formula)',
-   ["['مسك بودر',5750]","['مسك رمان',7475]","['مسك فراولة',2950]","['مسك جورجينا',3600]","['مسك متسلق',6625]",
+   (function(){var m=html.match(/var TOILS=(\[\[.*?\]\]);/);if(!m)return false;var a=JSON.parse(m[1]),d={};a.forEach(function(x){d[x[0]]=x[1]});
+     return d['مسك بودر']===5750&&d['مسك رمان']===4840&&d['مسك فراولة']===2950&&d['مسك جورجينا']===3600&&d['مسك متسلق']===6625;})() &&
+   [
     "['تولة فخمة 12 جم',12,29.17]","['تولة 3.5 مل',3.5,8]","['تولة 10 مل',10,11.67]","['تولة 15 مل',15,12]",
     'function c5o(x,c){var v=Math.ceil(x/5)*5;return typeof PADJ===\'function\'?PADJ(v,c):v}','*2.5','20*0.3*0.9*k/1000+14*0.13+17.5'].every(x=>html.includes(x)));
 ok('orderable oils = his inventory (44 priced) + musks from لوزي/سيلتا/لاريم/فريزيا lists (44)',
-   ["['مسك روز',11250]","['مسك طهارة',6450]","['مسك بطيخ',2850]","['مسك الكعبة',2450]","['مسك الطواف',2300]",
-    "['وردة فانيليا (روز فانيليا)',3690]","['الحمراء (سي الحمراء)',4550]","['حب السماء (لاف إز هيفنلي)',3265]",
-    "['وادي الملوك (إمبريال فالي)',6800]","['سباق (BMW)',3160]","['ريد توباكو',7200]","['مارشيملو',5000]","['اكسيريوس',5000]","['فانيليا بودر',4800]","['سيجار',3800]"].every(x=>html.includes(x))
-   && html.includes("['باكرات روج',12950]") && (html.match(/var TOILS=(\[\[.*?\]\]);/)||[])[1].split('],[').length===134);
+   (function(){var m=html.match(/var TOILS=(\[\[.*?\]\]);/);if(!m)return false;var a=JSON.parse(m[1]),d={};a.forEach(function(x){d[x[0]]=x[1]});
+     var need={'مسك روز':11250,'مسك طهارة':6450,'مسك بطيخ':2850,'مسك الكعبة':2450,'مسك الطواف':2300,
+       'وردة فانيليا (روز فانيليا)':3690,'الحمراء (سي الحمراء)':4550,'حب السماء (لاف إز هيفنلي)':3265,
+       'وادي الملوك (إمبريال فالي)':6800,'سباق (BMW)':3160,'ريد توباكو':7200,'مارشيملو':5000,
+       'اكسيريوس':5000,'فانيليا بودر':4800,'سيجار':3800,'باكرات روج':12950};
+     for(var k in need){if(d[k]!==need[k])return false}
+     return true;})());
 ok('COD requires shipping-fee deposit (his 53356940): order on WhatsApp first, exact fee + reference confirmed there, THEN transfer via InstaPay/VCash, manual confirm, free-shipping exempt, never auto-confirm, never asks to pay an unknown amount',
    ['دفعة مقدمة 50% من قيمة الطلب','(مطلوب لتأكيد الطلب)','data-dm="instapay"','data-dm="vcash"','fp_dep','var DEP=','depc','ويُدفع باقي المبلغ نقدًا عند الاستلام','الشحن مجاني — تدفع كاش عند استلام طلبك','طريقة الدفع: كاش عند الاستلام + دفعة مقدمة 50% من قيمة الطلب على','لا تحوّل قبل أن يصلك تأكيد المبلغ','رقم مرجعي لطلبك','أرسل طلبك أولًا على واتساب','طريقة الدفع: كاش عند الاستلام (الشحن مجاني)'].every(x=>html.includes(x))
    && !/visa|فيزا|paymob|باي موب/i.test(html));

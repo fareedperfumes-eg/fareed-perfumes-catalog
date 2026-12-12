@@ -47,9 +47,10 @@
     if (!p) { say(ERR.bad_phone, 'err'); ph.focus(); return; }
     if (!cn.checked) { say(ERR.consent_required, 'err'); cn.focus(); return; }
     var name = (nm.value || '').trim().slice(0, 60);
-    /* the API requires a name of 2-60 characters, but Fareed wants the field
-       optional on the page, so an empty one is stored as "not stated" */
-    var payload = { name: name || 'غير مذكور', phone: p, ch: chCode(), page: location.pathname, src: srcHost(), consent: true };
+    /* the name stays optional on the page and in the API: send it only when the
+       visitor typed one, otherwise the lead is stored without a name */
+    var payload = { phone: p, ch: chCode(), page: location.pathname, src: srcHost(), consent: true };
+    if (name) payload.name = name;
     var ep = window.__LEAD_ENDPOINT || EP;
     btn.disabled = true;
     fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })

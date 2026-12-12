@@ -1311,10 +1311,10 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 #lmsg{font-size:12.5px;min-height:16px}
 #lmsg.err{color:#f0b7a4}
 .leadchk{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px;cursor:pointer;text-align:start}
-.leadchk input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.5px solid rgba(201,169,106,.65);border-radius:6px;background:rgba(255,255,255,.04);position:relative;cursor:pointer}
-.leadchk input:checked{background:linear-gradient(180deg,#a67f27,#8a6a1c);border-color:#C9A96A}
-.leadchk input:checked::after{content:"";position:absolute;inset:0;background:no-repeat center/14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.2 5.2L20 6.5'/%3E%3C/svg%3E")}
-.leadchk input:focus-visible{outline:2px solid #C9A96A;outline-offset:2px}
+#leadf .leadchk input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;min-height:22px;margin:0;padding:0;border:1.5px solid rgba(201,169,106,.65);border-radius:6px;background:rgba(255,255,255,.04);position:relative;cursor:pointer}
+#leadf .leadchk input[type=checkbox]:checked{background:linear-gradient(180deg,#a67f27,#8a6a1c);border-color:#C9A96A}
+#leadf .leadchk input[type=checkbox]:checked::after{content:"";position:absolute;inset:0;background:no-repeat center/14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.2 5.2L20 6.5'/%3E%3C/svg%3E")}
+.leadchk input[type=checkbox]:focus-visible{outline:2px solid #C9A96A;outline-offset:2px}
 .leadchk span{font-size:13px;color:#cfc7b4;line-height:1.5}
 .leadnote{margin:0;font-size:12px;color:#8d8574}
 .leadok{border:1px solid rgba(201,169,106,.45);border-radius:16px;padding:18px 14px;background:rgba(201,169,106,.07);display:flex;flex-direction:column;gap:6px}

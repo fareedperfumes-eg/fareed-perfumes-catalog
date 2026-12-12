@@ -80,8 +80,21 @@ var idx=D.map(function(_,i){return i}).filter(function(i){var it=D[i];return(cur
 &&(!window.__fpr2||(function(){var lp=lo(it.p['30'][0]),v=window.__fpr2;return v=='p1'?lp<150:v=='p2'?(lp>=150&&lp<=250):v=='p3'?(lp>250&&lp<=400):lp>400})())});
 if(sortv=='n')idx.sort(function(a,b){var x=arKey(D[a].n),y=arKey(D[b].n);return x<y?-1:x>y?1:0});else if(sortv!='d')idx.sort(function(a,b){var x=lo(D[a].p['30'][0]),y=lo(D[b].p['30'][0]);return sortv=='a'?x-y:y-x});
 if(ffv=='r')idx.sort(function(a,b){return RV.indexOf(a)-RV.indexOf(b)});
-var _tot=idx.length,_lazy=(cur=='all'&&!q&&!fse&&!fpr&&!ffa&&!ffv&&sortv=='d'),_rest=0;if(_lazy){var _c={},_pg=window.__pg||1;idx=idx.filter(function(i){var sm=!!D[i].simple,g=sm?'feed':'cur:'+D[i].g;_c[g]=(_c[g]||0)+1;var lim=sm?60*_pg:2*_pg;return _c[g]<=lim});_rest=_tot-idx.length}
-idx.forEach(function(i){var it=D[i];n++;
+var _tot=idx.length,_grp=(cur=='all'&&!q&&!fse&&!fpr&&!ffa&&!ffv&&sortv=='d'&&!window.__fco&&!window.__fsh&&!window.__fle&&!window.__fpr2),_rest=0,_groups=null;
+if(_grp){
+  var _en=(function(){try{return localStorage.getItem('fp_lang')==='en'}catch(e){return false}})();
+  var _cur=idx.filter(function(i){return !D[i].simple}),_feed=idx.filter(function(i){return !!D[i].simple});
+  var _W=_cur.filter(function(i){var it=D[i];return it.f=='oud'||it.f=='amber'});
+  var _F=_cur.filter(function(i){return D[i].g=='w'&&_W.indexOf(i)<0});
+  var _M=_cur.filter(function(i){return D[i].g=='m'&&_W.indexOf(i)<0});
+  var _O=_cur.filter(function(i){return _W.indexOf(i)<0&&_F.indexOf(i)<0&&_M.indexOf(i)<0});
+  var _restAll=_O.concat(_feed),_lim=((window.__pg||0)>0)?_restAll.length:0;
+  _rest=_restAll.length-_lim;
+  _groups=[[_en?'Winter picks':'الشتوي الترندي',_W],[_en?'Women':'حريمي',_F],[_en?'Men':'رجالي',_M]];
+  if(_lim>0)_groups.push([_en?'More perfumes':'باقي العطور',_restAll.slice(0,_lim)]);
+  idx=_W.concat(_F,_M,_restAll.slice(0,_lim));
+}
+(_groups||[[null,idx]]).forEach(function(_gp){if(_gp[0]){var _hd=document.createElement('h3');_hd.style.cssText='margin:20px 16px 6px;font-size:15px;color:#c8a24a;font-weight:700';_hd.textContent=_gp[0];L.appendChild(_hd)}_gp[1].forEach(function(i){var it=D[i];n++;
 var c=document.createElement('div');c.className='card rv';c.style.transitionDelay=Math.min(n,6)*40+'ms';
 if(it.simple){
 var _en=(function(){try{if(localStorage.getItem('fp_lang')==='en')return true}catch(e){};return (typeof isENm==='function'&&isENm())?true:false})();
@@ -111,8 +124,8 @@ function upd(f){var s=st[i];[].forEach.call(rs.children,function(b){b.className=
 ['30','50','100'].forEach(function(v){var b=document.createElement('button');b.dataset.v=v;b.textContent=(SZL[v]||v)+' مل';b.onclick=function(){st[i].s=v;upd(1)};rs.appendChild(b)});
 [['زجاجة شفافة',0],['زجاجة فخمة + علبة',1]].forEach(function(a){var b=document.createElement('button');b.dataset.v=a[1];b.innerHTML=(DF[a[1]]?'<img class="tbi" src="'+DF[a[1]]+'" alt="">':'')+'<span>'+a[0]+'</span>';b.onclick=function(){st[i].t=a[1];upd(1)};rt.appendChild(b)});
 c.querySelector('.add').onclick=function(){var s=st[i];addC(i,s.s,s.t);var b=this;b.classList.add('done');b.textContent='✓ تمت الإضافة';setTimeout(function(){b.classList.remove('done');b.innerHTML=CI+' أضف للسلة'},1200)};
-c.querySelector('.go2').onclick=function(){var s=st[i];addC(i,s.s,s.t);openCk()};upd();L.appendChild(c);io.observe(c)});
-document.getElementById('cnt').textContent=(_lazy?_tot:n)+' عطر';var _mb=document.getElementById('lzmore');if(_mb)_mb.remove();if(_rest>0){_mb=document.createElement('button');_mb.id='lzmore';_mb.className='btn';_mb.type='button';_mb.textContent='عرض المزيد ('+_rest+')';_mb.onclick=function(){var y=scrollY;window.__pg=(window.__pg||1)+1;render();scrollTo(0,y)};L.parentNode.insertBefore(_mb,L.nextSibling)}document.getElementById('fsh').hidden=!(ffv=='1'&&FV.length);
+c.querySelector('.go2').onclick=function(){var s=st[i];addC(i,s.s,s.t);openCk()};upd();L.appendChild(c);io.observe(c)});});
+document.getElementById('cnt').textContent=(_grp?_tot:n)+' عطر';var _mb=document.getElementById('lzmore');if(_mb)_mb.remove();if(_rest>0||(_grp&&!window.__feedLoaded)){_mb=document.createElement('button');_mb.id='lzmore';_mb.className='btn';_mb.type='button';_mb.textContent=(function(){var e=false;try{e=localStorage.getItem('fp_lang')==='en'}catch(x){};return e?'Show more perfumes':((_grp&&!window.__feedLoaded)?'عرض المزيد من العطور':('عرض المزيد ('+_rest+')'))})();_mb.onclick=function(){var y=scrollY;window.__pg=(window.__pg||0)+1;if(_grp&&!window.__feedLoaded&&window.__feedLoad){window.__feedLoad(function(){render();scrollTo(0,y)})}else{render();scrollTo(0,y)}};L.parentNode.insertBefore(_mb,L.nextSibling)}document.getElementById('fsh').hidden=!(ffv=='1'&&FV.length);
 if(!n){var _ef=(q||cur!='all'||fse||ffa||sortv!='d'||(ffv&&ffv!='r'));L.innerHTML='<div class="empty">'+(ffv=='r'&&!_ef?'لم تفتح أي عطر بعد. اضغط على صورة العطر لترى تفاصيله.':(_ef?'لا توجد نتائج مطابقة. جرّب مسح بعض الفلاتر.<br><button class="btn" id="eclr" type="button">مسح الفلاتر</button>':'لا توجد نتائج. أرسل لنا اسم العطر على واتساب ونوفّره لك.'))+'</div>';var _eb=document.getElementById('eclr');if(_eb)_eb.onclick=function(){document.getElementById('clr').click()}}
 setTimeout(function(){[].forEach.call(L.querySelectorAll('.rv:not(.in)'),function(e){e.classList.add('in')})},1500)}
 /* cart */
@@ -388,16 +401,19 @@ var r=document.createElement('button');r.className='qa';r.style.marginTop='10px'
 /* feed catalog: the five houses' oils, loaded after the page is up */
 (function(){
 if(window.__FEEDCAT)return;window.__FEEDCAT=1;
-function boot(){
+window.__feedLoad=function(cb){
+ if(window.__feedLoaded){try{cb&&cb()}catch(e){}return}
+ if(window.__feedBusy){window.__feedQ=cb;return}
+ window.__feedBusy=1;
  fetch('assets/data/feed-catalog.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(list){
+  window.__feedBusy=0;window.__feedLoaded=1;
   if(!Array.isArray(list)||!list.length)return;
   var _ENl=(function(){try{return localStorage.getItem('fp_lang')==='en'}catch(e){return false}})();
   if(_ENl)return; /* the feed catalog has Arabic names only; English storefront keeps the curated list */
-  list.forEach(function(it){ if(_ENl){ it.n=it.t||it.n; it.o=''; it.s=''; } D.push(it)});
-  try{render()}catch(e){}
- }).catch(function(){});
-}
-if(document.readyState==='complete')setTimeout(boot,300);else window.addEventListener('load',function(){setTimeout(boot,300)});
+  if(Array.isArray(list))list.forEach(function(it){ if(_ENl){ it.n=it.t||it.n; it.o=''; it.s=''; } D.push(it)});
+  var _q=window.__feedQ;window.__feedQ=null;try{_q&&_q()}catch(e){};try{cb&&cb()}catch(e){}
+ }).catch(function(){window.__feedBusy=0;try{cb&&cb()}catch(e){}});
+};
 })();
 /* ---- Arabic collation + feed filters ---- */
 var ARORD="ابتثجحخدذرزسشصضطظعغفقكلمنهوي";

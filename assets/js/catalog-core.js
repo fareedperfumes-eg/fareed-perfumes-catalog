@@ -82,10 +82,11 @@ if(sortv=='n')idx.sort(function(a,b){var x=arKey(D[a].n),y=arKey(D[b].n);return 
 if(ffv=='r')idx.sort(function(a,b){return RV.indexOf(a)-RV.indexOf(b)});
 var _tot=idx.length,_grp=(cur=='all'&&!q&&!fse&&!fpr&&!ffa&&!ffv&&sortv=='d'&&!window.__fco&&!window.__fsh&&!window.__fle&&!window.__fpr2),_rest=0,_groups=null;
 var _shown=window.__pg||6;
-if(_grp&&idx.length>_shown){idx=idx.slice(0,_shown);}
 if(_grp){
   var _en=(function(){try{return localStorage.getItem('fp_lang')==='en'}catch(e){return false}})();
   var _cur=idx.filter(function(i){return !D[i].simple}),_feed=idx.filter(function(i){return !!D[i].simple});
+  _tot=_cur.length; /* the grid counts the curated products, never the supplier feed */
+  if(_cur.length>_shown)_cur=_cur.slice(0,_shown);
   var _W=_cur.filter(function(i){var it=D[i];return it.f=='oud'||it.f=='amber'});
   var _S=_cur.filter(function(i){var it=D[i];return (it.f=='fresh'||it.f=='green')&&_W.indexOf(i)<0});
   var _F=_cur.filter(function(i){return D[i].g=='w'&&_W.indexOf(i)<0&&_S.indexOf(i)<0});

@@ -292,7 +292,7 @@ if(hd){
   setTheme(document.documentElement.getAttribute('data-theme') || 'dark');
   var lb = document.createElement('button');
   lb.id = 'langt'; lb.type = 'button';
-  lb.setAttribute('aria-label','Switch language / تغيير اللغة');
+  lb.setAttribute('aria-label',(typeof LANG!=='undefined'&&LANG==='en')?'EN — Switch language':'EN — تغيير اللغة');
   lb.onclick = function(){ setLang(LANG === 'en' ? 'ar' : 'en'); };
   hd.appendChild(lb);
 }

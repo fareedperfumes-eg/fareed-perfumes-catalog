@@ -1295,3 +1295,5 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 #lzmore{min-height:44px;margin:18px auto 6px;display:block}
 
 /* refresh 20261212-2053 — forces a new stamped URL for every page that embeds the stylesheet */
+/* v9.8 — owner overlay controls keep a 44px target */
+#ownlk,#ownx{min-width:44px;display:inline-flex;align-items:center;justify-content:center}

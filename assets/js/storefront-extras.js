@@ -56,8 +56,7 @@ function drawList(f){
     if(sent&&sent.parentNode)sent.parentNode.removeChild(sent);
     wl.appendChild(frag);
     if(at<idx.length){
-      sent=document.createElement('div');sent.className='owi';sent.style.cssText='cursor:default;color:var(--mu);text-align:center;opacity:.6';
-      sent.textContent='…';
+      sent=document.createElement('div');sent.className='owi';sent.style.cssText='height:1px;padding:0;border:0;opacity:0';sent.textContent='';
       wl.appendChild(sent);
       window.__wlObs=new IntersectionObserver(function(es){if(es[0].isIntersecting){window.__wlObs.disconnect();window.__wlObs=null;more()}},{rootMargin:'600px'});
       window.__wlObs.observe(sent);
@@ -123,8 +122,7 @@ function drawList(f){
     if(sent&&sent.parentNode)sent.parentNode.removeChild(sent);
     list.appendChild(frag);
     if(at<idx.length){
-      sent=document.createElement('div');sent.className='owi';sent.style.cssText='cursor:default;color:var(--mu);text-align:center;opacity:.6';
-      sent.textContent='…';
+      sent=document.createElement('div');sent.className='owi';sent.style.cssText='height:1px;padding:0;border:0;opacity:0';sent.textContent='';
       list.appendChild(sent);
       window.__dlObs=new IntersectionObserver(function(es){if(es[0].isIntersecting){window.__dlObs.disconnect();window.__dlObs=null;more()}},{rootMargin:'600px'});
       window.__dlObs.observe(sent);
@@ -143,7 +141,7 @@ function buildAll(){try{
     var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
     if(it.hidden)continue;
     if(!(kg>0)&&!it.keep)continue;
-    rows.push({nm:nm,kg:kg});}
+    rows.push({nm:nm,kg:kg,al:(it.al||[])});}
   function loose(x){return norm(x).replace(/\u0627/g,'').replace(/\s+/g,'');}
   function dist(a,b){var m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;var d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++){d[0][j]=j}
     for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1))}return d[m][n];}
@@ -163,7 +161,7 @@ function buildAll(){try{
     g.forEach(function(r){var c=cnt[r.nm];if(c>bestc||(c===bestc&&r.nm.length<best.length)){best=r.nm;bestc=c}});
     var avg=pr.length?Math.round(pr.reduce(function(a,b){return a+b},0)/pr.length):0;
     arr.push([best,avg]);
-    var al=[];g.forEach(function(r){if(r.nm!==best)al.push(r.nm)});if(al.length)AL[best]=al;
+    var al=[];g.forEach(function(r){if(r.nm!==best)al.push(r.nm);(r.al||[]).forEach(function(x){if(x&&x!==best&&al.indexOf(x)<0)al.push(x)})});if(al.length)AL[best]=al;
   });
   arr.sort(function(a,b){return a[0].localeCompare(b[0],'ar');});
   U.TOILS=arr; U.ALIAS=AL; window.__UWn=DD.length; window.__UWALL=arr.length;

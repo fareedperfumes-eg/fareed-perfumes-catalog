@@ -71,7 +71,9 @@ select.so{padding:7px 8px;border-radius:12px;border:1px solid var(--ln);backgrou
 .nm mark,.nm2 mark,.in mark,.of mark{background:linear-gradient(transparent 60%,rgba(201,169,106,.5) 60%);color:inherit;border-radius:2px;padding:0 1px}
 .owiz{margin-top:12px}
 .ostep{border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.owrev{padding:10px 12px;line-height:1.5}
+.owrev{padding:8px 12px;line-height:1.45;min-height:0}
+#uws4 .owrev{min-height:0;margin:0}
+#uws4 .ostep{padding-bottom:6px}
 .opr{margin-top:6px}
 .opr.empty{display:none}
 /* the oil list inside the picker: its own scroll area, no clipped row, no clipped shadow */

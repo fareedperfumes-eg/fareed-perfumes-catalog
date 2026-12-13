@@ -83,7 +83,7 @@ var oilo=document.getElementById('oilo'),obot=document.getElementById('obot'),op
 var waFn=(typeof wa==='function')?wa:function(t){return'https://wa.me/'+(typeof PH!=='undefined'?PH:'201121025926')+'?text='+encodeURIComponent(t)};
 var RK={};for(var d in U.KMAP){if(!(U.KMAP[d] in RK))RK[U.KMAP[d]]=+d}
 var TL={per:'برفيوم',mokh:'مخمريه للجسم',cream:'كريم للجسم',tola:'زيت خام'};
-var LOCALSZ=['t35','t5','10','k20','s20'];
+var LOCALSZ=['t35','t5','10','s20','50','100','k20'];
 var CLR=['دهبي','فضي','أحمر','موف'];
 var pick={oil:-1,type:'',size:'',sub:0,_card:0,_p:0,_t:'',_img:''};
 function oilName(){return pick.oil>=0?U.TOILS[pick.oil][0]:''}

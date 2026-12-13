@@ -1175,7 +1175,7 @@ html[data-theme="dark"] #mdb .om .omadd{color:#E6CC8C!important}
 .card .ph{position:relative;isolation:isolate}
 .card .ph .phbg{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(22px) saturate(1.15) brightness(.65);transform:scale(1.08);z-index:0;pointer-events:none}
 .card .ph img{position:relative;z-index:1}
-#uws4{padding-bottom:130px}
+#uws4{padding-bottom:14px}
 
 /* --- 2026-12-12: quick-view eye off the badge, stronger card depth (staged) --- */
 .card .qvb{inset-inline-start:auto;inset-inline-end:10px;top:10px;width:32px;height:32px;opacity:.95;box-shadow:0 6px 16px rgba(0,0,0,.45)}

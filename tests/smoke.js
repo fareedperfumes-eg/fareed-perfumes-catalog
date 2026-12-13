@@ -202,7 +202,8 @@ ok('coupon remove has 24px tap target', html.includes('min-width:24px;min-height
 ok('policies sheet exists', html.includes('id="pol"') && html.includes('id="polb"'));
 ok('policies: no returns/exchanges (his exact policy)', html.includes('لا يوجد استبدال ولا استرجاع'));
 ok('policies: payment via WhatsApp only (current reality)', html.includes('يتم الطلب عبر واتساب على الرقم'));
-ok('policies: privacy truthful - data on device only', html.includes('على جهازك فقط'));
+{const privacy=fs.readFileSync(path.join(root,'policies/privacy.html'),'utf8');
+ ok('policies: privacy distinguishes local drafts and submitted leads in both languages',html.includes('نحفظ رقم موبايلك')&&html.includes('we store your mobile number')&&privacy.includes('نحفظ رقم موبايلك')&&privacy.includes('we store your mobile number')&&!privacy.includes('does not collect personal data on any server'));}
 ok('policies: shipping 3 days + fees by governorate', html.includes('3 أيام عمل إن شاء الله') && html.includes('حسب المحافظة'));
 ok('policies: footer links wired to sections', html.includes('data-pol="0"') && html.includes('data-pol="3"') && html.includes('openPol(+a.getAttribute'));
 ok('policies: Esc closes pol sheet', html.includes("['md','ck','fq','pol']"));

@@ -18,8 +18,8 @@ P = [
   'لا يوجد استبدال ولا استرجاع.',
   'يرجى مراجعة طلبك جيدًا قبل التأكيد، وللاستفسار عن أي عطر راسلنا على واتساب قبل الطلب.']),
  ('privacy', 'سياسة الخصوصية', [
-  'لا ينشئ هذا الموقع حسابات، ولا يجمع بيانات شخصية على أي خادم.',
-  'تُحفظ السلة والمفضلة وتفضيلاتك وبيانات الشحن التي تكتبها على جهازك فقط، ويمكنك مسحها من السلة.',
+  'لا ينشئ الموقع حسابات للمتسوقين. إذا وافقت وأرسلت نموذج طلب السعر، نحفظ رقم موبايلك واسمك لو كتبته، وبيانات الصفحة ومصدر الزيارة المتاحة، عشان فريد يتواصل معاك بخصوص السعر.',
+  'تُحفظ السلة والمفضلة وتفضيلاتك ومسودة بيانات الشحن على جهازك، ويمكنك مسحها من السلة. تُشارك بيانات الطلب عند إرساله.',
   'تتم الطلبات عبر واتساب وتخضع لسياسة خصوصية واتساب.',
   'إذا وافقت من اللافتة، نستخدم إحصائيات زيارات مجهولة من Cloudflare Web Analytics دون ملفات تعريف ارتباط ودون تتبع لأي شخص. وإذا رفضت فلا يُحمَّل أي إحصاء خارجي، ويمكنك تغيير رأيك بمسح بيانات الموقع من المتصفح.',
   'الموقع مستضاف على GitHub Pages.'])]
@@ -37,8 +37,8 @@ EN = {
   'There are no exchanges or returns.',
   'Please review your order carefully before confirming. If you have any question about a perfume, message us on WhatsApp before ordering.']),
  'privacy': ('Privacy policy', [
-  'This website does not create accounts and does not collect personal data on any server.',
-  'Your cart, favourites, preferences and the shipping details you type are stored on your device only, and you can clear them from the cart.',
+  'The store does not create shopper accounts. If you consent and submit the price request form, we store your mobile number, your name if provided, and available page and referral details so Fareed can contact you about pricing.',
+  'Your cart, favourites, preferences and draft shipping details are stored on your device and can be cleared from the cart. Order details are shared when you send an order.',
   "Orders are placed on WhatsApp and are subject to WhatsApp's privacy policy.",
   'If you agree in the banner, we use anonymous visit statistics from Cloudflare Web Analytics, with no cookies and no tracking of any person. If you decline, no external statistics are loaded, and you can change your mind by clearing the site data in your browser.',
   'The website is hosted on GitHub Pages.'])}

@@ -94,7 +94,8 @@ function shake(id){var t=document.getElementById(id);if(!t)return;t.classList.ad
 function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
 function mark(){document.getElementById('uws1').classList.toggle('rdy',pick.oil>=0);document.getElementById('uws2').classList.toggle('rdy',!!pick.type);document.getElementById('uws3').classList.toggle('rdy',pick.size!==''||isWA());document.getElementById('uws4').classList.toggle('rdy',ready())}
-function syncBtn(){var ok=pick.oil>=0&&(pick.type==='per'||pick.type==='tola')&&pick.size!=='';addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
+function purchaseReady(){if(pick.oil<0||pick.size===''||isWA())return false;if(pick.type==='tola')return !!U.TBOT[+pick.size]&&U.tP(pick.oil,+pick.size)>0;if(pick.type!=='per')return false;var r=localPer();if(pick._card||!mapped()||!oper||!opsz)return !!r&&Number.isFinite(r.p)&&r.p>0;return !!(prt1&&prt1.textContent.trim())}
+function syncBtn(){var ok=purchaseReady();addB.disabled=!ok;addB.classList.toggle('dis',!ok);addB.style.display=isWA()?'none':''}
 function drawList(f){
   /* 6,314 oils used to go into the DOM in one pass and froze the page. The filter still
      runs over every oil; only the drawing is batched, 80 rows at a time, and the next
@@ -136,8 +137,11 @@ function buildAll(){try{
   var DD=(typeof D!=='undefined')?D:null; if(!DD||!DD.length)return;
   if(window.__UWn===DD.length)return;
   function norm(x){return String(x||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();}
-  var rows=[];
+  var rows=[], confirmed=new Map(), replacements=new Set();
+  function canonical(x){return norm(String(x||'').normalize('NFC')).replace(/[ئ]/g,'ي').toLowerCase()}
+  DD.forEach(function(it){if(it&&it.verifiedMerge){confirmed.set(it.n,it);[it.n].concat(it.al||[]).forEach(function(n){replacements.add(canonical(n))})}});
   for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
+    if(it.verifiedMerge||replacements.has(canonical(nm)))continue;
     var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
     if(it.hidden)continue;
     if(!(kg>0)&&!it.keep)continue;
@@ -148,6 +152,7 @@ function buildAll(){try{
   var groups={},order=[];
   rows.forEach(function(r){var k=loose(r.nm);if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
   var arr=[],AL={};
+  confirmed.forEach(function(it,n){arr.push([n,it.kg]);AL[n]=(it.al||[]).slice()});
   order.forEach(function(k){
     var g=groups[k];
     if(g.length===1){arr.push([g[0].nm,g[0].kg]);return}
@@ -196,11 +201,17 @@ if(pick.type==='per'){var psz=U.PSZ.filter(function(s){return s[0]===pick.size})
 if(mapped()){var di=dIdx();rev.textContent=D[di].n+(D[di].o?' ('+D[di].o+')':'')+' · برفيوم'+(psz?' · '+psz[1]:'');var _pi=(pick.size!==''&&prt1)?prt1.innerHTML:'';if(!_pi.replace(/<[^>]*>/g,'').trim()){var _r=localPer();_pi=_r?('السعر: <b>'+_r.p+' ج</b>'):'';pick._p=_r?_r.p:0;pick._t=_r?_r.t:'';pick._img=_r?_r.img:''}pr.innerHTML=_pi;pr.classList.toggle('empty',!_pi.replace(/<[^>]*>/g,'').trim())}
 else{var r=localPer();rev.textContent=oilName()+' · برفيوم'+(r?' · '+r.t:'');pr.innerHTML=r?'السعر: <b>'+r.p+' ج</b>':'';pr.classList.toggle('empty',!r);pick._p=r?r.p:0;pick._t=r?r.t:'';pick._img=r?r.img:''}}
 else{var j=+pick.size;rev.textContent=oilName()+' · زيت خام · '+U.TBOT[j][0];pr.innerHTML=prt2?prt2.innerHTML:''}
+if(pick.type==='per'&&pick.size!==''&&!purchaseReady()){
+  rev.textContent=oilName()+' · '+TL.per+(psz?' · '+psz[1]:'');
+  var note=document.createElement('span'); note.className='uw-price-note';
+  note.textContent=window.__lang&&window.__lang()==='en'?'This size is not available to order yet.':'الحجم ده مش متاح للطلب دلوقتي.';
+  rev.appendChild(note);
+}
 syncBtn()}
 [].forEach.call(types.children,function(b){b.onclick=function(){if(pick.oil<0){shake('uws1');return}pick._card=0;pick.type=b.dataset.t;pick.size='';pick.sub=0;if(pick.type==='card'){pick._card=1;pick.type='per';pick.size='k20'}drawTypes();sizes.innerHTML='';sub.innerHTML='';if(pick._card){chip(sizes,'كارت فريد 20 مل',true,function(){},0)}else if(pick.type==='per'||pick.type==='tola')drawSizes();drawRev();mark()}});
-addB.addEventListener('click',function(ev){if(!(pick.oil>=0&&pick.size!==''&&(pick.type==='per'||pick.type==='tola'))){ev.preventDefault();shake(pick.oil<0?'uws1':(!pick.type?'uws2':'uws3'));return}
+addB.addEventListener('click',function(ev){if(!purchaseReady()){ev.preventDefault();shake(pick.oil<0?'uws1':(!pick.type?'uws2':'uws3'));return}
 if(pick._card){U.addCm(oilName()+' · '+pick._t,pick._img,pick._p)}
-else if(pick.type==='per'&&!mapped()){U.addCm(oilName()+' · برفيوم · '+pick._t,pick._img,pick._p)}
+else if(pick.type==='per'&&(!mapped()||!oper||!opsz)){var r=localPer();U.addCm(oilName()+' · برفيوم · '+r.t,r.img,r.p)}
 else if(pick.type==='tola'){U.addCm(oilName()+' · '+U.TBOT[+pick.size][0],'assets/img/b62acaa8dc.webp',U.tP(pick.oil,+pick.size))}
 else{var hb=document.querySelector('.oadd[data-k="per"]');if(hb)hb.click()}
 var t0=addB.innerHTML;addB.classList.add('done');addB.textContent='✓ تمت الإضافة';setTimeout(function(){addB.classList.remove('done');addB.innerHTML=t0},1200)});

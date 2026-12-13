@@ -70,7 +70,10 @@ select.so{padding:7px 8px;border-radius:12px;border:1px solid var(--ln);backgrou
 .empty .btn{margin-top:12px}
 .nm mark,.nm2 mark,.in mark,.of mark{background:linear-gradient(transparent 60%,rgba(201,169,106,.5) 60%);color:inherit;border-radius:2px;padding:0 1px}
 .owiz{margin-top:12px}
-.ostep{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.ostep{border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.owrev{padding:10px 12px;line-height:1.5}
+.opr{margin-top:6px}
+.opr.empty{display:none}
 /* the oil list inside the picker: its own scroll area, no clipped row, no clipped shadow */
 .ostep{overflow:visible}
 #uwlist{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding-bottom:10px;-webkit-overflow-scrolling:touch}

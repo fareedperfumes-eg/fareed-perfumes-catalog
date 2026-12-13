@@ -92,7 +92,7 @@ ok('order panes: برفيوم (fragrance->size->tier) + زيت خام (oil->tola
    ['id="oper"','id="opsz"','id="otier"','id="oclr"','id="oilo"','id="obot"','id="prt1"','id="prt2"'].every(x=>html.includes(x))
    && (html.match(/class="btn oadd"/g)||[]).length===2 && html.includes('var TOILS=') && html.includes('var TBOT=') && html.includes('var KMAP='));
 ok('unified perfume size list (tester + bottles, white-pen 20ml card removed by owner) with K-gated 20ml options',
-   html.includes('var PSZ=') && ["['t35','تستر 3.5 مل']","['t5','تستر 5 مل']","['10','تستر 10 مل']","['s20','بخ 20 مل']","['30','30 مل']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
+   html.includes('var PSZ=') && ["['t35','3.5 مل تستر']","['t5','5 مل تستر']","['10','10 مل تستر']","['s20','20 مل بخاخ']","['50','55 مل']","['100','110 مل']"].every(x=>html.includes(x))
    && html.includes("if((z[0]=='k20'||z[0]=='s20'||z[0]=='t35'||z[0]=='t5')&&!k)return"));
 ok('tester 3.5/5 priced from calc v7 glass costs (عادي 4.17 / فخم 5.83·7.5) + oil at concentration, K-gated',
    html.includes('function tsP(z,k,f){var v=f?(z==5?7.5:5.83):4.17;return c5o((z*0.3*0.9*k/1000+z*0.7*0.13+v)*2.5,\'tester\')}')

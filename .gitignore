@@ -5,7 +5,6 @@ node_modules/
 .env.*
 !.env.example
 tmp/
-node_modules/
 worker/.wrangler/
 
 # python bytecode from the generator scripts

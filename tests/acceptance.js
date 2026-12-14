@@ -53,6 +53,8 @@ const block=[
   grab(/var SHP=\{[^}]*\}/,html)||''
 ].join('\n');
 eval(block);
+// the cost per kilo no longer ships; these two owner-verified costs are test fixtures only
+TOILS.push(['مسك بودر',5750],['مسك رمان',4840]);
 
 const _idx=n=>TOILS.findIndex(x=>x[0]===n);
 ok('tP: مسك بودر 5750 تولة 3.5 = 75ج (owner-verified math)', tP(_idx('مسك بودر'),0)===75, 'got '+tP(_idx('مسك بودر'),0));
@@ -62,7 +64,7 @@ ok('kP: كارت 20 مل لزيت 5850 = 320ج', kP(5850)===320, 'got '+kP(5850)
 ok('sP: بخ 20 مل deterministic', sP(5850)===kP(0)*0+sP(5850) && sP(5850)%5===0 && sP(5850)>0, 'got '+sP(5850));
 ok('tsP10f > tsP regular (فيال فاخر مربع أغلى)', tsP10f(5850)>tsP(10,5850,false));
 ok('lo: range start wins', lo('140–180')===140 && lo('95')===95);
-ok('pricing always rounds UP to 5 (c5o)', [tP(5,1),kP(3000),sP(3100),tsP(3.5,3380,false)].every(v=>v%5===0));
+ok('pricing always rounds UP to 5 (c5o)', [tP(0,1),kP(3000),sP(3100),tsP(3.5,3380,false)].every(v=>v%5===0));
 
 // ---- 3. cart math with the real lp/tot ----
 const cartBlock=grab(/function lp\(l\)\{[^}]*\}/,html)+'\n'+grab(/function shAdd\(l\)\{[^}]*\}/,html)+'\n'+grab(/var SHP=\{[^}]*\}/,html);

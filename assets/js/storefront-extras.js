@@ -81,14 +81,15 @@ var q=document.getElementById('uwq'),list=document.getElementById('uwlist'),card
 if(!q||!list||!addB)return;
 var oilo=document.getElementById('oilo'),obot=document.getElementById('obot'),oper=document.getElementById('oper'),opsz=document.getElementById('opsz'),otier=document.getElementById('otier'),ottier=document.getElementById('ottier'),oclr=document.getElementById('oclr'),prt1=document.getElementById('prt1'),prt2=document.getElementById('prt2');
 var waFn=(typeof wa==='function')?wa:function(t){return'https://wa.me/'+(typeof PH!=='undefined'?PH:'201121025926')+'?text='+encodeURIComponent(t)};
-var RK={};for(var d in U.KMAP){if(!(U.KMAP[d] in RK))RK[U.KMAP[d]]=+d}
+/* prices-not-cost: the row carries prices; slot 12 is the catalogue index the old cost-keyed map used to give */
 var TL={per:'برفيوم',mokh:'مخمريه للجسم',cream:'كريم للجسم',tola:'زيت خام'};
 var LOCALSZ=['t35','t5','10','s20','50','100','k20'];
 var CLR=['دهبي','فضي','أحمر','موف'];
 var pick={oil:-1,type:'',size:'',sub:0,_card:0,_p:0,_t:'',_img:''};
 function oilName(){return pick.oil>=0?U.TOILS[pick.oil][0]:''}
-function kgPrice(){return U.TOILS[pick.oil][1]}
-function dIdx(){return pick.oil>=0?RK[kgPrice()]:undefined}
+function oilRow(){var t=pick.oil>=0&&U.TOILS[pick.oil];return (t&&t[1])||null}
+function kgPrice(){return oilRow()?1:0}
+function dIdx(){var r=oilRow();if(!r)return undefined;var m=r[12];return m>=0?m:undefined}
 function mapped(){return dIdx()!=null}
 function shake(id){var t=document.getElementById(id);if(!t)return;t.classList.add('shake');setTimeout(function(){t.classList.remove('shake')},500)}
 function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
@@ -140,32 +141,31 @@ function buildAll(){try{
   var rows=[], confirmed=new Map(), replacements=new Set();
   function canonical(x){return norm(String(x||'').normalize('NFC')).replace(/[ئ]/g,'ي').toLowerCase()}
   DD.forEach(function(it){if(it&&it.verifiedMerge){confirmed.set(it.n,it);[it.n].concat(it.al||[]).forEach(function(n){replacements.add(canonical(n))})}});
-  for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),kg=(it.kg||(U.KMAP&&U.KMAP[i])||0);
+  for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),PT0=window.__PT||{},row=PT0[nm]||null;
     if(it.verifiedMerge||replacements.has(canonical(nm)))continue;
-    var P=window.__OILP;if(P&&P[k]!=null)kg=+P[k]||0;
+    if(!row&&PT0[k])row=PT0[k];
     if(it.hidden)continue;
-    if(!(kg>0)&&!it.keep)continue;
-    rows.push({nm:nm,kg:kg,al:(it.al||[])});}
+    if(!row&&!it.keep)continue;
+    rows.push({nm:nm,row:row,al:(it.al||[])});}
   function loose(x){return norm(x).replace(/\u0627/g,'').replace(/\s+/g,'');}
   function dist(a,b){var m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;var d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++){d[0][j]=j}
     for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1))}return d[m][n];}
   var groups={},order=[];
   rows.forEach(function(r){var k=loose(r.nm);if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
   var arr=[],AL={};
-  confirmed.forEach(function(it,n){arr.push([n,it.kg]);AL[n]=(it.al||[]).slice()});
+  confirmed.forEach(function(it,n){arr.push([n,(window.__PT||{})[n]||null]);AL[n]=(it.al||[]).slice()});
   order.forEach(function(k){
     var g=groups[k];
-    if(g.length===1){arr.push([g[0].nm,g[0].kg]);return}
+    if(g.length===1){arr.push([g[0].nm,g[0].row]);return}
     var ok=true,minlen=1e9;
     g.forEach(function(r){var L=norm(r.nm).length;if(L<minlen)minlen=L});
     if(minlen<5)ok=false;
     if(ok){for(var i=0;i<g.length&&ok;i++){for(var j=i+1;j<g.length;j++){if(dist(norm(g[i].nm),norm(g[j].nm))>3){ok=false;break}}}}
-    if(!ok){g.forEach(function(r){arr.push([r.nm,r.kg])});return}
+    if(!ok){g.forEach(function(r){arr.push([r.nm,r.row])});return}
     var pr=[],cnt={},best=g[0].nm,bestc=-1;
-    g.forEach(function(r){if(r.kg>0)pr.push(r.kg);cnt[r.nm]=(cnt[r.nm]||0)+1});
+    g.forEach(function(r){cnt[r.nm]=(cnt[r.nm]||0)+1});
     g.forEach(function(r){var c=cnt[r.nm];if(c>bestc||(c===bestc&&r.nm.length<best.length)){best=r.nm;bestc=c}});
-    var avg=pr.length?Math.round(pr.reduce(function(a,b){return a+b},0)/pr.length):0;
-    arr.push([best,avg]);
+    arr.push([best,(window.__PT||{})[best]||null]);
     var al=[];g.forEach(function(r){if(r.nm!==best)al.push(r.nm);(r.al||[]).forEach(function(x){if(x&&x!==best&&al.indexOf(x)<0)al.push(x)})});if(al.length)AL[best]=al;
   });
   arr.sort(function(a,b){return a[0].localeCompare(b[0],'ar');});
@@ -187,11 +187,11 @@ else if(pick.size==='10'){if(mapped())subRow([['0','تستر عادي (غطا أ
 else if(pick.size==='s20'){subRow([['0','دهبي'],['1','فضي'],['2','أحمر'],['3','موف']],mapped()?oclr:null,mapped())}
 else if(pick.size==='30'||pick.size==='50'||pick.size==='100'){subRow([['0','زجاجة شفافة'],['1','فخمة + علبة']],otier)}}
 function subRow(opts,sel,isIdx){opts.forEach(function(o,k){chip(sub,o[1],(''+pick.sub)===o[0],function(){pick.sub=+o[0];if(sel){if(isIdx)sel.selectedIndex=+o[0];else sel.value=o[0];sel.dispatchEvent(new Event('change'))}[].forEach.call(sub.children,function(x){x.classList.toggle('on',x.textContent===o[1])});drawRev()},k*45)})}
-function localPer(){var kg=kgPrice(),z=pick.size,f=pick.sub;
-if(z==='t35'||z==='t5'){var ml=z==='t35'?3.5:5;return{p:U.tsP(ml,kg,f),t:'تستر '+ml+' مل ('+(f?'تستر مضلع فاخر':'غطاء أسود')+')',img:'assets/img/b62acaa8dc.webp'}}
-if(z==='10'){return{p:U.tsP10f(kg),t:'تستر 10 مل (تستر فاخر مربع)',img:'assets/img/b62acaa8dc.webp'}}
-if(z==='k20'){return{p:U.kP(kg),t:'كارت فريد 20 مل',img:'assets/img/b6ed910014.webp'}}
-if(z==='s20'){return{p:U.sP(kg),t:'بخ 20 مل · لون '+CLR[f],img:'assets/img/b6a8afca78.webp'}}
+function localPer(){var kg=oilRow(),z=pick.size,f=pick.sub;if(!kg)return null;
+if(z==='t35'||z==='t5'){var ml=z==='t35'?3.5:5;return{p:kg[(ml===3.5?(f?1:0):(f?3:2))],t:'تستر '+ml+' مل ('+(f?'تستر مضلع فاخر':'غطاء أسود')+')',img:'assets/img/b62acaa8dc.webp'}}
+if(z==='10'){return{p:kg[4],t:'تستر 10 مل (تستر فاخر مربع)',img:'assets/img/b62acaa8dc.webp'}}
+if(z==='k20'){return{p:kg[6],t:'كارت فريد 20 مل',img:'assets/img/b6ed910014.webp'}}
+if(z==='s20'){return{p:kg[5],t:'بخ 20 مل · لون '+CLR[f],img:'assets/img/b6a8afca78.webp'}}
 return null}
 function drawRev(){
 if(pick.oil<0||!pick.type){rev.textContent='...';pr.innerHTML='';syncBtn();return}
@@ -212,7 +212,7 @@ syncBtn()}
 addB.addEventListener('click',function(ev){if(!purchaseReady()){ev.preventDefault();shake(pick.oil<0?'uws1':(!pick.type?'uws2':'uws3'));return}
 if(pick._card){U.addCm(oilName()+' · '+pick._t,pick._img,pick._p)}
 else if(pick.type==='per'&&(!mapped()||!oper||!opsz)){var r=localPer();U.addCm(oilName()+' · برفيوم · '+r.t,r.img,r.p)}
-else if(pick.type==='tola'){U.addCm(oilName()+' · '+U.TBOT[+pick.size][0],'assets/img/b62acaa8dc.webp',U.tP(pick.oil,+pick.size))}
+else if(pick.type==='tola'){U.addCm(oilName()+' · '+U.TBOT[+pick.size][0],'assets/img/b62acaa8dc.webp',(oilRow()||[])[7+(+pick.size)])}
 else{var hb=document.querySelector('.oadd[data-k="per"]');if(hb)hb.click()}
 var t0=addB.innerHTML;addB.classList.add('done');addB.textContent='✓ تمت الإضافة';setTimeout(function(){addB.classList.remove('done');addB.innerHTML=t0},1200)});
 var uwT=0,uwBusy=0;if(window.MutationObserver){new MutationObserver(function(){if(uwBusy)return;clearTimeout(uwT);uwT=setTimeout(function(){if(window.FPTR){uwBusy=1;try{window.FPTR(document.getElementById('uwiz'))}finally{setTimeout(function(){uwBusy=0},0)}}},30)}).observe(document.getElementById('uwiz'),{childList:true,subtree:true})}

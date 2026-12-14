@@ -225,6 +225,29 @@ try{mark();syncBtn();}catch(e){}
 setTimeout(buildAll,2600);setTimeout(buildAll,5000);window.addEventListener('load',function(){setTimeout(buildAll,400)});
 })();
 
+/* ---- a picked type scrolls its size chips clear of the sticky bars ---- */
+(function(){try{
+  var types=document.getElementById('uwtypes');
+  if(!types)return;
+  types.addEventListener('click',function(){
+    setTimeout(function(){
+      var step=document.getElementById('uws3')||document.getElementById('uwsizes');
+      if(!step)return;
+      var r=step.getBoundingClientRect();
+      var vh=window.innerHeight||document.documentElement.clientHeight;
+      if(r.bottom>vh-96||r.top<8){try{step.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){step.scrollIntoView()}}
+    },60);
+  },true);
+}catch(e){}})();
+
+/* ---- keep the fixed cart bar off the picker's chips ---- */
+(function(){try{
+  var step=document.getElementById('uws3')||document.getElementById('uwsizes');
+  var bar=document.getElementById('cb');
+  if(!step||!bar||!('IntersectionObserver' in window))return;
+  new IntersectionObserver(function(es){es.forEach(function(e){bar.classList.toggle('uwoff',e.isIntersecting)})},{threshold:.12}).observe(step);
+}catch(e){}})();
+
 /* ---- keep the floating WhatsApp button off the price row ---- */
 (function(){
 var t=document.getElementById('uws4'),f=document.getElementById('wfab');

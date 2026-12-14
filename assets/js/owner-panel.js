@@ -18,7 +18,7 @@ if(lk)lk.onclick=function(){try{localStorage.removeItem('fc_unlock');localStorag
   var up=(h-y)<=700;
   sd.style.display=y>500?'flex':'none';
   sd.textContent=up?'\u2191':'\u2193';
-  var lbl=up?'ارجع لأول الصفحة':'انزل لآخر الصفحة';
+  var lbl=up?(isEn()?'Back to top':'ارجع لأول الصفحة'):(isEn()?'Jump to the bottom of the page':'انزل لآخر الصفحة');
   sd.setAttribute('aria-label',lbl);sd.title=lbl;
   sd.classList.toggle('up',up)}
  sd.onclick=function(){if(sd.classList.contains('up')){window.scrollTo({top:0,behavior:'smooth'})}else{window.scrollTo({top:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),behavior:'smooth'})}};

@@ -168,7 +168,7 @@ function ownerLayer(){
     if(!h||h.getAttribute('data-ow'))return;
     h.setAttribute('data-ow','1');
     h.setAttribute('role','button'); h.setAttribute('tabindex','0');
-    var b=document.createElement('span'); b.className='owgo'; b.textContent='افتح لوحة التحكم ›';
+    var b=document.createElement('span'); b.className='owgo'; b.textContent='افتح لوحة التحكم ‹';
     h.appendChild(b);
     h.addEventListener('click',openDash);
     h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}});

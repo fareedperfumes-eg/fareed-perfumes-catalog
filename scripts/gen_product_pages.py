@@ -64,8 +64,8 @@ for n, it in enumerate(D):
 img.h{width:100%%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:1px solid rgba(212,175,55,.25)}h1{font-size:26px;margin:14px 0 4px}p{margin:6px 0}b{color:#E8D5A3}
 .pr{font-size:17px;margin:14px 0}.pr b{font-size:24px}.btn{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;text-decoration:none;margin:8px 0;font-size:16px}
 .a{background:linear-gradient(135deg,#C9A96A,#E8D5A3);color:#1b1710}.w{background:#1f9d55;color:#fff}a.l{color:#E8D5A3}
-.rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rel a{color:inherit;text-decoration:none;font-size:12px;text-align:center}.rel img{width:100%%;aspect-ratio:1;object-fit:cover;border-radius:10px}</style></head>
-<body><main><p><a class="l" href="../">&rarr; فريد للعطور</a></p>
+.rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rel a{color:inherit;text-decoration:none;font-size:12px;text-align:center}.rel img{width:100%%;aspect-ratio:1;object-fit:cover;border-radius:10px}.back-home{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}.back-home:focus-visible{outline:2px solid #C6A15B;outline-offset:3px}</style></head>
+<body><main><p><a class="l back-home" href="../">&rarr; فريد للعطور</a></p>
 <img class="h" src="../%(im)s" alt="%(t)s"><h1>%(t)s</h1>%(rows)s%(price)s
 <a class="btn a" href="../#p=%(n)d">افتح في المتجر واطلب</a><a class="btn w" href="%(wa)s">اسأل على واتساب</a>
 <h2>عطور من نفس العائلة</h2><div class="rel">%(rel)s</div></main><script>try{if(localStorage.getItem("fp_lang")==="en")location.replace("../#p=%(n)d")}catch(e){}</script><script>(function(){try{var B=document.querySelector(".pr b");var L=document.querySelector('script[type="application/ld+json"]');if(!B)return;var low=+B.textContent,J=null,hi=0;if(L){J=JSON.parse(L.textContent);hi=J.offers&&J.offers.highPrice}

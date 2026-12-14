@@ -61,7 +61,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .msg.ok{color:#8fd6a5}
 .msg.wait{color:#d9c79a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main class="card" id="card"><div class="seal"><span class="ring"></span><img src="icon-192.png" alt="فريد للعطور"></div><div class="eyebrow">منطقة المالك</div><h1>حاسبة فريد</h1><p id="t">اكتب الكود علشان تفتح</p><form id="f" novalidate><label class="field" id="wrapc"><span class="ico">🔒</span><input id="c" type="password" autocomplete="current-password" autofocus placeholder="الكود"></label><button id="g" type="submit"><span class="lbl">فتح</span><span class="spin"></span></button></form><button id="fg" type="button">نسيت الكود؟</button><div id="m" class="msg" role="status" aria-live="polite"></div></main><script>
+</style></head><body><main class="card" id="card"><div class="seal"><span class="ring"></span><img src="icon-192.png" alt="فريد للعطور"></div><div class="eyebrow">منطقة المالك</div><h1>حاسبة فريد</h1><p id="t">اكتب الكود علشان تفتح</p><form id="f" novalidate><label class="field" id="wrapc"><span class="ico">🔒</span><input id="c" type="password" autocomplete="current-password" autofocus placeholder="الكود"></label><div id="m" class="msg" role="status" aria-live="polite"></div><button id="g" type="submit"><span class="lbl">فتح</span><span class="spin"></span></button></form><button id="fg" type="button">نسيت الكود؟</button></main><script>
 var S=crypto.subtle,E=new TextEncoder();
 var REC=false;
 function fx(u){return fetch(u).then(function(r){if(!r.ok)throw 1;return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
@@ -179,7 +179,7 @@ function ownerLayer(){
 
 document.getElementById('f').addEventListener('submit',go);
 function say(t,k){var m=document.getElementById('m');m.className='msg'+(k?' '+k:'');m.textContent=t}
-function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c').closest('.field');if(f){f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},1200)}}
+function shake(){var c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');var f=document.getElementById('c').closest('.field');if(f){f.classList.add('bad');setTimeout(function(){f.classList.remove('bad')},2600)}}
 document.getElementById('fg').onclick=function(){REC=!REC;say('','');document.getElementById('t').textContent=REC?'اكتب كود الاسترجاع الطويل':'اكتب الكود علشان تفتح';this.textContent=REC?'رجوع لتسجيل الدخول':'نسيت الكود؟';document.getElementById('c').value=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

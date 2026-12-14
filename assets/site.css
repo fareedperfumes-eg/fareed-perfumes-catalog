@@ -1384,3 +1384,8 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
   #mdb .pc .t1{padding-top:10px}
   #mdb .pc h4{font-size:23px}
 }
+
+/* D2: the floating cart bar steps out of the way while the visitor scrolls down
+   and comes back the moment they stop or scroll up (150ms, no slow motion). */
+.cb{transition:transform .15s ease,opacity .15s ease}
+.cb.cbhide{transform:translateY(160%);opacity:0;pointer-events:none}

@@ -265,3 +265,18 @@ new IntersectionObserver(function(es){es.forEach(function(e){f.style.opacity=e.i
   if(!('IntersectionObserver' in window)){document.documentElement.classList.add('noio');}
   setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){e.classList.add('in');});},3000);
 }catch(e){}})();
+
+/* D2: cart bar hides on scroll down, returns on scroll up or when scrolling stops. */
+(function(){try{
+  var last=window.scrollY||0,timer=null;
+  function bar(){return document.querySelector('.cb')}
+  window.addEventListener('scroll',function(){
+    var b=bar();if(!b)return;
+    var y=window.scrollY||document.documentElement.scrollTop||0;
+    if(y>last+8)b.classList.add('cbhide');
+    else if(y<last-8)b.classList.remove('cbhide');
+    last=y;
+    clearTimeout(timer);
+    timer=setTimeout(function(){b.classList.remove('cbhide')},900);
+  },{passive:true});
+}catch(e){}})();

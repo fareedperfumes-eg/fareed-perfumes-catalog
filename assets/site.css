@@ -1375,3 +1375,12 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 .cb.uwoff{display:none!important}
 #uws3{scroll-margin-bottom:76px}
 #uws3{padding-bottom:66px}
+
+/* D1: on phones the product sheet's hero was 3:4 (~477px), which pushed the
+   price and the size chips below the first screen. Crop the hero so the buy
+   block (sizes + price) is visible without scrolling. */
+@media (max-width:640px){
+  #mdb .pc{aspect-ratio:4/3}
+  #mdb .pc .t1{padding-top:10px}
+  #mdb .pc h4{font-size:23px}
+}

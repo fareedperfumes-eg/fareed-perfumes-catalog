@@ -32,14 +32,14 @@ return '<div class="pcard" data-i="'+i+'"><img loading="lazy" decoding="async" s
 var pcard=window.pcard;
 document.addEventListener('click',function(e){var c=e.target.closest?e.target.closest('.pcard'):null;if(c)openM(+c.getAttribute('data-i'))});
 /* scent families */
-function f3from(ids){var m=0;ids.forEach(function(i){var v=lo(D[i].p['30'][0]);if(v>0&&(!m||v<m))m=v});return m?'<span style="display:block;color:#E8D5A3;font-size:.92em">يبدأ من <bdi class="n">'+m+'</bdi> ج.م</span>':''}
+function f3from(ids){var m=0;ids.forEach(function(i){var v=lo(D[i].p['30'][0]);if(v>0&&(!m||v<m))m=v});return m?'<span style="color:#E8D5A3;font-size:1em">يبدأ من <bdi class="n">'+m+'</bdi> ج.م</span>':''}
 var fam=$('famrow');
 if(fam){
   var F=[['oud','عودي وشرقي'],['rose','زهري وحلو'],['fresh','منعش'],['amber','عنبري دافئ'],['green','أخضر']];
   fam.innerHTML=F.map(function(f){
     var ids=D.map(function(x,i){return x.f===f[0]?i:-1}).filter(function(i){return i>=0});
     if(!ids.length)return '';
-    return '<button class="fcard" data-f="'+f[0]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+f[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر'+f3from(ids)+'</span></button>'
+    return '<button class="fcard" data-f="'+f[0]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+f[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر '+f3from(ids)+'</span></button>'
   }).join('');
   fam.onclick=function(e){var b=e.target.closest?e.target.closest('.fcard'):null;if(!b)return;
     var s=$('fa2');if(s){s.value=b.getAttribute('data-f');s.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -52,7 +52,7 @@ if(gr){
   gr.innerHTML=G.map(function(g){
     var ids=D.map(function(x,i){return x.g===g[0]?i:-1}).filter(function(i){return i>=0});
     if(!ids.length)return '';
-    return '<button class="fcard" data-g="'+g[2]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+g[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر'+f3from(ids)+'</span></button>'
+    return '<button class="fcard" data-g="'+g[2]+'" type="button"><img loading="lazy" decoding="async" src="'+D[ids[0]].im+'" alt=""><span class="fov"></span><span class="ft">'+g[1]+'</span><span class="fc"><bdi class="n">'+ids.length+'</bdi> عطر '+f3from(ids)+'</span></button>'
   }).join('');
   gr.onclick=function(e){var b=e.target.closest?e.target.closest('.fcard'):null;if(!b)return;
     var ch=$('ch');if(ch&&ch.children[+b.getAttribute('data-g')])ch.children[+b.getAttribute('data-g')].click();

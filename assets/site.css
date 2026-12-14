@@ -1364,3 +1364,8 @@ html[data-theme="dark"] .sdwn{width:44px;height:44px}
 .uw-price-note{display:block;margin-top:4px;color:var(--champagne,var(--g2))}
 
 @media(max-width:760px){#nic #nsr,#nic #ncart,#nic #nburger,#nic #themet,#nic #langt{min-width:44px}}
+
+/* 2026-12-14: the featured strip card grows so its price line is legible and stays on one line */
+.fcard{width:168px;height:130px}
+.fcard .ft{bottom:34px}
+.fcard .fc,.fcard .fc span,.fcard .fc bdi{font-size:12px}

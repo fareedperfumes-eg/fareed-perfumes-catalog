@@ -90,7 +90,7 @@ function oilName(){return pick.oil>=0?U.TOILS[pick.oil][0]:''}
 function oilRow(){var t=pick.oil>=0&&U.TOILS[pick.oil];return (t&&t[1])||null}
 function kgPrice(){return oilRow()?1:0}
 function dIdx(){var r=oilRow();if(!r)return undefined;var m=r[12];return m>=0?m:undefined}
-function mapped(){return dIdx()!=null}
+function mapped(){var r=oilRow();if(!r)return false;var di=r[12];if(di==null||di<0)return false;var d=(typeof D!=='undefined')?D[di]:null;if(!d)return false;/* the price table's slot 12 is a pricing group, not an identity: several oils point at the same catalogue product, so the bottle price would be another perfume's. Bottles only when the catalogue product carries the same name as the oil the customer picked. */return String(d.n||'').trim()===String(oilName()).trim()}
 function shake(id){var t=document.getElementById(id);if(!t)return;t.classList.add('shake');setTimeout(function(){t.classList.remove('shake')},500)}
 function isWA(){return pick.type==='mokh'||pick.type==='cream'||kgPrice()<=0}
 function ready(){return pick.oil>=0&&(isWA()||((pick.type==='per'||pick.type==='tola')&&pick.size!==''))}
@@ -185,7 +185,8 @@ function drawCard(){if(pick.oil<0){card.hidden=true;return}card.hidden=false;var
 function drawTypes(){[].forEach.call(types.children,function(b){b.classList.toggle('on',pick._card?b.dataset.t==='card':(b.dataset.t===pick.type))})}
 function chip(parent,label,on,fn,delay){var b=document.createElement('button');b.type='button';b.className='uchip'+(on?' on':'');b.textContent=label;b.style.animationDelay=(delay||0)+'ms';b.onclick=fn;parent.appendChild(b);return b}
 function drawSizes(){sizes.innerHTML='';sub.innerHTML='';var i=0;
-if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){if(s[0]==='k20')return false;if(s[0]==='30'||s[0]==='50'||s[0]==='100')return m;return m||LOCALSZ.indexOf(s[0])>=0}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)})}
+if(pick.type==='per'){var m=mapped();if(!m&&!(window.__lang&&window.__lang()==='en')){var nw=document.createElement('div');nw.className='shn';nw.style.flexBasis='100%';nw.style.textAlign='center';nw.style.marginTop='8px';nw.style.fontSize='12px';nw.style.opacity='.8';nw.textContent='الحجم الكبير (٣٠ / ٥٥ / ١١٠ مل) بيتحدد على واتساب'}
+U.PSZ.filter(function(s){if(s[0]==='k20')return false;if(s[0]==='30'||s[0]==='50'||s[0]==='100')return m;return m||LOCALSZ.indexOf(s[0])>=0}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)});if(!m&&typeof nw!=='undefined')sizes.appendChild(nw)}
 else if(pick.type==='tola'){U.TBOT.forEach(function(b,j){chip(sizes,b[0],pick.size===(''+j),function(){pick.size=''+j;if(obot){obot.value=''+j;obot.dispatchEvent(new Event('change'))}drawSizes();buildSub();drawRev();mark()},(i++)*45)})}}
 function drivePerSelects(){if(!mapped()||!opsz)return;oper.value=String(dIdx());opsz.value=pick.size;oper.dispatchEvent(new Event('change'));opsz.dispatchEvent(new Event('change'))}
 function buildSub(){sub.innerHTML='';if(pick.type!=='per'||pick.size==='')return;

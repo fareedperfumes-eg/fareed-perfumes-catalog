@@ -250,12 +250,13 @@ function closeCk(){document.getElementById('ck').className='sheet'}
 /* ---- order record: a reference the customer can quote, and a thank-you screen
    that says exactly how to pay. The record is kept in this browser until the
    orders API is switched on; nothing here invents a payment address. ---- */
+function oNum(v){var n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:0}
 function orderRef(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};
 return 'FP-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+Math.floor(Math.random()*900+100)}
-function orderRecord(ref){var items=C.map(function(l){return l.m?{name:l.cn,qty:l.q,price:num(l.pr)}
-:({name:D[l.i].n,size_ml:+(SZL[l.s]||l.s),tier:l.t?'lux':'reg',shape:(l.h|0)?(SHAPES[l.h]||{}).n:'',qty:l.q,price:num(lp(l))+shAdd(l)})});
+function orderRecord(ref){var items=C.map(function(l){return l.m?{name:l.cn,qty:l.q,price:oNum(l.pr)}
+:({name:D[l.i].n,size_ml:+(SZL[l.s]||l.s),tier:l.t?'lux':'reg',shape:(l.h|0)?(SHAPES[l.h]||{}).n:'',qty:l.q,price:oNum(lp(l))+shAdd(l)})});
 var o={ref:ref,at:new Date().toISOString(),payment:PM,deposit:DEP,items:items,
-total:num(tot()),coupon:CP?CP.code:'',shipping:nb()>=FREE_SHIP?'free':'to_confirm',
+total:oNum(tot()),coupon:CP?CP.code:'',shipping:nb()>=FREE_SHIP?'free':'to_confirm',
 customer:{name:FM.fn,phone:wnum(),alt:FM.fb,governorate:FM.fg,city:FM.fc,street:FM.fs,building:FM.fbu,floor:FM.ffl,apt:FM.fap,landmark:FM.fl,notes:FM.fo},
 gift:FM.gift?FM.gnote:''};
 try{var all=JSON.parse(localStorage.getItem('fp_orders')||'[]');all.unshift(o);localStorage.setItem('fp_orders',JSON.stringify(all.slice(0,100)))}catch(e){}

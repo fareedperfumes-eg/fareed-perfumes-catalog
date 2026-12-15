@@ -83,7 +83,7 @@ var oilo=document.getElementById('oilo'),obot=document.getElementById('obot'),op
 var waFn=(typeof wa==='function')?wa:function(t){return'https://wa.me/'+(typeof PH!=='undefined'?PH:'201121025926')+'?text='+encodeURIComponent(t)};
 /* prices-not-cost: the row carries prices; slot 12 is the catalogue index the old cost-keyed map used to give */
 var TL={per:'برفيوم',mokh:'مخمريه للجسم',cream:'كريم للجسم',tola:'زيت خام'};
-var LOCALSZ=['t35','t5','10','s20','50','100','k20'];
+var LOCALSZ=['t35','t5','10','s20','30','50','100','k20'];
 var CLR=['دهبي','فضي','أحمر','موف'];
 var pick={oil:-1,type:'',size:'',sub:0,_card:0,_p:0,_t:'',_img:''};
 function oilName(){return pick.oil>=0?U.TOILS[pick.oil][0]:''}
@@ -178,7 +178,7 @@ function drawCard(){if(pick.oil<0){card.hidden=true;return}card.hidden=false;var
 function drawTypes(){[].forEach.call(types.children,function(b){b.classList.toggle('on',pick._card?b.dataset.t==='card':(b.dataset.t===pick.type))})}
 function chip(parent,label,on,fn,delay){var b=document.createElement('button');b.type='button';b.className='uchip'+(on?' on':'');b.textContent=label;b.style.animationDelay=(delay||0)+'ms';b.onclick=fn;parent.appendChild(b);return b}
 function drawSizes(){sizes.innerHTML='';sub.innerHTML='';var i=0;
-if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){return s[0]!=='k20'&&s[0]!=='30'&&(m||LOCALSZ.indexOf(s[0])>=0)}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)})}
+if(pick.type==='per'){var m=mapped();U.PSZ.filter(function(s){if(s[0]==='k20')return false;if(s[0]==='30'||s[0]==='50'||s[0]==='100')return m;return m||LOCALSZ.indexOf(s[0])>=0}).forEach(function(s){chip(sizes,s[1],pick.size===s[0],function(){pick.size=s[0];pick.sub=0;if(pick.size==='10'&&!mapped())pick.sub=1;drivePerSelects();drawSizes();buildSub();drawRev();mark()},(i++)*45)})}
 else if(pick.type==='tola'){U.TBOT.forEach(function(b,j){chip(sizes,b[0],pick.size===(''+j),function(){pick.size=''+j;if(obot){obot.value=''+j;obot.dispatchEvent(new Event('change'))}drawSizes();buildSub();drawRev();mark()},(i++)*45)})}}
 function drivePerSelects(){if(!mapped()||!opsz)return;oper.value=String(dIdx());opsz.value=pick.size;oper.dispatchEvent(new Event('change'));opsz.dispatchEvent(new Event('change'))}
 function buildSub(){sub.innerHTML='';if(pick.type!=='per'||pick.size==='')return;
@@ -192,6 +192,7 @@ if(z==='t35'||z==='t5'){var ml=z==='t35'?3.5:5;return{p:kg[(ml===3.5?(f?1:0):(f?
 if(z==='10'){return{p:kg[4],t:'تستر 10 مل (تستر فاخر مربع)',img:'assets/img/b62acaa8dc.webp'}}
 if(z==='k20'){return{p:kg[6],t:'كارت فريد 20 مل',img:'assets/img/b6ed910014.webp'}}
 if(z==='s20'){return{p:kg[5],t:'بخ 20 مل · لون '+CLR[f],img:'assets/img/b6a8afca78.webp'}}
+if(z==='30'||z==='50'||z==='100'){var di=dIdx();if(di==null||typeof D==='undefined'||!D[di]||!D[di].p||!D[di].p[z])return null;var raw=D[di].p[z][f?1:0],val=(typeof lo==='function')?lo(raw):raw;if(!(Number(val)>0))return null;return{p:val,t:'برفيوم · '+(U.SZL[z]||z)+' مل · '+(f?'زجاجة فخمة + علبة':'زجاجة شفافة'),img:(D[di].im||'assets/img/b62acaa8dc.webp')}}
 return null}
 function drawRev(){
 if(pick.oil<0||!pick.type){rev.textContent='...';pr.innerHTML='';syncBtn();return}

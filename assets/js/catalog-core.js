@@ -235,17 +235,47 @@ document.getElementById('rsend').onclick=function(){var btn=this;if(btn.disabled
  t+=PM=='instapay'?'طريقة الدفع: تحويل InstaPay على salaheldin00@instapay (سأرسل صورة التحويل هنا)\n':PM=='vcash'?'طريقة الدفع: فودافون كاش على 01064690927 (سأرسل صورة التحويل هنا)\n':nb()>=FREE_SHIP?'طريقة الدفع: كاش عند الاستلام (الشحن مجاني)\n':'طريقة الدفع: كاش عند الاستلام + دفعة مقدمة 50% من قيمة الطلب على '+(DEP=='instapay'?'انستاباي (salaheldin00@instapay)':'فودافون كاش (01064690927)')+' (بانتظار تأكيد المبلغ، ثم أرسل صورة التحويل هنا)\n';t+='\n';
  FIELDS.forEach(function(f){if(!FM[f.id])return;t+=f.label+': '+FM[f.id]+'\n'});if(FM.gift){t+='الطلب هدية 🎁\n';if(FM.gnote)t+='نص كارت الإهداء: '+FM.gnote+'\n'}
  t+='الواتساب على: '+wlab()+' ('+wnum()+')\n';window.open(wa(t),'_blank');btn.disabled=false}
+ window.__sendWa=sendWa;
  var items=null;
  if(ORD_ON&&NM2&&C.length){items=[];for(var k=0;k<C.length;k++){var l=C[k];if(l.m||(l.h|0)>0||String(D[l.i].p[l.s][l.t]).indexOf('\u2013')>0||!NM2[D[l.i].n]){items=null;break}items.push({slug:NM2[D[l.i].n],size_ml:+SZL[l.s],tier:l.t?'lux':'reg',qty:l.q})}}
- if(!items){sendWa(null);return}
+ if(!items){finishOrderLocal();return}
  var note=PM=='instapay'?'تحويل انستاباي — يرسل العميل الإيصال على واتساب':PM=='vcash'?'فودافون كاش 01064690927 — يرسل العميل الإيصال على واتساب':nb()>=FREE_SHIP?'كاش عند الاستلام — شحن مجاني':'كاش عند الاستلام + دفعة مقدمة 50% من قيمة الطلب بعد تأكيد المبلغ على واتساب ('+(DEP=='instapay'?'انستاباي':'فودافون كاش')+')';
  if(FM.fo)note+=' | '+FM.fo;
  fetch(API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items,payment_method:PM=='cod'?'cod':'full_transfer',channel:'whatsapp',name:FM.fn,phone:wnum(),governorate:FM.fg,city:FM.fc,address:siteAddr(),notes:note,coupon_code:CP?CP.code:undefined})}).then(function(r){return r.json().then(function(d){return {st:r.status,d:d}})}).then(function(res){
-  if(res.st===403||res.d.error==='orders_disabled'){ORD_ON=false;sendWa(null);return}
-  if(!res.d.ok){sendWa(null);return}
+  if(res.st===403||res.d.error==='orders_disabled'){ORD_ON=false;finishOrderLocal();return}
+  if(!res.d.ok){finishOrderLocal();return}
   sendWa(res.d.order_no)
  }).catch(function(){sendWa(null)})}}
 function closeCk(){document.getElementById('ck').className='sheet'}
+/* ---- order record: a reference the customer can quote, and a thank-you screen
+   that says exactly how to pay. The record is kept in this browser until the
+   orders API is switched on; nothing here invents a payment address. ---- */
+function orderRef(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};
+return 'FP-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+Math.floor(Math.random()*900+100)}
+function orderRecord(ref){var items=C.map(function(l){return l.m?{name:l.cn,qty:l.q,price:num(l.pr)}
+:({name:D[l.i].n,size_ml:+(SZL[l.s]||l.s),tier:l.t?'lux':'reg',shape:(l.h|0)?(SHAPES[l.h]||{}).n:'',qty:l.q,price:num(lp(l))+shAdd(l)})});
+var o={ref:ref,at:new Date().toISOString(),payment:PM,deposit:DEP,items:items,
+total:num(tot()),coupon:CP?CP.code:'',shipping:nb()>=FREE_SHIP?'free':'to_confirm',
+customer:{name:FM.fn,phone:wnum(),alt:FM.fb,governorate:FM.fg,city:FM.fc,street:FM.fs,building:FM.fbu,floor:FM.ffl,apt:FM.fap,landmark:FM.fl,notes:FM.fo},
+gift:FM.gift?FM.gnote:''};
+try{var all=JSON.parse(localStorage.getItem('fp_orders')||'[]');all.unshift(o);localStorage.setItem('fp_orders',JSON.stringify(all.slice(0,100)))}catch(e){}
+return o}
+function payStepsHtml(){if(PM=='instapay')return '<div class="pw"><div>حوّل على InstaPay:</div><div class="ph2">salaheldin00@instapay</div><a class="pl" href="https://ipn.eg/S/salaheldin00/instapay/6n2LJU" target="_blank" rel="noopener">افتح رابط انستاباي</a><div class="pn2">بعد التحويل ابعت صورة الإيصال على واتساب ومعاك رقم الطلب.</div></div>';
+if(PM=='vcash')return '<div class="pw"><div>حوّل على فودافون كاش:</div><div class="ph2" style="font-size:20px">01064690927</div><div class="pn2">بعد التحويل ابعت صورة الإيصال على واتساب ومعاك رقم الطلب.</div></div>';
+return '<div class="pw"><div class="pn2">'+(nb()>=FREE_SHIP?'الشحن مجاني — تدفع كاش عند الاستلام.':'هتدفع كاش عند الاستلام، وفيه دفعة مقدمة 50% نأكد لك مبلغها على واتساب قبل أي تحويل.')+'</div></div>'}
+function thanksView(o){var B=document.getElementById('ckb');
+var rows=o.items.map(function(x){return '<div class="rw"><span>'+esc(x.name)+(x.size_ml?' · '+x.size_ml+' مل':'')+(x.tier=='lux'?' · فخمة':'')+' × '+x.qty+'</span><span>'+x.price+' ج</span></div>'}).join('');
+B.innerHTML='<h3><span>تم تسجيل طلبك</span><button id="tx" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h3>'
++'<div class="rev"><div class="rt2">رقم طلبك</div><div class="rw"><span>الرقم المرجعي</span><span><b id="oref">'+esc(o.ref)+'</b></span></div><div class="rw"><span>الإجمالي</span><span>'+o.total+' ج.م'+(o.shipping=='free'?' (شحن مجاني)':' + الشحن يُأكَّد')+'</span></div>'+rows+'</div>'
++'<div class="rev"><div class="rt2">إزاي تدفع</div>'+payStepsHtml()+'</div>'
++'<div class="rev"><div class="rt2">خطوتين وخلاص</div><div class="rw"><span>١</span><span>ابعت الطلب على واتساب (الزرار تحت) — فيه رقم الطلب وكل بياناتك.</span></div><div class="rw"><span>٢</span><span>حوّل المبلغ وابعت صورة الإيصال. بنأكد التحويل وبنشحن.</span></div></div>'
++'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="owa" style="flex:1">ابعت الطلب على واتساب</button><button class="btn" id="ocp" style="flex:1">انسخ تفاصيل الطلب</button></div>';
+document.getElementById('ck').className='sheet open';
+document.getElementById('tx').onclick=closeCk;
+document.getElementById('owa').onclick=function(){if(window.__sendWa)window.__sendWa(o.ref)};
+document.getElementById('ocp').onclick=function(){var t='طلب '+o.ref+' — '+o.total+' ج.م\n'+o.items.map(function(x){return x.name+(x.size_ml?' '+x.size_ml+' مل':'')+' × '+x.qty+' = '+x.price+' ج'}).join('\n')+'\n'+o.customer.name+' · '+o.customer.phone+'\n'+o.customer.governorate+' · '+o.customer.city+' · '+o.customer.street+' '+o.customer.building;
+try{navigator.clipboard.writeText(t);toast2('اتنسخ ✓')}catch(e){}}}
+function finishOrderLocal(){var ref=orderRef();var o=orderRecord(ref);if(window.__sendWa)window.__sendWa(ref);thanksView(o)}
 document.getElementById('ck').onclick=function(e){if(e.target==this)closeCk()};
 
 /* ===== v7 config (غيّر من هنا بس) ===== */

@@ -136,12 +136,19 @@ function drawList(f){
 }
 function buildAll(){try{
   var DD=(typeof D!=='undefined')?D:null; if(!DD||!DD.length)return;
-  if(window.__UWn===DD.length)return;
+  /* the picker lists the LUZI/LUTUS oils by their perfume names (assets/data/uw-oils.json);
+     until that list loads, or if it never does, the catalogue products are used. */
+  if(!window.__UW_OILS&&!window.__UW_OILSF){window.__UW_OILSF=1;
+    fetch('assets/data/uw-oils.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(a){
+      window.__UW_OILS=(a&&a.length)?a:[];window.__UWn=-1;buildAll()}).catch(function(){window.__UW_OILS=[];window.__UWn=-1;buildAll()});
+    return}
+  var SRC=(window.__UW_OILS&&window.__UW_OILS.length)?window.__UW_OILS.map(function(n){return{n:n}}):DD;
+  if(window.__UWn===SRC.length)return;
   function norm(x){return String(x||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();}
   var rows=[], confirmed=new Map(), replacements=new Set();
   function canonical(x){return norm(String(x||'').normalize('NFC')).replace(/[ئ]/g,'ي').toLowerCase()}
   DD.forEach(function(it){if(it&&it.verifiedMerge){confirmed.set(it.n,it);[it.n].concat(it.al||[]).forEach(function(n){replacements.add(canonical(n))})}});
-  for(var i=0;i<DD.length;i++){var it=DD[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),PT0=window.__PT||{},row=PT0[nm]||null;
+  for(var i=0;i<SRC.length;i++){var it=SRC[i]||{};var nm=it.n;if(!nm)continue;nm=String(nm).replace(/\s+[\u064A\u0649](\s+[\u064A\u0649])+\s*$/,'').replace(/\s+/g,' ').trim();var k=norm(nm),PT0=window.__PT||{},row=PT0[nm]||null;
     if(it.verifiedMerge||replacements.has(canonical(nm)))continue;
     if(!row&&PT0[k])row=PT0[k];
     if(it.hidden)continue;
